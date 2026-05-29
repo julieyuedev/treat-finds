@@ -1,0 +1,84 @@
+# Treat Radar
+
+Inbound treat/bakery discovery engine for **@jellieglass** content. The inverse
+of swirl-series-automation: that reconciles what Julie *posted*; this finds what
+she should *feature*. Watches grocery + bakery sources, builds a structured "what's
+out there" tree, flags cross-source consensus, and pushes ranked, hook-ready
+candidates — mapped to the G/A/I posting slots — to a dashboard and Discord.
+
+## Architecture (mirrors market-insights)
+
+```
+GitHub Actions cron (3x/week)
+  -> runner/runner.py
+       - GET /api/sources                 (app = source of truth)
+       - per source: adapter fetch -> Haiku extract -> POST /api/items/upsert
+       - Google Places discovery -> POST /api/sources/discover (disabled candidates)
+       - Sonnet build_digest (rank into G/A/I + consensus)
+       - POST /api/digests/ingest         (enqueues a Discord Notification)
+Vercel cron (30 min later)
+  -> GET /api/notify/dispatch             (drains Notification -> Discord webhook)
+Dashboard: treats.julzcreations.com       (Next.js, reads latest Digest)
+```
+
+- **App**: Next.js 14 + Prisma + Neon Postgres on Vercel.
+- **Runner**: Python on GitHub Actions (the Anthropic cloud env can't egress to
+  IG/Google — same reason swirl-series runs on GHA).
+- **Models**: Haiku extracts items per source; Sonnet ranks. Bump `build_digest`
+  to Opus only if quality demands it (~3x cost).
+
+## Data model
+
+- **Source** — a monitored channel (`website` | `ig_business` | `grocery_aggregator` | `place`).
+- **Item** — a product observed at a source; its history makes "new"/"trending" real.
+- **Digest** — one run's ranked candidates + consensus, keyed by Chicago date.
+- **Notification** — per-digest Discord delivery, drained by the Vercel cron.
+
+## Sources (G/A/I mapping)
+
+- **Growth (Thu)** — grocery + national chains: HEB, Costco, HMart, Tous les Jours,
+  85°C, Mochinut, Beard Papa, la Madeleine + grocery finds-accounts.
+- **Income (Tue)** — local Cedar Park / Lakeline independents (IG).
+- **Authority (Fri)** — derived: cross-source consensus = ready-made rankings.
+
+Edit the source list in `prisma/seed.ts` (or in the DB / dashboard). Entries
+flagged `enabled: false` need a confirmed URL/@handle first — see the `note`.
+
+## Run cost
+
+Haiku extraction + Sonnet ranking, 3x/week ≈ **$3–4/mo** (≈ $7/mo if `build_digest`
+uses Opus). Google Places + IG Graph are free at this volume. Tracked centrally
+in JulzOps via the Anthropic Cost API.
+
+## Secrets / provisioning checklist
+
+| Secret | Where | Notes |
+|---|---|---|
+| `DATABASE_URL`, `DIRECT_URL` | Vercel + `.env.local` | New Neon project `treat-radar` (pooled + direct). |
+| `RUNNER_SECRET` | GHA + Vercel | Long random string; shared runner↔app bearer. |
+| `APP_URL` | GHA | `https://treats.julzcreations.com`. |
+| `APP_BASE_URL` | Vercel | Same; used in Discord embed links. |
+| `ANTHROPIC_API_KEY` | GHA | |
+| `IG_TOKEN`, `IG_USER_ID` | GHA | Reuse the swirl-series long-lived token + IG business user id. |
+| `GOOGLE_PLACES_KEY` | GHA | Places API enabled; free tier is plenty here. |
+| `DISCORD_WEBHOOK_URL` | Vercel | Jellieglass server → channel → Integrations → Webhooks. |
+| `JULZOPS_INGEST_URL`, `JULZOPS_INGEST_SECRET` | GHA | Optional; no-op if blank. |
+
+Places coordinates (Lakeline Mall) are set inline in `.github/workflows/runner.yml`.
+
+## Local testing
+
+```bash
+npm install
+cp .env.example .env.local           # fill in DATABASE_URL/DIRECT_URL at minimum
+npm run db:deploy                     # apply schema to Neon
+npm run db:seed                       # load Julie's source list
+npm run dev                           # dashboard at localhost:3000
+
+# Dry-run the pipeline against the local app (prints the digest, writes nothing):
+cd runner && pip install -r requirements.txt
+APP_URL=http://localhost:3000 RUNNER_SECRET=... ANTHROPIC_API_KEY=... \
+IG_TOKEN=... IG_USER_ID=... GOOGLE_PLACES_KEY=... DRY_RUN=1 python runner.py
+```
+
+Trigger a real run from the Actions tab (workflow_dispatch, `dry_run=0`).

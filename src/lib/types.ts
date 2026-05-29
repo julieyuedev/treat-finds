@@ -1,0 +1,32 @@
+// Shapes of the JSON columns on Digest. Kept loose (Prisma stores them as Json)
+// but typed here so the dashboard + discord helper agree.
+import type { Slot } from "./slots";
+
+export type Candidate = {
+  name: string;
+  slot: Slot;
+  hook: string;
+  storyline: string;
+  sources: string[];
+  is_new?: boolean;
+  is_seasonal?: boolean;
+  consensus_count?: number;
+  emphasis?: number;
+  image_url?: string;
+  permalink?: string;
+  why?: string;
+};
+
+export type ConsensusCluster = {
+  theme: string;
+  items?: string[];
+  sources: string[];
+  count: number;
+};
+
+export type DigestStats = {
+  newCount: number;
+  seasonalCount: number;
+  consensusCount: number;
+  sourcesRun: number;
+};

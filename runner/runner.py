@@ -1,0 +1,217 @@
+#!/usr/bin/env python3
+"""Treat Radar runner — one process per scheduled GH Actions tick (3x/week).
+
+Pipeline:
+  1. GET enabled sources from the app (app is source of truth).
+  2. Per source: fetch raw content (website / IG Business Discovery) and let
+     Haiku extract structured items.
+  3. POST items to the app, which upserts Item history and tells us which are new.
+  4. Google Places discovery pass -> POST nearby spots as disabled candidate
+     sources for Julie to review (keeps cost + noise bounded).
+  5. Sonnet ranks the aggregated tree into G/A/I candidates + consensus.
+  6. POST the digest; the app enqueues a Discord notification (drained by a
+     Vercel cron). DRY_RUN=1 prints the digest and writes nothing.
+
+Env (GH Actions secrets): APP_URL, RUNNER_SECRET, ANTHROPIC_API_KEY, IG_TOKEN,
+IG_USER_ID, GOOGLE_PLACES_KEY, PLACES_LAT, PLACES_LNG, PLACES_RADIUS_M,
+GH_RUN_URL, DRY_RUN.
+"""
+from __future__ import annotations
+
+import os
+import sys
+import traceback
+from datetime import date, datetime, timezone
+
+import requests
+from anthropic import Anthropic
+
+import adapters
+import analyst
+import seasonal
+from julzops import post_run
+
+APP_URL = os.environ["APP_URL"].rstrip("/")
+RUNNER_SECRET = os.environ["RUNNER_SECRET"]
+ANTHROPIC_API_KEY = os.environ["ANTHROPIC_API_KEY"]
+IG_TOKEN = os.environ.get("IG_TOKEN", "")
+IG_USER_ID = os.environ.get("IG_USER_ID", "")
+GOOGLE_PLACES_KEY = os.environ.get("GOOGLE_PLACES_KEY", "")
+PLACES_LAT = os.environ.get("PLACES_LAT", "")
+PLACES_LNG = os.environ.get("PLACES_LNG", "")
+PLACES_RADIUS_M = os.environ.get("PLACES_RADIUS_M", "16000")
+GH_RUN_URL = os.environ.get("GH_RUN_URL") or None
+DRY_RUN = os.environ.get("DRY_RUN", "0") == "1"
+
+_HDRS = {"Authorization": f"Bearer {RUNNER_SECRET}"}
+
+
+def _norm(name: str) -> str:
+    return " ".join(name.lower().split())
+
+
+def get_sources() -> list[dict]:
+    res = requests.get(f"{APP_URL}/api/sources", headers=_HDRS, timeout=30)
+    res.raise_for_status()
+    return res.json().get("sources", [])
+
+
+def ig_media_to_text(media: list[dict]) -> str:
+    lines = []
+    for m in media:
+        cap = (m.get("caption") or "").replace("\n", " ").strip()
+        lines.append(
+            f"- POST ({m.get('timestamp', '')}, likes={m.get('like_count', 0)}): {cap}\n"
+            f"    image_url: {m.get('media_url', '')}\n"
+            f"    permalink: {m.get('permalink', '')}"
+        )
+    return "\n".join(lines)
+
+
+def fetch_raw(source: dict) -> str:
+    stype = source["type"]
+    if stype == "website":
+        if not source.get("ref"):
+            return ""
+        return adapters.fetch_website(source["ref"])
+    if stype in ("ig_business", "grocery_aggregator"):
+        if not (IG_TOKEN and IG_USER_ID and source.get("ref")):
+            return ""
+        media = adapters.fetch_ig_business(source["ref"], IG_USER_ID, IG_TOKEN)
+        return ig_media_to_text(media)
+    return ""
+
+
+def upsert_items(source_id: str, items: list[dict]) -> list[dict]:
+    """POST extracted items; app returns each with isNew + timesSeen. In dry-run,
+    we skip the write and treat newness as unknown."""
+    payload = {
+        "sourceId": source_id,
+        "items": [{**it, "normalizedName": _norm(it.get("name", ""))} for it in items if it.get("name")],
+    }
+    if DRY_RUN:
+        return [{**it, "isNew": None, "timesSeen": None} for it in payload["items"]]
+    res = requests.post(f"{APP_URL}/api/items/upsert", json=payload, headers=_HDRS, timeout=30)
+    res.raise_for_status()
+    return res.json().get("results", payload["items"])
+
+
+def discover_and_register() -> int:
+    if not (GOOGLE_PLACES_KEY and PLACES_LAT and PLACES_LNG):
+        return 0
+    try:
+        places = adapters.discover_places(PLACES_LAT, PLACES_LNG, PLACES_RADIUS_M, GOOGLE_PLACES_KEY)
+    except Exception as e:  # noqa: BLE001
+        print(f"  places discovery FAILED — {e}", file=sys.stderr)
+        return 0
+    if DRY_RUN:
+        print(f"  [dry-run] discovered {len(places)} nearby spots (not registered)")
+        return len(places)
+    res = requests.post(
+        f"{APP_URL}/api/sources/discover", json={"places": places}, headers=_HDRS, timeout=30
+    )
+    res.raise_for_status()
+    return res.json().get("added", 0)
+
+
+def post_digest(payload: dict) -> None:
+    res = requests.post(f"{APP_URL}/api/digests/ingest", json=payload, headers=_HDRS, timeout=30)
+    if res.status_code >= 400:
+        raise RuntimeError(f"digest ingest failed {res.status_code}: {res.text[:500]}")
+
+
+def main() -> int:
+    started = datetime.now(timezone.utc)
+    status = "success"
+    client = Anthropic(api_key=ANTHROPIC_API_KEY)
+    keywords = seasonal.current_keywords()
+    aggregated: list[dict] = []
+    sources_run = 0
+
+    try:
+        sources = [s for s in get_sources() if s.get("type") != "place"]
+        print(f"running {len(sources)} source(s); seasonal: {keywords}")
+
+        for src in sources:
+            try:
+                raw = fetch_raw(src)
+                if not raw.strip():
+                    print(f"  {src['slug']}: no content")
+                    continue
+                items = analyst.extract_items(client, src, raw)
+                results = upsert_items(src["id"], items)
+                by_norm = {r.get("normalizedName") or _norm(r.get("name", "")): r for r in results}
+                for it in items:
+                    r = by_norm.get(_norm(it.get("name", "")), {})
+                    aggregated.append(
+                        {
+                            "name": it.get("name"),
+                            "source": src["name"],
+                            "kind": src.get("kind"),
+                            "slot": src.get("slot"),
+                            "category": it.get("category"),
+                            "is_new": r.get("isNew"),
+                            "times_seen": r.get("timesSeen"),
+                            "emphasis": it.get("emphasis", 0),
+                            "is_seasonal": it.get("is_seasonal", False),
+                            "seasonal_tag": it.get("seasonal_tag", ""),
+                            "image_url": it.get("image_url", ""),
+                            "permalink": it.get("permalink", ""),
+                        }
+                    )
+                sources_run += 1
+                print(f"  {src['slug']}: {len(items)} item(s)")
+            except Exception as e:  # noqa: BLE001
+                print(f"  {src['slug']}: FAILED — {e}", file=sys.stderr)
+
+        added = discover_and_register()
+        if added:
+            print(f"  discovery: {added} new candidate spot(s)")
+
+        if not aggregated:
+            print("no items gathered — skipping digest")
+            return 0
+
+        digest = analyst.build_digest(client, aggregated, keywords)
+        stats = {
+            "newCount": sum(1 for a in aggregated if a.get("is_new")),
+            "seasonalCount": sum(1 for a in aggregated if a.get("is_seasonal")),
+            "consensusCount": len(digest.get("consensus", [])),
+            "sourcesRun": sources_run,
+        }
+        payload = {
+            "runDate": date.today().isoformat(),
+            "summary": digest.get("summary", ""),
+            "candidates": digest.get("candidates", []),
+            "consensus": digest.get("consensus", []),
+            "stats": stats,
+            "runUrl": GH_RUN_URL,
+            "rawJson": {"digest": digest, "itemCount": len(aggregated)},
+        }
+
+        if DRY_RUN:
+            import json
+            print("\n=== DRY RUN DIGEST ===")
+            print(json.dumps(payload, ensure_ascii=False, indent=2))
+        else:
+            post_digest(payload)
+            print(f"\ndigest posted: {len(payload['candidates'])} candidates, stats={stats}")
+
+        return 0
+    except Exception as e:  # noqa: BLE001
+        status = "failure"
+        print(f"runner FAILED — {e}", file=sys.stderr)
+        traceback.print_exc()
+        return 1
+    finally:
+        post_run(
+            started_at=started,
+            ended_at=datetime.now(timezone.utc),
+            status=status,
+            run_url=GH_RUN_URL,
+            metadata={"sourcesRun": sources_run, "items": len(aggregated)},
+        )
+
+
+if __name__ == "__main__":
+    sys.exit(main())
