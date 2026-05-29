@@ -28,6 +28,7 @@ from anthropic import Anthropic
 
 import adapters
 import analyst
+import grounding
 import seasonal
 from julzops import post_run
 
@@ -126,6 +127,7 @@ def main() -> int:
     client = Anthropic(api_key=ANTHROPIC_API_KEY)
     keywords = seasonal.current_keywords()
     aggregated: list[dict] = []
+    grounding_drops: dict[str, list[str]] = {}
     sources_run = 0
 
     try:
@@ -139,6 +141,11 @@ def main() -> int:
                     print(f"  {src['slug']}: no content")
                     continue
                 items = analyst.extract_items(client, src, raw)
+                # Grounding guard: drop items the source text doesn't support.
+                items, dropped = grounding.filter_grounded(items, raw)
+                if dropped:
+                    grounding_drops[src["slug"]] = dropped
+                    print(f"  {src['slug']}: dropped {len(dropped)} ungrounded -> {dropped}")
                 results = upsert_items(src["id"], items)
                 by_norm = {r.get("normalizedName") or _norm(r.get("name", "")): r for r in results}
                 for it in items:
@@ -178,6 +185,7 @@ def main() -> int:
             "seasonalCount": sum(1 for a in aggregated if a.get("is_seasonal")),
             "consensusCount": len(digest.get("consensus", [])),
             "sourcesRun": sources_run,
+            "droppedCount": sum(len(v) for v in grounding_drops.values()),
         }
         payload = {
             "runDate": date.today().isoformat(),
@@ -186,7 +194,11 @@ def main() -> int:
             "consensus": digest.get("consensus", []),
             "stats": stats,
             "runUrl": GH_RUN_URL,
-            "rawJson": {"digest": digest, "itemCount": len(aggregated)},
+            "rawJson": {
+                "digest": digest,
+                "itemCount": len(aggregated),
+                "groundingDrops": grounding_drops,
+            },
         }
 
         if DRY_RUN:

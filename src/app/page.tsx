@@ -73,6 +73,9 @@ export default async function Home() {
                 <Tag color="#f59e0b">{stats.seasonalCount} seasonal</Tag>
                 <Tag color="#ef4444">{stats.consensusCount} consensus</Tag>
                 <Tag>{stats.sourcesRun} sources scanned</Tag>
+                {(stats.droppedCount ?? 0) > 0 && (
+                  <Tag color="#78716c">{stats.droppedCount} ungrounded dropped</Tag>
+                )}
               </div>
             )}
           </section>

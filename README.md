@@ -50,6 +50,24 @@ Haiku extraction + Sonnet ranking, 3x/week ≈ **$3–4/mo** (≈ $7/mo if `buil
 uses Opus). Google Places + IG Graph are free at this volume. Tracked centrally
 in JulzOps via the Anthropic Cost API.
 
+## Correctness / eval
+
+Split into two kinds, evaluated differently:
+
+- **Grounded facts (objectively checkable).** `runner/grounding.py` is the v1
+  correctness floor: a deterministic guard (no LLM, no cost) that drops any
+  extracted item whose name isn't supported by the source's raw text — catching
+  the worst failure, a hallucinated treat that isn't really at the store. Drops
+  are logged to `Digest.rawJson.groundingDrops` and counted in `stats.droppedCount`.
+  The *new / seasonal / trending* flags are correct-by-construction (computed
+  from `Item` history, not LLM-judged).
+- **Taste (ranking + hooks).** Not right/wrong — judged by outcome (did a
+  candidate become a reel and perform). A dedicated content tracker is planned
+  to close this loop; do NOT couple it to swirl-series' Notion tracker.
+
+Planned later (once prompts/models stabilize): a golden fixture set of frozen
+source payloads → expected extractions, run in CI to catch model/prompt drift.
+
 ## Secrets / provisioning checklist
 
 | Secret | Where | Notes |

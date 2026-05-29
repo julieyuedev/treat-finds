@@ -29,4 +29,6 @@ export type DigestStats = {
   seasonalCount: number;
   consensusCount: number;
   sourcesRun: number;
+  // items dropped by the grounding guard (suspected hallucinations)
+  droppedCount?: number;
 };
