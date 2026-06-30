@@ -15,12 +15,13 @@ from anthropic import Anthropic
 HAIKU = "claude-haiku-4-5-20251001"
 SONNET = "claude-sonnet-4-6"
 
-# G/A/I from project_jellieglass_ig: Growth = grocery/chain viral find,
-# Income = local tagged find, Authority = ranking/pairing/opinion.
+# Slots (recalibrated 2026-06-30, cuisine-agnostic): map content angle, not cuisine.
 SLOT_GUIDE = (
-    "growth = grocery or national-chain viral find (Thu, highest reach); "
-    "income = local Cedar Park/Lakeline tagged find (Tue, brand portfolio); "
-    "authority = ranking / pairing / opinion POV (Fri, save-bait)."
+    "growth = a viral / high-reach find or comparison (highest reach — e.g. a "
+    "strawberry sando showdown, a buzzy grocery find); "
+    "income = a local independent cute spot/find (brand portfolio — a small cafe, "
+    "indie bakery, pop-up, or market vendor); "
+    "authority = a ranking / pairing / opinion POV (save-bait)."
 )
 
 _EXTRACT_TOOL = {
@@ -113,13 +114,20 @@ def extract_items(client: Anthropic, source: dict, raw_text: str) -> list[dict]:
         {
             "type": "text",
             "text": (
-                "You extract concrete, named food/treat products from a source's content. "
-                "Only real products a customer could buy or a post is showcasing — skip "
-                "navigation, marketing slogans, store hours, and generic category words. "
-                "Prefer specific names ('Sakura Matcha Cream Puff') over generic ('cream puff'). "
-                "Set emphasis high for hero/banner/pinned/repeated items. Mark is_seasonal only "
-                "when the name or context signals a limited/seasonal release. Preserve any image_url "
-                "and permalink you see verbatim. If nothing qualifies, return an empty list."
+                "You extract concrete, named, standout food and drink items from a source's "
+                "content — anything cute, distinctive, viral, new, or seasonal that a small cute "
+                "cafe, bakery, dessert spot, coffee shop, pop-up, or independent restaurant is "
+                "showcasing. Be cuisine- and category-agnostic: pastries, cakes, cookies, mochi, "
+                "cream puffs, fruit sandos, salt bread, specialty/Vietnamese coffee, matcha and "
+                "creative drinks, plated desserts, and one-off pop-up specials all count — including "
+                "a standout item at a place that isn't primarily a dessert shop (e.g. a viral "
+                "strawberry sando at a sushi spot). Only real items a customer could buy or a post "
+                "is showcasing — skip navigation, marketing slogans, store hours, and generic "
+                "category words. Prefer specific names ('Honey Lavender Fatcaron') over generic "
+                "('macaron'). Set emphasis high for hero/banner/pinned/repeated items. Mark "
+                "is_seasonal only when the name or context signals a limited/seasonal release. "
+                "Preserve any image_url and permalink you see verbatim. If nothing qualifies, "
+                "return an empty list."
             ),
             "cache_control": {"type": "ephemeral"},
         }
@@ -155,17 +163,27 @@ def build_digest(
         {
             "type": "text",
             "text": (
-                "You are the content scout for @jellieglass, a lattes + treats IG account in the "
-                "Cedar Park / Lakeline (ATX) area. From a list of treats observed across sources, "
-                "pick and rank the best reel candidates for this posting cycle.\n\n"
+                "You are the content scout for a Cedar Park / Lakeline (ATX) lifestyle + treats "
+                "creator who features small, independent, genuinely cute spots — cute cafes and "
+                "coffee (incl. Vietnamese drip and matcha), indie bakeries and dessert shops, viral "
+                "items at any small spot, pop-ups and market vendors, and tiny independent "
+                "restaurants with one standout cute or viral thing. From items observed across "
+                "sources, pick and rank the best reel candidates for this cycle.\n\n"
+                "The unifying filter for a great candidate: small / independent / genuinely cute / "
+                "good — with a HOOK. A hook is one of: it's viral/buzzy; it's new (a new opening or a "
+                "new/seasonal drop); or it's an 'I've always wanted to try that' curiosity (e.g. "
+                "Vietnamese coffee, salt bread). The item or experience is the unit, not the venue's "
+                "cuisine.\n\n"
                 f"SLOTS: {SLOT_GUIDE}\n\n"
-                "Ranking priorities, in order: (1) cross-source consensus — when 2+ sources push the "
-                "same item/flavor, that's the loudest signal and a ready-made Authority ranking; "
-                "(2) brand-new items (is_new); (3) seasonal items aligned with leading demand; "
-                "(4) high emphasis. Every candidate needs a scroll-stopping hook (sentence case, no "
-                "clickbait caps) and a concrete reel storyline. Map each to exactly one slot. "
-                "Aim for ~6-10 candidates with slot variety. Keep hooks warm and specific, not "
-                "tech-coded or hype-y."
+                "Ranking priorities, in order: (1) cross-source consensus / clear buzz — when 2+ "
+                "sources push the same item or it's plainly viral, that's the loudest signal and a "
+                "ready-made ranking; (2) brand-new items and new openings (is_new); (3) seasonal "
+                "items aligned with leading demand; (4) genuine cuteness + a curiosity gap; "
+                "(5) high emphasis. Every candidate needs a scroll-stopping hook (sentence case, no "
+                "clickbait caps) and a concrete reel storyline. Map each to exactly one slot. Aim "
+                "for ~6-10 candidates with slot variety. Keep hooks warm and specific, not "
+                "tech-coded or hype-y. Skip anything that reads as a chain, big-box, or corporate — "
+                "favor the small and independent."
             ),
             "cache_control": {"type": "ephemeral"},
         }

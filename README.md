@@ -1,15 +1,19 @@
 # Treat Radar
 
-Inbound treat/bakery discovery engine for **@jellieglass** content. The inverse
+Inbound cute-spot discovery engine for **@treatswithjellie** content. The inverse
 of swirl-series-automation: that reconciles what Julie *posted*; this finds what
-she should *feature*. Watches grocery + bakery sources, builds a structured "what's
-out there" tree, flags cross-source consensus, and pushes ranked, hook-ready
-candidates — mapped to the G/A/I posting slots — to a dashboard and Discord.
+she should *feature*. Cuisine- and category-agnostic (recalibrated 2026-06-30):
+target = small / independent / genuinely cute / good, with a HOOK (viral, new, or
+"always wanted to try"). Watches local ATX independents (Cedar Park / Lakeline /
+Leander), pop-ups & market vendors, a few cute chains, and grocery for high-reach
+viral finds; builds a structured "what's out there" tree, flags cross-source
+consensus, and pushes ranked, hook-ready candidates — mapped to the G/A/I slots —
+to a dashboard and Discord.
 
 ## Architecture (mirrors market-insights)
 
 ```
-GitHub Actions cron (3x/week)
+GitHub Actions cron (2x/week — Sun + Wed)
   -> runner/runner.py
        - GET /api/sources                 (app = source of truth)
        - per source: adapter fetch -> Haiku extract -> POST /api/items/upsert
@@ -34,19 +38,22 @@ Dashboard: treats.julzcreations.com       (Next.js, reads latest Digest)
 - **Digest** — one run's ranked candidates + consensus, keyed by Chicago date.
 - **Notification** — per-digest Discord delivery, drained by the Vercel cron.
 
-## Sources (G/A/I mapping)
+## Sources (G/A/I = content angle, not cuisine)
 
-- **Growth (Thu)** — grocery + national chains: HEB, Costco, HMart, Tous les Jours,
-  85°C, Mochinut, Beard Papa, la Madeleine + grocery finds-accounts.
-- **Income (Tue)** — local Cedar Park / Lakeline independents (IG).
-- **Authority (Fri)** — derived: cross-source consensus = ready-made rankings.
+- **Income** — the core: local ATX independents (Cedar Park / Lakeline / Leander) —
+  Choo Sando, Whipped, Drip Society, Juju's Table, Junbi, Onue, Saltery, OMG Squee,
+  Dame Otro, Cookie Wookie, Casa Costa (IG/website).
+- **Growth** — high-reach viral finds: grocery (HEB, Costco) + cute chains (Tous les
+  Jours, 85°C, Mochinut, Beard Papa).
+- **Authority** — derived: cross-source consensus / buzz = ready-made rankings.
 
 Edit the source list in `prisma/seed.ts` (or in the DB / dashboard). Entries
-flagged `enabled: false` need a confirmed URL/@handle first — see the `note`.
+flagged `enabled: false` need a confirmed @handle/URL first — see the `note`. The
+runner skips disabled sources, so an unconfirmed handle can't break a run.
 
 ## Run cost
 
-Haiku extraction + Sonnet ranking, 3x/week ≈ **$3–4/mo** (≈ $7/mo if `build_digest`
+Haiku extraction + Sonnet ranking, 2x/week ≈ **$2–3/mo** (≈ $5/mo if `build_digest`
 uses Opus). Google Places + IG Graph are free at this volume. Tracked centrally
 in JulzOps via the Anthropic Cost API.
 
