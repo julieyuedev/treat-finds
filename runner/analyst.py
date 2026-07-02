@@ -58,7 +58,7 @@ _DIGEST_TOOL = {
     "input_schema": {
         "type": "object",
         "properties": {
-            "summary": {"type": "string", "description": "2-3 sentences: the headline of what's worth filming this cycle."},
+            "summary": {"type": "string", "description": "1-2 SHORT sentences max: the headline of what's worth filming this cycle. Terse — Julie skims this."},
             "candidates": {
                 "type": "array",
                 "items": {
@@ -67,7 +67,7 @@ _DIGEST_TOOL = {
                         "name": {"type": "string"},
                         "slot": {"type": "string", "enum": ["growth", "authority", "income"]},
                         "hook": {"type": "string", "description": "Scroll-stopping first on-screen line. Sentence case."},
-                        "storyline": {"type": "string", "description": "1-2 sentence reel angle/story."},
+                        "storyline": {"type": "string", "description": "ONE line, max ~12 words: reel format + angle only, e.g. 'ranking reel — slice all three, crown a winner'. NO production detail."},
                         "sources": {"type": "array", "items": {"type": "string"}},
                         "is_new": {"type": "boolean"},
                         "is_seasonal": {"type": "boolean"},
@@ -180,10 +180,12 @@ def build_digest(
                 "ready-made ranking; (2) brand-new items and new openings (is_new); (3) seasonal "
                 "items aligned with leading demand; (4) genuine cuteness + a curiosity gap; "
                 "(5) high emphasis. Every candidate needs a scroll-stopping hook (sentence case, no "
-                "clickbait caps) and a concrete reel storyline. Map each to exactly one slot. Aim "
-                "for ~6-10 candidates with slot variety. Keep hooks warm and specific, not "
-                "tech-coded or hype-y. Skip anything that reads as a chain, big-box, or corporate — "
-                "favor the small and independent."
+                "clickbait caps) and a ONE-LINE storyline: reel format + angle in ~12 words or "
+                "fewer (e.g. 'comparison reel — Dubai chocolate vs matcha, viewers pick sides'). "
+                "Julie skims on her phone; no production instructions, no filming tips. Map each "
+                "to exactly one slot. Aim for ~6-10 candidates with slot variety. Keep hooks warm "
+                "and specific, not tech-coded or hype-y. Skip anything that reads as a chain, "
+                "big-box, or corporate — favor the small and independent."
             ),
             "cache_control": {"type": "ephemeral"},
         }

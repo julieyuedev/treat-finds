@@ -15,26 +15,29 @@ function Tag({ children, color }: { children: React.ReactNode; color?: string })
   );
 }
 
+function firstSentence(s: string | undefined): string {
+  if (!s) return "";
+  const cut = s.split(/(?<=[.!?])\s+/)[0] ?? s;
+  return cut.length > 110 ? cut.slice(0, 107) + "…" : cut;
+}
+
 function CandidateCard({ c }: { c: Candidate }) {
   const m = slotMeta(c.slot);
   return (
     <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm" style={{ borderLeft: `4px solid ${m.hex}` }}>
       <div className="mb-1 flex flex-wrap items-center gap-2">
-        <span className="text-sm font-semibold text-stone-900">{c.name}</span>
+        <span className="text-sm font-bold text-stone-900">{c.sources?.join(", ") || "Unknown spot"}</span>
         {c.is_new && <Tag color="#16a34a">new</Tag>}
         {c.is_seasonal && <Tag color="#f59e0b">seasonal</Tag>}
-        {(c.consensus_count ?? 0) >= 2 && <Tag color="#ef4444">{c.consensus_count}× sources</Tag>}
+        {(c.consensus_count ?? 0) >= 2 && <Tag color="#ef4444">{c.consensus_count}×</Tag>}
       </div>
-      <p className="text-base font-medium text-stone-800">“{c.hook}”</p>
-      <p className="mt-1 text-sm text-stone-600">{c.storyline}</p>
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500">
-        <span>{c.sources?.join(", ")}</span>
-        {c.permalink && (
-          <a className="underline hover:text-stone-700" href={c.permalink} target="_blank" rel="noreferrer">
-            source ↗
-          </a>
-        )}
-      </div>
+      <p className="text-xs text-stone-500">{c.name}</p>
+      <p className="mt-1.5 text-sm font-medium text-stone-800">{firstSentence(c.storyline)}</p>
+      {c.permalink && (
+        <a className="mt-1 inline-block text-xs text-stone-400 underline hover:text-stone-600" href={c.permalink} target="_blank" rel="noreferrer">
+          source ↗
+        </a>
+      )}
     </div>
   );
 }
@@ -66,7 +69,7 @@ export default async function Home() {
       {digest && (
         <>
           <section className="mb-6 rounded-xl border border-stone-200 bg-white p-4">
-            <p className="text-stone-700">{digest.summary}</p>
+            <p className="text-stone-700">{digest.summary.split(/(?<=[.!?])\s+/).slice(0, 2).join(" ")}</p>
             {stats && (
               <div className="mt-3 flex flex-wrap gap-2">
                 <Tag color="#16a34a">{stats.newCount} new</Tag>
