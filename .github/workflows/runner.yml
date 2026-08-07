@@ -47,3 +47,18 @@ jobs:
           JULZOPS_INGEST_SECRET: ${{ secrets.JULZOPS_INGEST_SECRET }}
           GH_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           DRY_RUN: ${{ github.event.inputs.dry_run }}
+
+      # Drain the Notification queue to Discord immediately after each run.
+      # Previously this relied on Vercel's daily Hobby cron, which silently
+      # stopped firing ~2026-07-09 and let a month of digests pile up unseen.
+      # The runner is the only thing that CREATES notifications, so dispatching
+      # right here removes the extra moving part entirely.
+      - name: Dispatch notifications to Discord
+        if: ${{ github.event.inputs.dry_run != '1' }}
+        run: |
+          curl -sf -m 60 -X POST \
+            -H "Authorization: Bearer $RUNNER_SECRET" \
+            "$APP_URL/api/notify/dispatch"
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          RUNNER_SECRET: ${{ secrets.RUNNER_SECRET }}
