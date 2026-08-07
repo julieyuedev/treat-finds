@@ -103,7 +103,7 @@ export default async function Home() {
               return (
                 <div key={slot}>
                   <h2 className="mb-2 text-sm font-semibold" style={{ color: m.hex }}>
-                    {m.emoji} {m.label} · {m.day}
+                    {m.emoji} {m.label}
                   </h2>
                   <div className="space-y-3">
                     {list.length ? (

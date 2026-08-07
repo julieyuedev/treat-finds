@@ -27,7 +27,7 @@ function fieldFor(c: Candidate) {
     .filter(Boolean)
     .join("\n")
     .slice(0, 1024);
-  return { name: `${m.emoji} ${m.label} (${m.day}) · ${c.name}`.slice(0, 256), value, inline: false };
+  return { name: `${m.emoji} ${m.label} · ${c.name}`.slice(0, 256), value, inline: false };
 }
 
 export async function sendDiscordDigest(
