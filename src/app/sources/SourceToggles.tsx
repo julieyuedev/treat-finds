@@ -1,0 +1,131 @@
+"use client";
+
+import { useState } from "react";
+
+export type SourceRow = {
+  slug: string;
+  name: string;
+  ref: string;
+  kind: string | null;
+  area: string | null;
+  enabled: boolean;
+};
+
+const KIND_LABEL: Record<string, string> = {
+  grocery: "Grocery & big-box",
+  aggregator: "Viral-finds accounts",
+  national_chain: "National chains",
+  local: "Local independents",
+};
+
+// The secret lives in localStorage rather than a cookie so it never rides along
+// on ordinary page loads of this public dashboard.
+const KEY = "treat-radar-admin-secret";
+
+export function SourceToggles({ sources }: { sources: SourceRow[] }) {
+  const [secret, setSecret] = useState<string>(
+    () => (typeof window === "undefined" ? "" : window.localStorage.getItem(KEY) ?? ""),
+  );
+  const [rows, setRows] = useState(sources);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  function saveSecret(v: string) {
+    setSecret(v);
+    if (typeof window !== "undefined") window.localStorage.setItem(KEY, v);
+  }
+
+  async function toggle(slug: string, next: boolean) {
+    setBusy(slug);
+    setError(null);
+    // Optimistic: flip immediately, roll back if the server disagrees.
+    setRows((r) => r.map((s) => (s.slug === slug ? { ...s, enabled: next } : s)));
+    try {
+      const res = await fetch("/api/sources/toggle", {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Bearer ${secret}` },
+        body: JSON.stringify({ slug, enabled: next }),
+      });
+      if (!res.ok) {
+        setRows((r) => r.map((s) => (s.slug === slug ? { ...s, enabled: !next } : s)));
+        const msg = await res.json().catch(() => ({}));
+        setError(res.status === 401 ? "Wrong secret — toggle rejected." : msg.error || `Failed (${res.status})`);
+      }
+    } catch {
+      setRows((r) => r.map((s) => (s.slug === slug ? { ...s, enabled: !next } : s)));
+      setError("Network error.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  const groups = Object.entries(
+    rows.reduce<Record<string, SourceRow[]>>((acc, s) => {
+      (acc[s.kind ?? "other"] ??= []).push(s);
+      return acc;
+    }, {}),
+  ).sort(([a], [b]) => a.localeCompare(b));
+
+  const onCount = rows.filter((s) => s.enabled).length;
+
+  return (
+    <div>
+      <div className="mb-5 rounded-xl border border-stone-200 bg-white p-4">
+        <label className="block text-xs font-medium text-stone-600">Admin secret</label>
+        <input
+          type="password"
+          value={secret}
+          onChange={(e) => saveSecret(e.target.value)}
+          placeholder="paste once, saved to this browser"
+          className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-1.5 text-sm"
+        />
+        <p className="mt-1.5 text-xs text-stone-500">
+          Required to change anything. Without it the list is read-only.
+        </p>
+        {error && <p className="mt-2 text-xs font-medium text-red-600">{error}</p>}
+      </div>
+
+      <p className="mb-3 text-sm text-stone-600">
+        {onCount} of {rows.length} sources enabled. The runner fetches every enabled source on each
+        run, so turning things off shortens the run and lowers cost.
+      </p>
+
+      {groups.map(([kind, list]) => (
+        <section key={kind} className="mb-6">
+          <h2 className="mb-2 text-sm font-bold text-stone-900">
+            {KIND_LABEL[kind] ?? kind}{" "}
+            <span className="font-normal text-stone-500">
+              ({list.filter((s) => s.enabled).length}/{list.length})
+            </span>
+          </h2>
+          <div className="overflow-hidden rounded-xl border border-stone-200 bg-white">
+            {list.map((s, i) => (
+              <div
+                key={s.slug}
+                className={`flex items-center justify-between gap-3 px-4 py-2.5 ${i > 0 ? "border-t border-stone-100" : ""}`}
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-stone-900">{s.name}</p>
+                  <p className="truncate text-xs text-stone-500">
+                    @{s.ref}
+                    {s.area ? ` · ${s.area}` : ""}
+                  </p>
+                </div>
+                <button
+                  onClick={() => toggle(s.slug, !s.enabled)}
+                  disabled={!secret || busy === s.slug}
+                  aria-pressed={s.enabled}
+                  className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition disabled:opacity-40 ${
+                    s.enabled ? "bg-emerald-100 text-emerald-800" : "bg-stone-100 text-stone-500"
+                  }`}
+                >
+                  {busy === s.slug ? "…" : s.enabled ? "on" : "off"}
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}

@@ -166,6 +166,7 @@ def build_digest(
     seasonal_keywords: list[str],
     model: str = SONNET,
     recent_venues: list[str] | None = None,
+    recent_posts: list[str] | None = None,
 ) -> dict:
     """Sonnet: rank the cross-source item tree into G/A/I candidates + consensus.
 
@@ -223,6 +224,15 @@ def build_digest(
                 "entire appeal is the place itself, with no item a distant viewer would recognize "
                 "or want. That is what produced the 150-400 band. A local spot with a globally "
                 "legible signature item can absolutely be the top-ranked candidate of the cycle.\n\n"
+                "THEME FATIGUE (added 2026-08-10, hard rule): RECENTLY POSTED below lists what "
+                "Julie actually published in the last 30 days. Do NOT propose a candidate whose "
+                "core theme she has already covered in that window. Judge by theme, not by exact "
+                "item: a Dubai-chocolate drink, a Dubai-chocolate cookie and a Dubai-chocolate "
+                "salt bread are all the same theme and only the first is new. Same for mooncakes, "
+                "matcha, salt bread, or any flavor she has just run. Her audience sees a feed, not "
+                "a spreadsheet, and repetition reads as having nothing new. When a strong item "
+                "collides with a covered theme, say so in `why` and rank a different item first. "
+                "An empty RECENTLY POSTED list means no data, not permission to repeat.\n\n"
                 "VENUE TYPE PREFERENCE (added 2026-08-10): rank items from national chains, "
                 "big-box retail, and grocery ABOVE items from single-location independent sellers, "
                 "home bakers, pop-ups, and farmers-market vendors. The reason is availability: a "
@@ -269,10 +279,15 @@ def build_digest(
         }
     ]
     recent = recent_venues or []
+    posts = recent_posts or []
+    posted_block = (
+        "\n".join(f"- {p}" for p in posts) if posts else "none on record"
+    )
     user = (
         f"LEADING SEASONAL KEYWORDS (lead the curve): {', '.join(seasonal_keywords) or 'none'}\n\n"
         f"RECENTLY FEATURED (30-day cooldown, grocery/big-box exempt): "
         f"{', '.join(recent) if recent else 'none on record'}\n\n"
+        f"RECENTLY POSTED — themes to avoid repeating (last 30 days):\n{posted_block}\n\n"
         f"OBSERVED ITEMS ({len(aggregated)}):\n{json.dumps(aggregated, ensure_ascii=False, indent=1)}\n\n"
         "Call submit_digest exactly once."
     )

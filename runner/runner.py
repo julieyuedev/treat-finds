@@ -38,6 +38,12 @@ ANTHROPIC_API_KEY = os.environ["ANTHROPIC_API_KEY"]
 IG_TOKEN = os.environ.get("IG_TOKEN", "")
 IG_USER_ID = os.environ.get("IG_USER_ID", "")
 GOOGLE_PLACES_KEY = os.environ.get("GOOGLE_PLACES_KEY", "")
+# Theme fatigue reads Julie's OWN posts, which live on @treatswithjellie. That
+# account sits in a different business portfolio than the system user the runner
+# authenticates as, so it needs its own credential. Both optional: without them
+# the ranker just gets an empty RECENTLY POSTED list.
+IG_CONTENT_TOKEN = os.environ.get("IG_CONTENT_TOKEN", "")
+IG_CONTENT_USER_ID = os.environ.get("IG_CONTENT_USER_ID", "")
 PLACES_LAT = os.environ.get("PLACES_LAT", "")
 PLACES_LNG = os.environ.get("PLACES_LNG", "")
 PLACES_RADIUS_M = os.environ.get("PLACES_RADIUS_M", "16000")
@@ -179,7 +185,14 @@ def main() -> int:
             print("no items gathered — skipping digest")
             return 0
 
-        digest = analyst.build_digest(client, aggregated, keywords)
+        recent_posts = []
+        if IG_CONTENT_TOKEN and IG_CONTENT_USER_ID:
+            recent_posts = adapters.fetch_own_recent_posts(IG_CONTENT_USER_ID, IG_CONTENT_TOKEN)
+            print(f"  theme fatigue: {len(recent_posts)} post(s) from the last 30 days")
+        else:
+            print("  theme fatigue: no content token set — skipping", file=sys.stderr)
+
+        digest = analyst.build_digest(client, aggregated, keywords, recent_posts=recent_posts)
         stats = {
             "newCount": sum(1 for a in aggregated if a.get("is_new")),
             "seasonalCount": sum(1 for a in aggregated if a.get("is_seasonal")),

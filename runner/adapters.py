@@ -66,6 +66,50 @@ def fetch_ig_business(
     return bd.get("media", {}).get("data", [])
 
 
+def fetch_own_recent_posts(
+    ig_user_id: str, token: str, days: int = 30, limit: int = 25, timeout: float = 20.0
+) -> list[str]:
+    """Julie's own recent captions — the ground truth for what she's already covered.
+
+    Used for the theme-fatigue rule: the ranker should stop resurfacing a theme
+    she just posted (Dubai chocolate three times running, say). Unlike the venue
+    cooldown, this reads what she ACTUALLY published rather than what a digest
+    proposed, so it needs no separate tracking table.
+
+    NOTE: this needs a token that can reach her content account, which is a
+    different account from the one the runner authenticates as for
+    business_discovery. Returns [] on any failure so a missing or expired
+    content token degrades to "no fatigue data" instead of killing the run.
+    """
+    from datetime import datetime, timedelta, timezone
+
+    fields = f"media.limit({limit}){{caption,timestamp}}"
+    try:
+        resp = requests.get(
+            f"{GRAPH_BASE}/{ig_user_id}",
+            params={"fields": fields, "access_token": token},
+            timeout=timeout,
+        )
+        if resp.status_code >= 400:
+            return []
+        cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+        out = []
+        for m in resp.json().get("media", {}).get("data", []):
+            ts = m.get("timestamp", "")
+            try:
+                when = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+            except ValueError:
+                continue
+            if when < cutoff:
+                continue
+            cap = " ".join((m.get("caption") or "").split())
+            if cap:
+                out.append(cap[:180])
+        return out
+    except Exception:  # noqa: BLE001
+        return []
+
+
 def discover_places(
     lat: str, lng: str, radius_m: str, key: str, timeout: float = 20.0
 ) -> list[dict]:

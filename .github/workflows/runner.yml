@@ -44,6 +44,11 @@ jobs:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           GOOGLE_PLACES_KEY: ${{ secrets.GOOGLE_PLACES_KEY }}
+          # Reads Julie's own posts for the theme-fatigue rule. Separate from
+          # IG_TOKEN because @treatswithjellie lives in the Jellieglass portfolio
+          # while the runner's system user lives in Julie Yue.
+          IG_CONTENT_TOKEN: ${{ secrets.IG_CONTENT_TOKEN }}
+          IG_CONTENT_USER_ID: ${{ secrets.IG_CONTENT_USER_ID }}
           PLACES_LAT: "30.4686"
           PLACES_LNG: "-97.8030"
           PLACES_RADIUS_M: "16000"
