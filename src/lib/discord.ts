@@ -23,7 +23,11 @@ function fieldFor(c: Candidate) {
     .filter(Boolean)
     .join(" · ");
   const src = c.sources?.length ? ` — _${c.sources.slice(0, 3).join(", ")}_` : "";
-  const value = [`**${c.hook}**`, c.storyline, [tags, src].filter(Boolean).join(" ")]
+  // `why` is the ranker's rationale. It was being generated and stored but never
+  // shown, which made the digest hard to argue with. Julie decides what to film
+  // from this card, so the reasoning belongs on it.
+  const why = c.why ? `_${c.why}_` : "";
+  const value = [`**${c.hook}**`, c.storyline, why, [tags, src].filter(Boolean).join(" ")]
     .filter(Boolean)
     .join("\n")
     .slice(0, 1024);

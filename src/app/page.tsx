@@ -33,6 +33,7 @@ function CandidateCard({ c }: { c: Candidate }) {
       </div>
       <p className="text-xs text-stone-500">{c.name}</p>
       <p className="mt-1.5 text-sm font-medium text-stone-800">{firstSentence(c.storyline)}</p>
+      {c.why && <p className="mt-1.5 text-xs leading-relaxed text-stone-600">{c.why}</p>}
       {c.permalink && (
         <a className="mt-1 inline-block text-xs text-stone-400 underline hover:text-stone-600" href={c.permalink} target="_blank" rel="noreferrer">
           source ↗
