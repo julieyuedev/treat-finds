@@ -32,3 +32,5 @@ runner/**/__pycache__/
 .env*
 
 voice_corpus.json
+following_list.json
+verified_sources.json
