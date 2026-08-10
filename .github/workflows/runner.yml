@@ -17,7 +17,11 @@ on:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Raised 20 -> 45 on 2026-08-10 when the source list went 16 -> 57. Each
+    # source is a sequential fetch plus a Haiku extraction call, so wall-clock
+    # scales roughly linearly: 16 sources ran ~4 min, 57 sources ~12-15 min.
+    # The old 20-minute ceiling left almost no headroom for a slow IG response.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
