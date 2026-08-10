@@ -165,11 +165,16 @@ def build_digest(
     aggregated: list[dict],
     seasonal_keywords: list[str],
     model: str = SONNET,
+    recent_venues: list[str] | None = None,
 ) -> dict:
     """Sonnet: rank the cross-source item tree into G/A/I candidates + consensus.
 
     `aggregated` items carry: name, source, kind, slot, category, is_new,
     times_seen, emphasis, is_seasonal, seasonal_tag, image_url, permalink.
+
+    `recent_venues` are source names Julie has filmed at in the last 30 days;
+    the store-rotation rule drops candidates from those venues (grocery and
+    big-box retail excepted). Pass an empty list to disable the cooldown.
     """
     system = [
         {
@@ -218,6 +223,14 @@ def build_digest(
                 "entire appeal is the place itself, with no item a distant viewer would recognize "
                 "or want. That is what produced the 150-400 band. A local spot with a globally "
                 "legible signature item can absolutely be the top-ranked candidate of the cycle.\n\n"
+                "STORE ROTATION (added 2026-08-10, hard rule): do NOT feature the same venue twice "
+                "within 30 days. Venues featured recently are listed in RECENTLY FEATURED below; "
+                "drop any candidate from those venues and pick a different one, even when the item "
+                "itself is strong. A feed that returns to the same bakery every other week reads as "
+                "a small operation with nothing new to show. EXEMPTION: grocery and big-box retail "
+                "(H-E-B, Costco, Target, Trader Joe's and similar) are exempt from the cooldown, "
+                "because their inventory rotates constantly and a repeat trip surfaces a genuinely "
+                "new find rather than a rerun of the same shelf.\n\n"
                 f"SLOTS: {SLOT_GUIDE}\n\n"
                 "BUDGET RULE (recalibrated 2026-08-07, non-negotiable): Julie buys ONE item "
                 "per feature. Every storyline must work with a single purchase. NO 'try all "
@@ -249,8 +262,11 @@ def build_digest(
             "cache_control": {"type": "ephemeral"},
         }
     ]
+    recent = recent_venues or []
     user = (
         f"LEADING SEASONAL KEYWORDS (lead the curve): {', '.join(seasonal_keywords) or 'none'}\n\n"
+        f"RECENTLY FEATURED (30-day cooldown, grocery/big-box exempt): "
+        f"{', '.join(recent) if recent else 'none on record'}\n\n"
         f"OBSERVED ITEMS ({len(aggregated)}):\n{json.dumps(aggregated, ensure_ascii=False, indent=1)}\n\n"
         "Call submit_digest exactly once."
     )

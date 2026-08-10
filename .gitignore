@@ -27,3 +27,8 @@ runner/**/__pycache__/
 .DS_Store
 *.log
 .vercel
+
+.vercel
+.env*
+
+voice_corpus.json
