@@ -13,5 +13,21 @@ export async function GET(req: NextRequest) {
     select: { id: true, slug: true, name: true, type: true, ref: true, url: true, slot: true, kind: true, area: true },
     orderBy: { slug: "asc" },
   });
-  return NextResponse.json({ sources });
+  // Items Julie actually filmed in the last 30 days, with the venue they came
+  // from. This is what populates the venue-cooldown and theme-fatigue rules;
+  // before producedAt existed both ran on empty lists and did nothing.
+  const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+  const producedItems = await prisma.item.findMany({
+    where: { producedAt: { gte: since } },
+    select: { name: true, producedAt: true, source: { select: { name: true, kind: true } } },
+    orderBy: { producedAt: "desc" },
+  });
+  const produced = producedItems.map((i) => ({
+    name: i.name,
+    venue: i.source.name,
+    kind: i.source.kind,
+    producedAt: i.producedAt,
+  }));
+
+  return NextResponse.json({ sources, produced });
 }

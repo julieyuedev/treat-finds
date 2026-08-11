@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { SLOTS, slotMeta, type Slot } from "@/lib/slots";
 import type { Candidate, ConsensusCluster, DigestStats } from "@/lib/types";
 import { CollapsibleList } from "./CollapsibleList";
+import { CandidateActions } from "./CandidateActions";
 
 export const dynamic = "force-dynamic";
 
@@ -23,10 +24,13 @@ function firstSentence(s: string | undefined): string {
   return cut.length > 110 ? cut.slice(0, 107) + "…" : cut;
 }
 
-function CandidateCard({ c }: { c: Candidate }) {
+function CandidateCard({ c, produced }: { c: Candidate; produced: boolean }) {
   const m = slotMeta(c.slot);
   return (
-    <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm" style={{ borderLeft: `4px solid ${m.hex}` }}>
+    <div
+      className={`rounded-xl border border-stone-200 bg-white p-4 shadow-sm ${produced ? "opacity-60" : ""}`}
+      style={{ borderLeft: `4px solid ${m.hex}` }}
+    >
       <div className="mb-1 flex flex-wrap items-center gap-2">
         <span className="text-sm font-bold text-stone-900">{c.sources?.join(", ") || "Unknown spot"}</span>
         {c.is_new && <Tag color="#16a34a">new</Tag>}
@@ -35,7 +39,7 @@ function CandidateCard({ c }: { c: Candidate }) {
       </div>
       <p className="text-xs text-stone-500">{c.name}</p>
       <p className="mt-1.5 text-sm font-medium text-stone-800">{firstSentence(c.storyline)}</p>
-      {c.why && <p className="mt-1.5 text-xs leading-relaxed text-stone-600">{c.why}</p>}
+      <CandidateActions name={c.name} why={c.why} produced={produced} />
       {c.permalink && (
         <a className="mt-1 inline-block text-xs text-stone-400 underline hover:text-stone-600" href={c.permalink} target="_blank" rel="noreferrer">
           source ↗
@@ -53,6 +57,18 @@ export default async function Home() {
   ]);
 
   const candidates = ((digest?.candidates as unknown as Candidate[]) ?? []).filter(Boolean);
+
+  // Which of this digest's candidates have already been filmed. Matched on the
+  // normalized name because a candidate carries a display name, not an item id.
+  const norm = (s: string) => s.toLowerCase().split(/\s+/).filter(Boolean).join(" ");
+  const producedNames = new Set(
+    (
+      await prisma.item.findMany({
+        where: { NOT: { producedAt: null } },
+        select: { normalizedName: true },
+      })
+    ).map((i) => i.normalizedName),
+  );
   const consensus = ((digest?.consensus as unknown as ConsensusCluster[]) ?? []).filter(Boolean);
   const stats = (digest?.stats as unknown as DigestStats) ?? null;
 
@@ -111,7 +127,7 @@ export default async function Home() {
                   {list.length ? (
                     <CollapsibleList limit={2} noun="more">
                       {list.map((c, i) => (
-                        <CandidateCard key={i} c={c} />
+                        <CandidateCard key={i} c={c} produced={producedNames.has(norm(c.name))} />
                       ))}
                     </CollapsibleList>
                   ) : (

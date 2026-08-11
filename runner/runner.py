@@ -68,6 +68,21 @@ def get_sources() -> list[dict]:
     return res.json().get("sources", [])
 
 
+def get_produced() -> list[dict]:
+    """Items Julie actually filmed in the last 30 days, with their venue.
+
+    Feeds the venue cooldown (non-grocery venues she just visited) and gives the
+    theme-fatigue rule an exact signal alongside her Instagram captions.
+    """
+    try:
+        res = requests.get(f"{APP_URL}/api/sources", headers=_HDRS, timeout=30)
+        res.raise_for_status()
+        return res.json().get("produced", [])
+    except Exception as e:  # noqa: BLE001
+        print(f"  produced-items lookup failed — {e}", file=sys.stderr)
+        return []
+
+
 def ig_media_to_text(media: list[dict]) -> str:
     lines = []
     for m in media:
@@ -200,7 +215,17 @@ def main() -> int:
         else:
             print("  theme fatigue: no content token set — skipping", file=sys.stderr)
 
-        digest = analyst.build_digest(client, aggregated, keywords, recent_posts=recent_posts)
+        # Items Julie checked off as filmed. Grocery venues stay eligible (their
+        # stock rotates), so only non-grocery venues enter the cooldown.
+        produced = get_produced()
+        recent_venues = sorted({p["venue"] for p in produced if p.get("kind") != "grocery" and p.get("venue")})
+        if produced:
+            print(f"  produced: {len(produced)} item(s) filmed in 30d; {len(recent_venues)} venue(s) on cooldown")
+            recent_posts = [f"MADE: {p['name']} ({p['venue']})" for p in produced] + recent_posts
+
+        digest = analyst.build_digest(
+            client, aggregated, keywords, recent_venues=recent_venues, recent_posts=recent_posts
+        )
         stats = {
             "newCount": sum(1 for a in aggregated if a.get("is_new")),
             "seasonalCount": sum(1 for a in aggregated if a.get("is_seasonal")),
