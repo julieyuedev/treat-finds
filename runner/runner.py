@@ -229,6 +229,24 @@ def main() -> int:
         digest = analyst.build_digest(
             client, aggregated, keywords, recent_venues=recent_venues, recent_posts=recent_posts
         )
+
+        # Deterministic venue cooldown. The prompt states the rule and the ranker
+        # still returned an 85°C item on 2026-08-11 while 85°C was benched, so
+        # the prompt cannot be the enforcement layer — same reasoning as the
+        # grounding guard. Drop the candidates here instead of asking nicely.
+        if recent_venues:
+            benched = set(recent_venues)
+            kept, cut = [], []
+            for c in digest.get("candidates", []):
+                if benched.intersection(c.get("sources") or []):
+                    cut.append(f"{c.get('name')} ({', '.join(c.get('sources') or [])})")
+                else:
+                    kept.append(c)
+            if cut:
+                digest["candidates"] = kept
+                print(f"  cooldown guard: dropped {len(cut)} candidate(s) -> {cut}")
+            if not kept:
+                print("  cooldown guard removed every candidate", file=sys.stderr)
         stats = {
             "newCount": sum(1 for a in aggregated if a.get("is_new")),
             "seasonalCount": sum(1 for a in aggregated if a.get("is_seasonal")),
