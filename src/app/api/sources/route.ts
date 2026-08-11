@@ -19,13 +19,18 @@ export async function GET(req: NextRequest) {
   const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
   const producedItems = await prisma.item.findMany({
     where: { producedAt: { gte: since } },
-    select: { name: true, producedAt: true, source: { select: { name: true, kind: true } } },
+    select: {
+      name: true,
+      producedAt: true,
+      source: { select: { name: true, kind: true, cooldownExempt: true } },
+    },
     orderBy: { producedAt: "desc" },
   });
   const produced = producedItems.map((i) => ({
     name: i.name,
     venue: i.source.name,
     kind: i.source.kind,
+    cooldownExempt: i.source.cooldownExempt,
     producedAt: i.producedAt,
   }));
 

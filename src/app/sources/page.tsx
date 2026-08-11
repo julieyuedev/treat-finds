@@ -7,7 +7,15 @@ export const dynamic = "force-dynamic";
 export default async function SourcesPage() {
   const sources = await prisma.source.findMany({
     where: { discovered: false },
-    select: { slug: true, name: true, ref: true, kind: true, area: true, enabled: true },
+    select: {
+      slug: true,
+      name: true,
+      ref: true,
+      kind: true,
+      area: true,
+      enabled: true,
+      cooldownExempt: true,
+    },
     orderBy: [{ kind: "asc" }, { name: "asc" }],
   });
 

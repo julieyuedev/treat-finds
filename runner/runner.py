@@ -215,10 +215,13 @@ def main() -> int:
         else:
             print("  theme fatigue: no content token set — skipping", file=sys.stderr)
 
-        # Items Julie checked off as filmed. Grocery venues stay eligible (their
-        # stock rotates), so only non-grocery venues enter the cooldown.
+        # Items Julie checked off as filmed. Venues flagged cooldownExempt stay
+        # eligible: grocery and big-box because stock rotates, plus large chains
+        # like 85°C that carry a wide menu and are close enough to revisit.
         produced = get_produced()
-        recent_venues = sorted({p["venue"] for p in produced if p.get("kind") != "grocery" and p.get("venue")})
+        recent_venues = sorted(
+            {p["venue"] for p in produced if not p.get("cooldownExempt") and p.get("venue")}
+        )
         if produced:
             print(f"  produced: {len(produced)} item(s) filmed in 30d; {len(recent_venues)} venue(s) on cooldown")
             recent_posts = [f"MADE: {p['name']} ({p['venue']})" for p in produced] + recent_posts

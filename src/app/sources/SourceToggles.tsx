@@ -9,6 +9,7 @@ export type SourceRow = {
   kind: string | null;
   area: string | null;
   enabled: boolean;
+  cooldownExempt: boolean;
 };
 
 const KIND_LABEL: Record<string, string> = {
@@ -37,24 +38,24 @@ export function SourceToggles({ sources }: { sources: SourceRow[] }) {
     if (typeof window !== "undefined") window.localStorage.setItem(KEY, v);
   }
 
-  async function toggle(slug: string, next: boolean) {
+  async function toggle(slug: string, field: "enabled" | "cooldownExempt", next: boolean) {
     setBusy(slug);
     setError(null);
     // Optimistic: flip immediately, roll back if the server disagrees.
-    setRows((r) => r.map((s) => (s.slug === slug ? { ...s, enabled: next } : s)));
+    setRows((r) => r.map((s) => (s.slug === slug ? { ...s, [field]: next } : s)));
     try {
       const res = await fetch("/api/sources/toggle", {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${secret}` },
-        body: JSON.stringify({ slug, enabled: next }),
+        body: JSON.stringify({ slug, [field]: next }),
       });
       if (!res.ok) {
-        setRows((r) => r.map((s) => (s.slug === slug ? { ...s, enabled: !next } : s)));
+        setRows((r) => r.map((s) => (s.slug === slug ? { ...s, [field]: !next } : s)));
         const msg = await res.json().catch(() => ({}));
-        setError(res.status === 401 ? "Wrong secret — toggle rejected." : msg.error || `Failed (${res.status})`);
+        setError(res.status === 401 ? "Wrong secret — change rejected." : msg.error || `Failed (${res.status})`);
       }
     } catch {
-      setRows((r) => r.map((s) => (s.slug === slug ? { ...s, enabled: !next } : s)));
+      setRows((r) => r.map((s) => (s.slug === slug ? { ...s, [field]: !next } : s)));
       setError("Network error.");
     } finally {
       setBusy(null);
@@ -117,16 +118,33 @@ export function SourceToggles({ sources }: { sources: SourceRow[] }) {
                     {s.area ? ` · ${s.area}` : ""}
                   </p>
                 </div>
-                <button
-                  onClick={() => toggle(s.slug, !s.enabled)}
-                  disabled={!secret || busy === s.slug}
-                  aria-pressed={s.enabled}
-                  className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition disabled:opacity-40 ${
-                    s.enabled ? "bg-emerald-100 text-emerald-800" : "bg-stone-100 text-stone-500"
-                  }`}
-                >
-                  {busy === s.slug ? "…" : s.enabled ? "on" : "off"}
-                </button>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    onClick={() => toggle(s.slug, "cooldownExempt", !s.cooldownExempt)}
+                    disabled={!secret || busy === s.slug}
+                    aria-pressed={s.cooldownExempt}
+                    title={
+                      s.cooldownExempt
+                        ? "Exempt from the 30-day cooldown — can be featured again right away"
+                        : "Benched for 30 days after you film here"
+                    }
+                    className={`rounded-full px-2 py-1 text-[10px] font-semibold transition disabled:opacity-40 ${
+                      s.cooldownExempt ? "bg-sky-100 text-sky-800" : "bg-stone-100 text-stone-400"
+                    }`}
+                  >
+                    {s.cooldownExempt ? "no cooldown" : "cooldown"}
+                  </button>
+                  <button
+                    onClick={() => toggle(s.slug, "enabled", !s.enabled)}
+                    disabled={!secret || busy === s.slug}
+                    aria-pressed={s.enabled}
+                    className={`rounded-full px-3 py-1 text-xs font-semibold transition disabled:opacity-40 ${
+                      s.enabled ? "bg-emerald-100 text-emerald-800" : "bg-stone-100 text-stone-500"
+                    }`}
+                  >
+                    {busy === s.slug ? "…" : s.enabled ? "on" : "off"}
+                  </button>
+                </div>
               </div>
             ))}
           </div>

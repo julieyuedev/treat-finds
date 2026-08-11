@@ -47,6 +47,13 @@ model Source {
 
   enabled Boolean @default(true)
 
+  // Skip the 30-day venue cooldown. True for anywhere with deep enough rotating
+  // stock that a repeat visit is a genuinely new find rather than a rerun:
+  // grocery and big-box by default, plus large chains like 85°C that carry a
+  // wide menu and sit close enough to visit often. Replaces a hardcoded
+  // kind == "grocery" check so the exemption is data Julie can edit.
+  cooldownExempt Boolean @default(false)
+
   // true when added automatically by the Google Places discovery pass
   discovered Boolean @default(false)
 

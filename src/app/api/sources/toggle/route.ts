@@ -28,16 +28,22 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
-  let body: { slug?: unknown; enabled?: unknown };
+  let body: { slug?: unknown; enabled?: unknown; cooldownExempt?: unknown };
   try {
     body = await req.json();
   } catch {
     return NextResponse.json({ error: "invalid json" }, { status: 400 });
   }
 
-  const { slug, enabled } = body;
-  if (typeof slug !== "string" || !slug || typeof enabled !== "boolean") {
-    return NextResponse.json({ error: "slug (string) and enabled (boolean) required" }, { status: 400 });
+  const { slug, enabled, cooldownExempt } = body;
+  if (typeof slug !== "string" || !slug) {
+    return NextResponse.json({ error: "slug (string) required" }, { status: 400 });
+  }
+  const data: { enabled?: boolean; cooldownExempt?: boolean } = {};
+  if (typeof enabled === "boolean") data.enabled = enabled;
+  if (typeof cooldownExempt === "boolean") data.cooldownExempt = cooldownExempt;
+  if (Object.keys(data).length === 0) {
+    return NextResponse.json({ error: "enabled or cooldownExempt (boolean) required" }, { status: 400 });
   }
 
   const existing = await prisma.source.findUnique({ where: { slug } });
@@ -45,6 +51,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: `no source with slug '${slug}'` }, { status: 404 });
   }
 
-  const updated = await prisma.source.update({ where: { slug }, data: { enabled } });
-  return NextResponse.json({ slug: updated.slug, enabled: updated.enabled });
+  const updated = await prisma.source.update({ where: { slug }, data });
+  return NextResponse.json({
+    slug: updated.slug,
+    enabled: updated.enabled,
+    cooldownExempt: updated.cooldownExempt,
+  });
 }
