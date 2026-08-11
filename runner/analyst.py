@@ -304,12 +304,13 @@ def build_digest(
                 "hook (sentence case, no clickbait caps) and a ONE-LINE storyline: reel format + "
                 "angle in ~12 words or fewer (e.g. 'single-item feature — slice the reveal, lean "
                 "into the mochi pull'). Julie skims on her phone; no production instructions, no "
-                "filming tips. Map each to exactly one pillar. Aim for ~8-12 candidates and COVER "
-                "ALL FOUR PILLARS with at least two candidates each — an empty column is a failed "
-                "digest. If a pillar looks thin, do not invent an item; instead re-angle a strong "
-                "one, since the pillar is the lens and not the food. A Costco cake is Lifestyle as "
-                "a weeknight grab, Skill as a cross-section, or Passions if it has a real story. "
-                "Keep hooks warm and specific, not tech-coded or hype-y."
+                "filming tips. Map each to exactly one pillar. Aim for ~8-12 candidates spread "
+                "across all four pillars where the item pool allows.\n\n"
+                "NEVER PROPOSE THE SAME ITEM TWICE. One item appears once, under one pillar, full "
+                "stop. Listing the same corn dog as both Passions and 'Korean Corndog - Mindset "
+                "Angle' is a duplicate, not coverage, and it wastes a slot Julie could have spent "
+                "on something she has not seen. If a pillar has no distinct item left, give it "
+                "fewer candidates or leave it empty. A thin column is honest; a padded one is not."
             ),
             "cache_control": {"type": "ephemeral"},
         }
