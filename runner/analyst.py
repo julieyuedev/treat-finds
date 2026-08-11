@@ -15,16 +15,25 @@ from anthropic import Anthropic
 HAIKU = "claude-haiku-4-5-20251001"
 SONNET = "claude-sonnet-4-6"
 
-# Slots (recalibrated 2026-08-10 for global legibility): map content angle, not
-# cuisine, and not venue size. Every slot now assumes the item travels beyond ATX.
+# Content pillars (replaced Growth/Authority/Income on 2026-08-10). The old three
+# were business outcomes, so they described what Julie wanted FROM a post rather
+# than what it is ABOUT. These four are angles a viewer can feel.
+#
+# The item does NOT determine the pillar; the lens does. The same cake is Skill
+# if you show how it's built, Mindset if it's about permission to enjoy it,
+# Lifestyle if it's just Tuesday, Passions if there's 600 years behind it.
 SLOT_GUIDE = (
-    "growth = the most globally legible find of the cycle — a widely recognized or "
-    "instantly recognizable SINGLE item anyone can act on (a national chain drop, a "
-    "Target / Trader Joe's / grocery CPG find, a viral crossover); "
-    "income = a nationally available or packaged item with a clear buy-path and, "
-    "ideally, a documented origin story — the 'go get this' feature; "
-    "authority = an opinion / verdict POV on ONE globally legible item (save-bait; "
-    "never a multi-item ranking)."
+    "skill = the craft angle. How the thing is made and what is genuinely hard about "
+    "it: laminated dough, hand-pulled sugar, the kataifi crunch, a cross-section that "
+    "explains the construction. The viewer leaves knowing how something works; "
+    "mindset = the relationship-with-food angle. Permission, indulgence without guilt, "
+    "balance, the case for eating the thing. The viewer leaves feeling differently "
+    "about wanting it; "
+    "lifestyle = the everyday angle. What fits into a normal week, the grocery run you "
+    "actually make, the pickup on the way home. Accessible and unfussy; "
+    "passions = the obsessive deep-dive. Lore, origin story, documented history, the "
+    "thing she would explain to anyone who stood still. The 600-year Ottoman "
+    "confection behind the Angel Hair bar is the template."
 )
 
 _EXTRACT_TOOL = {
@@ -68,7 +77,7 @@ _DIGEST_TOOL = {
                     "type": "object",
                     "properties": {
                         "name": {"type": "string"},
-                        "slot": {"type": "string", "enum": ["growth", "authority", "income"]},
+                        "slot": {"type": "string", "enum": ["skill", "mindset", "lifestyle", "passions"]},
                         "hook": {"type": "string", "description": "Scroll-stopping first on-screen line. Sentence case."},
                         "storyline": {"type": "string", "description": "ONE line, max ~12 words: reel format + angle only, e.g. 'ranking reel — slice all three, crown a winner'. NO production detail."},
                         "sources": {"type": "array", "items": {"type": "string"}},
@@ -133,7 +142,18 @@ def extract_items(client: Anthropic, source: dict, raw_text: str) -> list[dict]:
                 "macarons and fatcarons, Dubai chocolate and its crossovers, mooncakes, Basque "
                 "cheesecake, croissant variants, canelés, tiramisu, matcha items, and viral "
                 "packaged snacks are exactly what downstream ranking needs; never drop one because "
-                "the venue seems small or off-category. Only real items a customer could buy or a post "
+                "the venue seems small or off-category.\n\n"
+                "ANNOUNCEMENT AND NEWS POSTS COUNT (added 2026-08-10). Snack-news and finds "
+                "accounts announce products rather than sell them, and their posts were being "
+                "dropped wholesale, which cost the weirdest and most viral items in the feed. If a "
+                "post NAMES a specific product — a limited collab meal, a new flavor, a seasonal "
+                "drop, a restaurant LTO, a brand crossover — extract it, even when the post is "
+                "phrased as news, a countdown, a giveaway, or a promo code, and even when it is not "
+                "on shelves yet. Extract the PRODUCT, never the promotion: 'Hello Kitty Kaiju Happy "
+                "Meal' is an item, 'free refresher with code FRSHDROP2' is not. Weird, novel, and "
+                "unlikely-sounding products matter MORE than familiar ones here, so never skip "
+                "something for sounding strange.\n\n"
+                "Only real items a customer could buy or a post "
                 "is showcasing — skip navigation, marketing slogans, store hours, and generic "
                 "category words. Prefer specific names ('Honey Lavender Fatcaron') over generic "
                 "('macaron'). Set emphasis high for hero/banner/pinned/repeated items. Mark "
@@ -205,6 +225,19 @@ def build_digest(
                 "packaged CPG products are PREFERRED, because any viewer anywhere can act on them. "
                 "Wide availability is the point. Never penalize an item for being corporate, "
                 "mass-market, big-box, or packaged.\n\n"
+                "WEIRDNESS (added 2026-08-10, major ranking signal): among items that clear global "
+                "legibility, prefer the STRANGE one. Julie's instinct, confirmed by which "
+                "candidates she reacts to: an odd, unlikely, or 'wait, what?' item has far more "
+                "viral headroom than a well-executed familiar one. Buldak paired with a hot dog, a "
+                "dumpling that turns ruby red, a waffle cone baked inside a sheet cake, a character "
+                "collab meal — these are the shape to hunt. Actively DEMOTE competent but ordinary "
+                "items: a plain croissant, a standard latte, a nice-looking cake with no twist. "
+                "Those are safe and they do not travel.\n\n"
+                "The bar to clear: could a viewer screenshot this and caption it 'what'? If an item "
+                "is only 'good', it is not a candidate. If it is recognizable AND strange, it goes "
+                "near the top. Weirdness never overrides the Manila test — a bizarre item nobody "
+                "outside Austin can get is still location-locked — but between two globally legible "
+                "items, the weirder one wins every time.\n\n"
                 "ORIGIN STORY (ranking signal): prefer items with a real, documented history worth "
                 "explaining — her two best posts both had one (a 600-year Ottoman confection; "
                 "Pepsi's pop-up test program). Lore raises a candidate's ceiling. CRITICAL "
@@ -272,8 +305,12 @@ def build_digest(
                 "hook (sentence case, no clickbait caps) and a ONE-LINE storyline: reel format + "
                 "angle in ~12 words or fewer (e.g. 'single-item feature — slice the reveal, lean "
                 "into the mochi pull'). Julie skims on her phone; no production instructions, no "
-                "filming tips. Map each to exactly one slot. Aim for ~6-10 candidates with slot "
-                "variety. Keep hooks warm and specific, not tech-coded or hype-y."
+                "filming tips. Map each to exactly one pillar. Aim for ~8-12 candidates and COVER "
+                "ALL FOUR PILLARS with at least two candidates each — an empty column is a failed "
+                "digest. If a pillar looks thin, do not invent an item; instead re-angle a strong "
+                "one, since the pillar is the lens and not the food. A Costco cake is Lifestyle as "
+                "a weeknight grab, Skill as a cross-section, or Passions if it has a real story. "
+                "Keep hooks warm and specific, not tech-coded or hype-y."
             ),
             "cache_control": {"type": "ephemeral"},
         }

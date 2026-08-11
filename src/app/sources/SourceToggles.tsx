@@ -29,6 +29,8 @@ export function SourceToggles({ sources }: { sources: SourceRow[] }) {
   const [rows, setRows] = useState(sources);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Collapsed per kind — 43 sources in one column buried the toggles.
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   function saveSecret(v: string) {
     setSecret(v);
@@ -90,7 +92,11 @@ export function SourceToggles({ sources }: { sources: SourceRow[] }) {
         run, so turning things off shortens the run and lowers cost.
       </p>
 
-      {groups.map(([kind, list]) => (
+      {groups.map(([kind, list]) => {
+        const isOpen = expanded[kind] ?? false;
+        const shown = isOpen ? list : list.slice(0, 5);
+        const hidden = list.length - shown.length;
+        return (
         <section key={kind} className="mb-6">
           <h2 className="mb-2 text-sm font-bold text-stone-900">
             {KIND_LABEL[kind] ?? kind}{" "}
@@ -98,11 +104,11 @@ export function SourceToggles({ sources }: { sources: SourceRow[] }) {
               ({list.filter((s) => s.enabled).length}/{list.length})
             </span>
           </h2>
-          <div className="overflow-hidden rounded-xl border border-stone-200 bg-white">
-            {list.map((s, i) => (
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {shown.map((s) => (
               <div
                 key={s.slug}
-                className={`flex items-center justify-between gap-3 px-4 py-2.5 ${i > 0 ? "border-t border-stone-100" : ""}`}
+                className="flex items-center justify-between gap-3 rounded-lg border border-stone-200 bg-white px-3 py-2"
               >
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium text-stone-900">{s.name}</p>
@@ -124,8 +130,25 @@ export function SourceToggles({ sources }: { sources: SourceRow[] }) {
               </div>
             ))}
           </div>
+          {hidden > 0 && (
+            <button
+              onClick={() => setExpanded((e) => ({ ...e, [kind]: true }))}
+              className="mt-2 w-full rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-600 transition hover:bg-stone-50"
+            >
+              Show {hidden} more ↓
+            </button>
+          )}
+          {isOpen && list.length > 5 && (
+            <button
+              onClick={() => setExpanded((e) => ({ ...e, [kind]: false }))}
+              className="mt-2 w-full rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-600 transition hover:bg-stone-50"
+            >
+              Show less
+            </button>
+          )}
         </section>
-      ))}
+        );
+      })}
     </div>
   );
 }

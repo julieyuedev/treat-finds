@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { SLOTS, slotMeta, type Slot } from "@/lib/slots";
 import type { Candidate, ConsensusCluster, DigestStats } from "@/lib/types";
+import { CollapsibleList } from "./CollapsibleList";
 
 export const dynamic = "force-dynamic";
 
@@ -97,7 +99,7 @@ export default async function Home() {
             </section>
           )}
 
-          <section className="grid gap-6 md:grid-cols-3">
+          <section className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {(Object.keys(SLOTS) as Slot[]).map((slot) => {
               const m = SLOTS[slot];
               const list = bySlot(slot);
@@ -106,13 +108,15 @@ export default async function Home() {
                   <h2 className="mb-2 text-sm font-semibold" style={{ color: m.hex }}>
                     {m.emoji} {m.label}
                   </h2>
-                  <div className="space-y-3">
-                    {list.length ? (
-                      list.map((c, i) => <CandidateCard key={i} c={c} />)
-                    ) : (
-                      <p className="text-xs text-stone-400">No candidates this cycle.</p>
-                    )}
-                  </div>
+                  {list.length ? (
+                    <CollapsibleList limit={2} noun="more">
+                      {list.map((c, i) => (
+                        <CandidateCard key={i} c={c} />
+                      ))}
+                    </CollapsibleList>
+                  ) : (
+                    <p className="text-xs text-stone-400">No candidates this cycle.</p>
+                  )}
                 </div>
               );
             })}
@@ -122,15 +126,23 @@ export default async function Home() {
 
       <section className="mt-10 grid gap-6 md:grid-cols-2">
         <div>
-          <h2 className="mb-2 text-sm font-semibold text-stone-700">Monitored sources ({enabledSources.length})</h2>
-          <ul className="space-y-1 text-sm text-stone-600">
+          <h2 className="mb-2 flex items-baseline gap-2 text-sm font-semibold text-stone-700">
+            Monitored sources ({enabledSources.length})
+            <Link href="/sources" className="text-xs font-normal text-stone-400 underline hover:text-stone-700">
+              edit
+            </Link>
+          </h2>
+          <CollapsibleList limit={5} columns={2} noun="sources">
             {enabledSources.map((s) => (
-              <li key={s.id} className="flex items-center justify-between rounded-lg border border-stone-200 bg-white px-3 py-1.5">
-                <span>{s.name}</span>
-                <span className="text-xs text-stone-400">{s.type}</span>
-              </li>
+              <div
+                key={s.id}
+                className="flex items-center justify-between gap-2 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-sm text-stone-600"
+              >
+                <span className="truncate">{s.name}</span>
+                <span className="shrink-0 text-xs text-stone-400">{s.kind ?? s.type}</span>
+              </div>
             ))}
-          </ul>
+          </CollapsibleList>
         </div>
         {candidatesToReview.length > 0 && (
           <div>
