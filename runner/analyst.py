@@ -330,7 +330,10 @@ def build_digest(
     )
     resp = client.messages.create(
         model=model,
-        max_tokens=4000,
+        # 4000 was sized for the original 16 sources. At 41 sources the model
+        # writes 8-12 candidates with ~420-char rationales plus consensus
+        # clusters, overruns the cap, and the tool call is truncated mid-write.
+        max_tokens=16000,
         system=system,
         tools=[_DIGEST_TOOL],
         tool_choice={"type": "tool", "name": "submit_digest"},
@@ -339,4 +342,15 @@ def build_digest(
     args = _tool_input(resp, "submit_digest")
     if args is None:
         raise RuntimeError("build_digest: model did not call submit_digest")
+    # A truncated tool call returns PARTIAL input rather than raising, so an
+    # over-long response silently became a 0-candidate digest that still posted
+    # to Discord and reported success. Fail loudly instead.
+    if resp.stop_reason == "max_tokens":
+        raise RuntimeError(
+            "build_digest: hit max_tokens — tool call truncated, digest incomplete"
+        )
+    if not args.get("candidates"):
+        raise RuntimeError(
+            f"build_digest: returned zero candidates (stop_reason={resp.stop_reason})"
+        )
     return args
