@@ -49,6 +49,11 @@ PLACES_LNG = os.environ.get("PLACES_LNG", "")
 PLACES_RADIUS_M = os.environ.get("PLACES_RADIUS_M", "16000")
 GH_RUN_URL = os.environ.get("GH_RUN_URL") or None
 DRY_RUN = os.environ.get("DRY_RUN", "0") == "1"
+# Comma-separated slugs. When set, only these sources run. Ranking-prompt changes
+# do not need all 43 sources re-extracted, and each source is a paid Haiku call,
+# so a full run to test a prompt tweak wastes most of its spend. Testing the
+# pillar/weirdness rules against ~6 sources costs roughly an eighth as much.
+ONLY_SOURCES = [s.strip() for s in os.environ.get("ONLY_SOURCES", "").split(",") if s.strip()]
 
 _HDRS = {"Authorization": f"Bearer {RUNNER_SECRET}"}
 
@@ -138,6 +143,9 @@ def main() -> int:
 
     try:
         sources = [s for s in get_sources() if s.get("type") != "place"]
+        if ONLY_SOURCES:
+            sources = [s for s in sources if s.get("slug") in ONLY_SOURCES]
+            print(f"ONLY_SOURCES set — restricted to {len(sources)}: {[s['slug'] for s in sources]}")
         print(f"running {len(sources)} source(s); seasonal: {keywords}")
 
         for src in sources:

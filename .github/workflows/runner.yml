@@ -13,6 +13,10 @@ on:
         description: "Print the digest without writing (1) or run for real (0)"
         required: false
         default: "0"
+      only_sources:
+        description: "Comma-separated slugs to restrict the run to (cheap prompt testing). Blank = all."
+        required: false
+        default: ""
 
 jobs:
   run:
@@ -56,6 +60,7 @@ jobs:
           JULZOPS_INGEST_SECRET: ${{ secrets.JULZOPS_INGEST_SECRET }}
           GH_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           DRY_RUN: ${{ github.event.inputs.dry_run }}
+          ONLY_SOURCES: ${{ github.event.inputs.only_sources }}
 
       # Drain the Notification queue to Discord immediately after each run.
       # Previously this relied on Vercel's daily Hobby cron, which silently
