@@ -106,11 +106,16 @@ export function TicketItem({
       >
         <span className="flex items-baseline justify-between gap-2">
           <span
-            className={`font-slab text-[15px] leading-tight transition-colors ${
+            className={`relative font-slab text-[15px] leading-tight transition-colors ${
               eaten ? "text-tkt-faint" : "text-tkt-deep"
             }`}
           >
             {name}
+            {eaten && (
+              <svg className="tkt-strike" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0,6 L100,6" pathLength={100} />
+              </svg>
+            )}
           </span>
           <span
             className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[8.5px] uppercase tracking-wider ${TAG_STYLE[tag]}`}
@@ -125,11 +130,6 @@ export function TicketItem({
         >
           {line}
         </span>
-        {eaten && (
-          <svg className="tkt-strike" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M2,6 C18,3.5 34,8 50,5 C66,2.5 84,7.5 98,4.5" pathLength={100} />
-          </svg>
-        )}
       </button>
 
       <div className="mt-1 flex items-center justify-between">

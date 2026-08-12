@@ -151,24 +151,26 @@ body {
     pointer-events: none;
   }
 
-  /* Hand-drawn strikethrough for eaten items. */
+  /* Strikethrough for eaten items: clean straight line, drawn fast.
+     Anchored inside the title span at first-line height, so a wrapped
+     title gets one line through its first row and nothing bleeds onto
+     the blurb below. */
   .tkt-strike {
     position: absolute;
-    left: -2px;
-    right: 8px;
-    top: 50%;
-    height: 12px;
-    transform: translateY(-50%) rotate(-1.2deg);
+    left: -3px;
+    right: -3px;
+    top: 0;
+    height: 1.15em;
     pointer-events: none;
   }
   .tkt-strike path {
     stroke: #e34a6f;
-    stroke-width: 2.4;
+    stroke-width: 2.2;
     stroke-linecap: round;
     fill: none;
     stroke-dasharray: 100;
     stroke-dashoffset: 0;
-    animation: tkt-strike-draw 0.45s ease-out;
+    animation: tkt-strike-draw 0.28s ease-out;
   }
   @keyframes tkt-strike-draw {
     from {

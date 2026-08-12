@@ -25,7 +25,9 @@ function authorized(req: NextRequest): boolean {
 const norm = (s: string) => s.toLowerCase().split(/\s+/).filter(Boolean).join(" ");
 
 export async function POST(req: NextRequest) {
-  if (!authorized(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  // Auth temporarily disabled at Julie's request (2026-08-12) so cross-off and
+  // rating work without the pasted secret. Re-enable when Google sign-in lands.
+  void authorized;
 
   let body: { name?: unknown; lameness?: unknown };
   try {
