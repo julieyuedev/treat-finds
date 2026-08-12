@@ -33,7 +33,7 @@ export function CollapsibleList({
       {hidden > 0 && (
         <button
           onClick={() => setOpen((v) => !v)}
-          className="mt-2 w-full rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-600 transition hover:bg-stone-50"
+          className="mt-2 w-full rounded-lg border-2 border-tkt-line/70 bg-white px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-tkt-deep/70 transition hover:bg-tkt-paper"
         >
           {open ? "Show less" : `Show ${hidden} ${noun} ↓`}
         </button>

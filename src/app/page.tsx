@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import type { Candidate, ConsensusCluster, DigestStats } from "@/lib/types";
 import { CollapsibleList } from "./CollapsibleList";
 import { TicketItem, type TicketTag } from "./TicketItem";
+import { DismissableStamp } from "./DismissableStamp";
 
 export const dynamic = "force-dynamic";
 
@@ -64,14 +65,14 @@ export default async function Home() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6">
       <header className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h1 className="font-slab text-2xl text-ink sm:text-3xl">🧁 Treat Radar</h1>
-        <div className="flex items-center gap-3 text-xs uppercase tracking-widest text-ink-faint">
+        <h1 className="tkt-outline font-slab text-3xl tracking-[0.06em] sm:text-4xl">TREAT RADAR</h1>
+        <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-widest text-tkt-deep/60">
           <span>
             {digest ? `${candidates.length} finds · ${runDate}` : "No digest yet — run the radar to populate."}
           </span>
           <Link
             href="/spin"
-            className="rounded-full border-2 border-ink bg-custard px-3 py-1 font-semibold text-ink no-underline transition hover:brightness-95"
+            className="rounded-full border-2 border-tkt-deep bg-berry px-3 py-1 font-semibold text-white no-underline shadow-[0_2px_0_rgba(179,74,102,.6)] transition hover:brightness-105 active:translate-y-0.5 active:shadow-none"
           >
             Pick for me
           </Link>
@@ -80,25 +81,8 @@ export default async function Home() {
 
       {digest && (
         <section className="tkt-stage relative mx-auto mb-10 max-w-lg">
-          {/* Puffy stickers, hand-placed over the ticket edges. */}
-          <span className="tkt-sticker left-1.5 top-12" style={{ transform: "rotate(-10deg)" }} aria-hidden="true">
-            🍰
-          </span>
-          <span className="tkt-sticker right-1 top-[58%]" style={{ transform: "rotate(11deg)" }} aria-hidden="true">
-            🍓
-          </span>
-          <span
-            className="tkt-sticker bottom-14 left-2 h-7 w-7 text-[13px]"
-            style={{ transform: "rotate(-14deg)" }}
-            aria-hidden="true"
-          >
-            ✨
-          </span>
-
           <div className="tkt">
-            <span className="tkt-stamp" aria-hidden="true">
-              fresh finds · {prettyDate}
-            </span>
+            <DismissableStamp label={`fresh finds · ${prettyDate}`} storageKey={`tkt-stamp-${orderNo}`} />
 
             <div className="tkt-body">
               <div className="tkt-paper font-mono">
@@ -194,9 +178,12 @@ export default async function Home() {
 
       <section className="mt-10 grid gap-6 md:grid-cols-2">
         <div>
-          <h2 className="mb-2 flex items-baseline gap-2 text-sm font-semibold text-stone-700">
-            Monitored sources ({enabledSources.length})
-            <Link href="/sources" className="text-xs font-normal text-stone-400 underline hover:text-stone-700">
+          <h2 className="mb-2 flex items-baseline gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-tkt-deep">
+            monitored sources ({enabledSources.length})
+            <Link
+              href="/sources"
+              className="font-mono text-[10px] lowercase tracking-normal text-tkt-faint underline decoration-dotted hover:text-tkt-deep"
+            >
               edit
             </Link>
           </h2>
@@ -204,24 +191,26 @@ export default async function Home() {
             {enabledSources.map((s) => (
               <div
                 key={s.id}
-                className="flex items-center justify-between gap-2 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-sm text-stone-600"
+                className="flex items-center justify-between gap-2 rounded-lg border-2 border-tkt-line/70 bg-white px-3 py-1.5"
               >
-                <span className="truncate">{s.name}</span>
-                <span className="shrink-0 text-xs text-stone-400">{s.kind ?? s.type}</span>
+                <span className="truncate font-slab text-[13px] text-tkt-deep">{s.name}</span>
+                <span className="shrink-0 rounded-full border border-tkt-line/70 bg-tkt-paper px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-tkt-deep/70">
+                  {s.kind ?? s.type}
+                </span>
               </div>
             ))}
           </CollapsibleList>
         </div>
         {candidatesToReview.length > 0 && (
           <div>
-            <h2 className="mb-2 text-sm font-semibold text-stone-700">
-              📍 Discovered nearby — review &amp; add IG handle ({candidatesToReview.length})
+            <h2 className="mb-2 font-mono text-[11px] uppercase tracking-[0.18em] text-tkt-deep">
+              📍 discovered nearby — review &amp; add IG handle ({candidatesToReview.length})
             </h2>
-            <ul className="space-y-1 text-sm text-stone-600">
+            <ul className="space-y-1">
               {candidatesToReview.map((s) => (
-                <li key={s.id} className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5">
-                  <span className="font-medium">{s.name}</span>
-                  {s.area && <span className="text-xs text-stone-400"> — {s.area}</span>}
+                <li key={s.id} className="rounded-lg border-2 border-tkt-line/70 bg-tkt-paper px-3 py-1.5">
+                  <span className="font-slab text-[13px] text-tkt-deep">{s.name}</span>
+                  {s.area && <span className="font-mono text-[10px] text-tkt-faint"> · {s.area}</span>}
                 </li>
               ))}
             </ul>

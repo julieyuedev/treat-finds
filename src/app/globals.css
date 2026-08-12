@@ -79,15 +79,6 @@ body {
     background-size: auto, auto, auto, 16px 16px;
     padding: 18px 14px 16px 18px;
   }
-  /* Two faint creases, like the ticket spent a minute in a pocket. */
-  .tkt-paper::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(112deg, transparent 49.55%, rgba(179, 74, 102, 0.06) 49.9%, rgba(255, 255, 255, 0.75) 50.15%, transparent 50.55%),
-      linear-gradient(86deg, transparent 71.6%, rgba(179, 74, 102, 0.045) 71.9%, transparent 72.35%);
-  }
 
   /* The vertical stub: dashed tear line, bottom-up text, its own barcode. */
   .tkt-stub {
@@ -128,21 +119,29 @@ body {
     text-transform: uppercase;
     color: rgba(227, 74, 111, 0.8);
     background: rgba(255, 255, 255, 0.75);
+    cursor: pointer;
+    transition: background 0.15s, box-shadow 0.15s;
   }
-
-  .tkt-sticker {
+  .tkt-stamp:hover {
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 0 0 4px rgba(227, 74, 111, 0.12), 0 2px 8px rgba(227, 74, 111, 0.25);
+  }
+  .tkt-stamp-x {
     position: absolute;
-    z-index: 2;
+    top: -9px;
+    right: -9px;
     display: grid;
     place-items: center;
-    width: 36px;
-    height: 36px;
-    background: #fff;
-    border: 2px solid #b34a66;
+    width: 18px;
+    height: 18px;
     border-radius: 9999px;
-    box-shadow: 0 2px 0 rgba(179, 74, 102, 0.28);
-    font-size: 18px;
+    border: 1.5px solid rgba(227, 74, 111, 0.6);
+    background: #fff;
+    color: #e34a6f;
+    font-size: 11px;
+    line-height: 1;
   }
+
 
   .tkt-sparkle {
     position: absolute;
