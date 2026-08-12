@@ -102,9 +102,11 @@ function CandidateCard({
             {m.label}
           </span>
         </p>
-        {/* The hook, not the storyline. Storyline is production shorthand
-            ("single-item feature — pull the mochi") and reads as jargon here. */}
-        <p className="mt-1.5 flex-1 text-xs leading-snug text-ink-soft">{clamp(c.hook)}</p>
+        {/* Blurb is the card voice Julie picked: flat, deadpan, 4-12 words.
+            Falls back to the hook for digests generated before it existed. */}
+        <p className="mt-1.5 flex-1 text-xs leading-snug text-ink-soft">
+          {clamp(c.blurb || c.hook)}
+        </p>
         <CandidateActions name={c.name} why={c.why} produced={produced} lameness={lameness} />
       </div>
     </div>

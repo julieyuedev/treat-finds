@@ -85,6 +85,19 @@ _DIGEST_TOOL = {
                         "is_seasonal": {"type": "boolean"},
                         "consensus_count": {"type": "integer", "description": "How many sources feature this item/flavor."},
                         "emphasis": {"type": "integer"},
+                        "blurb": {
+                            "type": "string",
+                            "description": (
+                                "The line printed on the card. 4-12 words, one or two clipped "
+                                "sentences, stating the weird fact plainly. Julie picked these as "
+                                "the target voice: 'Nobody knows what's inside. That's the video.' "
+                                "/ 'Limited collab. Gone in weeks.' / 'A cone, inside a sheet "
+                                "cake.' / 'Pork floss on cake.' Flat, deadpan, specific. No "
+                                "adjectives doing sales work (no delicious, amazing, must-try, "
+                                "iconic), no exclamation marks, no rhetorical questions, and never "
+                                "the item's own name repeated back."
+                            ),
+                        },
                         "weirdness": {
                             "type": "integer",
                             "description": (
@@ -110,7 +123,7 @@ _DIGEST_TOOL = {
                             ),
                         },
                     },
-                    "required": ["name", "slot", "hook", "storyline", "sources", "weirdness"],
+                    "required": ["name", "slot", "hook", "storyline", "sources", "weirdness", "blurb"],
                 },
             },
             "consensus": {

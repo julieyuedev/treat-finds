@@ -17,6 +17,8 @@ export type Candidate = {
   why?: string;
   // 1-3: how strange the item is. Drives the card's star rating.
   weirdness?: number;
+  // The one-line card body: 4-12 clipped words stating the weird fact.
+  blurb?: string;
 };
 
 export type ConsensusCluster = {
