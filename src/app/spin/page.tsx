@@ -1,0 +1,64 @@
+import Link from "next/link";
+import { prisma } from "@/lib/prisma";
+import { slotMeta } from "@/lib/slots";
+import type { Candidate } from "@/lib/types";
+import { Wheel, type Pick } from "./Wheel";
+
+export const dynamic = "force-dynamic";
+
+// Same emoji mapping as the digest cards. Kept here rather than shared because
+// the two views will drift: the public deck is getting its own categories.
+function artFor(name: string, hook: string): string {
+  const t = `${name} ${hook}`.toLowerCase();
+  const map: [RegExp, string][] = [
+    [/dumpling|bao|bun/, "🥟"], [/corn ?dog|hot ?dog|sausage/, "🌭"],
+    [/mooncake|moon cake/, "🥮"], [/donut|doughnut/, "🍩"], [/croissant|pastry|danish/, "🥐"],
+    [/cheesecake|cake|tiramisu/, "🍰"], [/cookie|biscuit/, "🍪"], [/ice ?cream|gelato|soft serve/, "🍦"],
+    [/mochi|daifuku/, "🍡"], [/bread|toast|loaf/, "🍞"], [/chip|cracker|snack/, "🥨"],
+    [/milk|latte|coffee|americano/, "☕"], [/tea|slush|boba|lemonade|drink/, "🧋"],
+    [/choco/, "🍫"], [/peach|mango|berry|strawberry|fruit/, "🍑"], [/pie|tart/, "🥧"],
+    [/popcorn|bucket/, "🍿"], [/candy|gummy|sweet/, "🍬"], [/noodle|ramen|buldak/, "🍜"],
+  ];
+  for (const [re, e] of map) if (re.test(t)) return e;
+  return "🍥";
+}
+
+export default async function SpinPage() {
+  const digest = await prisma.digest.findFirst({ orderBy: { runDate: "desc" } });
+  const candidates = ((digest?.candidates as unknown as Candidate[]) ?? []).filter(Boolean);
+
+  const norm = (s: string) => s.toLowerCase().split(/\s+/).filter(Boolean).join(" ");
+  const produced = new Set(
+    (
+      await prisma.item.findMany({
+        where: { NOT: { producedAt: null } },
+        select: { normalizedName: true },
+      })
+    ).map((i) => i.normalizedName),
+  );
+
+  // Already-filmed items are excluded: the point is deciding what's next.
+  const picks: Pick[] = candidates
+    .filter((c) => !produced.has(norm(c.name)))
+    .map((c) => ({
+      name: c.name,
+      source: c.sources?.[0] ?? "unknown",
+      hook: c.hook,
+      slot: slotMeta(c.slot).label,
+      hex: slotMeta(c.slot).hex,
+      weirdness: c.weirdness ?? 1,
+      emoji: artFor(c.name, c.hook),
+    }));
+
+  return (
+    <main className="mx-auto max-w-2xl px-4 py-7 sm:px-6">
+      <header className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h1 className="font-slab text-2xl text-ink sm:text-3xl">What should I get?</h1>
+        <Link href="/" className="text-xs uppercase tracking-widest text-ink-faint underline hover:text-ink">
+          back to digest
+        </Link>
+      </header>
+      <Wheel picks={picks} />
+    </main>
+  );
+}

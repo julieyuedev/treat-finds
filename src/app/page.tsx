@@ -45,9 +45,11 @@ function artFor(c: Candidate): string {
     [/mochi|daifuku/, "🍡"], [/bread|toast|loaf/, "🍞"], [/chip|cracker|snack/, "🥨"],
     [/milk|latte|coffee|americano/, "☕"], [/tea|slush|boba|lemonade|drink/, "🧋"],
     [/choco/, "🍫"], [/peach|mango|berry|strawberry|fruit/, "🍑"], [/pie|tart/, "🥧"],
+    [/popcorn|bucket/, "🍿"], [/candy|gummy|sweet/, "🍬"], [/noodle|ramen|buldak/, "🍜"],
   ];
   for (const [re, e] of map) if (re.test(t)) return e;
-  return "🍬";
+  // Never the cupcake — that's reserved for the Treat Radar wordmark.
+  return "🍥";
 }
 
 // What the radar flagged it for — the card's colour band. Ordered by how much
@@ -58,7 +60,7 @@ function bandFor(c: Candidate): { label: string; cls: string } {
   if (c.is_new) return { label: "New drop", cls: "bg-orchid text-white" };
   if ((c.consensus_count ?? 0) >= 2) return { label: `Seen ${c.consensus_count}×`, cls: "bg-berry text-white" };
   if (c.is_seasonal) return { label: "In season", cls: "bg-mint text-ink" };
-  return { label: "Worth a look", cls: "bg-ink-faint/20 text-ink-soft" };
+  return { label: "Worth a look", cls: "bg-indigo-brand text-white" };
 }
 
 function CandidateCard({ c, produced }: { c: Candidate; produced: boolean }) {
@@ -79,7 +81,7 @@ function CandidateCard({ c, produced }: { c: Candidate; produced: boolean }) {
       <CardArt src={c.image_url} emoji={artFor(c)} tint={`${m.hex}1a`} />
 
       {produced && (
-        <span className="absolute right-[-6px] top-24 rotate-[9deg] rounded-sm bg-berry px-2 py-0.5 text-[9px] uppercase tracking-widest text-white shadow sm:top-28">
+        <span className="absolute right-[-6px] top-32 rotate-[9deg] rounded-sm bg-berry px-2 py-0.5 text-[9px] uppercase tracking-widest text-white shadow sm:top-36">
           Got it
         </span>
       )}
@@ -130,11 +132,19 @@ export default async function Home() {
     <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6">
       <header className="mb-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h1 className="font-slab text-2xl text-ink sm:text-3xl">🧁 Treat Radar</h1>
-        <p className="text-xs uppercase tracking-widest text-ink-faint">
-          {digest
-            ? `Run · ${digest.runDate.toISOString().slice(0, 10)}`
-            : "No digest yet — run the radar to populate."}
-        </p>
+        <div className="flex items-center gap-3 text-xs uppercase tracking-widest text-ink-faint">
+          <span>
+            {digest
+              ? `Run · ${digest.runDate.toISOString().slice(0, 10)}`
+              : "No digest yet — run the radar to populate."}
+          </span>
+          <Link
+            href="/spin"
+            className="rounded-full border-2 border-ink bg-custard px-3 py-1 font-semibold text-ink no-underline transition hover:brightness-95"
+          >
+            Pick for me
+          </Link>
+        </div>
       </header>
 
       {digest && (
@@ -178,7 +188,7 @@ export default async function Home() {
             <h2 className="mb-2.5 text-xs uppercase tracking-widest text-ink-faint">
               {candidates.length} to film this cycle
             </h2>
-            <div className="grid grid-cols-2 items-start gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            <div className="grid grid-cols-2 items-start gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-5">
               {(Object.keys(SLOTS) as Slot[])
                 .flatMap((slot) => bySlot(slot))
                 .map((c, i) => (
