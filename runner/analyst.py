@@ -15,6 +15,37 @@ from anthropic import Anthropic
 HAIKU = "claude-haiku-4-5-20251001"
 SONNET = "claude-sonnet-4-6"
 
+# Per-run cost accounting. Julie asked what a digest actually costs, so the
+# runner totals real usage from every call and prints it — and the app shows it
+# as the receipt's TOTAL line. $/M tokens: (input, output); cache reads bill at
+# 0.1x input, cache writes at 1.25x.
+PRICES = {HAIKU: (1.00, 5.00), SONNET: (3.00, 15.00)}
+_usage = {"haiku_in": 0.0, "haiku_out": 0, "sonnet_in": 0.0, "sonnet_out": 0, "calls": 0}
+
+
+def _track(model: str, usage) -> None:
+    key = "haiku" if model == HAIKU else "sonnet"
+    billable_in = (
+        getattr(usage, "input_tokens", 0)
+        + 1.25 * (getattr(usage, "cache_creation_input_tokens", 0) or 0)
+        + 0.10 * (getattr(usage, "cache_read_input_tokens", 0) or 0)
+    )
+    _usage[f"{key}_in"] += billable_in
+    _usage[f"{key}_out"] += getattr(usage, "output_tokens", 0)
+    _usage["calls"] += 1
+
+
+def run_cost() -> dict:
+    hi, ho = PRICES[HAIKU]
+    si, so = PRICES[SONNET]
+    usd = (
+        _usage["haiku_in"] * hi
+        + _usage["haiku_out"] * ho
+        + _usage["sonnet_in"] * si
+        + _usage["sonnet_out"] * so
+    ) / 1_000_000
+    return {**{k: int(v) for k, v in _usage.items()}, "usd": round(usd, 4)}
+
 # Content pillars (replaced Growth/Authority/Income on 2026-08-10). The old three
 # were business outcomes, so they described what Julie wanted FROM a post rather
 # than what it is ABOUT. These four are angles a viewer can feel.
@@ -218,6 +249,7 @@ def extract_items(client: Anthropic, source: dict, raw_text: str) -> list[dict]:
         tool_choice={"type": "tool", "name": "submit_items"},
         messages=[{"role": "user", "content": user}],
     )
+    _track(HAIKU, resp.usage)
     args = _tool_input(resp, "submit_items")
     return (args or {}).get("items", [])
 
@@ -230,6 +262,8 @@ def build_digest(
     recent_venues: list[str] | None = None,
     recent_posts: list[str] | None = None,
     rated: list[dict] | None = None,
+    exclude: list[str] | None = None,
+    allow_empty: bool = False,
 ) -> dict:
     """Sonnet: rank the cross-source item tree into G/A/I candidates + consensus.
 
@@ -401,7 +435,17 @@ def build_digest(
         f"{', '.join(recent) if recent else 'none on record'}\n\n"
         f"RECENTLY POSTED — themes to avoid repeating (last 30 days):\n{posted_block}\n\n"
         f"{rated_block}\n\n"
-        f"OBSERVED ITEMS ({len(aggregated)}):\n{json.dumps(aggregated, ensure_ascii=False, indent=1)}\n\n"
+        + (
+            "SECOND PASS — your first pass proposed only: "
+            + ", ".join(exclude)
+            + ". Dig back through OBSERVED ITEMS for genuinely weird finds you passed over "
+            "the first time. Do NOT repeat any name above. Same rules and the same weirdness "
+            "floor apply; if nothing else clears the bar, return an EMPTY candidates list "
+            "rather than lowering it.\n\n"
+            if exclude
+            else ""
+        )
+        + f"OBSERVED ITEMS ({len(aggregated)}):\n{json.dumps(aggregated, ensure_ascii=False, indent=1)}\n\n"
         "Call submit_digest exactly once."
     )
     resp = client.messages.create(
@@ -421,11 +465,14 @@ def build_digest(
     # A truncated tool call returns PARTIAL input rather than raising, so an
     # over-long response silently became a 0-candidate digest that still posted
     # to Discord and reported success. Fail loudly instead.
+    _track(model, resp.usage)
     if resp.stop_reason == "max_tokens":
         raise RuntimeError(
             "build_digest: hit max_tokens — tool call truncated, digest incomplete"
         )
-    if not args.get("candidates"):
+    # A second pass is allowed to come back empty — "nothing else clears the
+    # bar" is a valid answer there, not a failure.
+    if not args.get("candidates") and not allow_empty:
         raise RuntimeError(
             f"build_digest: returned zero candidates (stop_reason={resp.stop_reason})"
         )

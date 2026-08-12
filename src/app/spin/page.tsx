@@ -58,7 +58,9 @@ export default async function SpinPage() {
           back to digest
         </Link>
       </header>
-      <Wheel picks={picks} />
+      <div className="tkt-stage">
+        <Wheel picks={picks} />
+      </div>
     </main>
   );
 }

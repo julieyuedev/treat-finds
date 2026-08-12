@@ -35,4 +35,6 @@ export type DigestStats = {
   sourcesRun: number;
   // items dropped by the grounding guard (suspected hallucinations)
   droppedCount?: number;
+  // API spend for the run, in dollars — the receipt's TOTAL line
+  costUsd?: number;
 };

@@ -247,25 +247,61 @@ def main() -> int:
         # still returned an 85°C item on 2026-08-11 while 85°C was benched, so
         # the prompt cannot be the enforcement layer — same reasoning as the
         # grounding guard. Drop the candidates here instead of asking nicely.
-        if recent_venues:
+        def drop_benched(cands: list[dict]) -> list[dict]:
+            if not recent_venues:
+                return cands
             benched = set(recent_venues)
             kept, cut = [], []
-            for c in digest.get("candidates", []):
+            for c in cands:
                 if benched.intersection(c.get("sources") or []):
                     cut.append(f"{c.get('name')} ({', '.join(c.get('sources') or [])})")
                 else:
                     kept.append(c)
             if cut:
-                digest["candidates"] = kept
                 print(f"  cooldown guard: dropped {len(cut)} candidate(s) -> {cut}")
-            if not kept:
-                print("  cooldown guard removed every candidate", file=sys.stderr)
+            return kept
+
+        digest["candidates"] = drop_benched(digest.get("candidates", []))
+
+        # Julie's rule: if the first pass comes back thin, keep searching rather
+        # than settle. One extra ranking call (~$0.10-0.15) over the same item
+        # pool, explicitly excluding what was already proposed; the weirdness
+        # floor still applies, so an empty second pass is a valid answer.
+        if len(digest["candidates"]) < 6:
+            proposed = [c.get("name", "") for c in digest["candidates"]]
+            print(f"  thin digest ({len(proposed)}) — second pass for overlooked finds")
+            try:
+                extra = analyst.build_digest(
+                    client,
+                    aggregated,
+                    keywords,
+                    recent_venues=recent_venues,
+                    recent_posts=recent_posts,
+                    rated=rated,
+                    exclude=proposed or ["(nothing survived the first pass)"],
+                    allow_empty=True,
+                )
+                seen = {p.lower() for p in proposed}
+                new = drop_benched(
+                    [c for c in extra.get("candidates", []) if c.get("name", "").lower() not in seen]
+                )
+                if new:
+                    digest["candidates"] = (digest["candidates"] + new)[:12]
+                    print(f"  second pass added {len(new)} candidate(s)")
+                else:
+                    print("  second pass found nothing that clears the bar")
+            except Exception as e:  # noqa: BLE001
+                print(f"  second pass failed — {e}", file=sys.stderr)
+
+        if not digest["candidates"]:
+            print("  no candidates cleared the bar this run", file=sys.stderr)
         stats = {
             "newCount": sum(1 for a in aggregated if a.get("is_new")),
             "seasonalCount": sum(1 for a in aggregated if a.get("is_seasonal")),
             "consensusCount": len(digest.get("consensus", [])),
             "sourcesRun": sources_run,
             "droppedCount": sum(len(v) for v in grounding_drops.values()),
+            "costUsd": analyst.run_cost()["usd"],
         }
         payload = {
             "runDate": date.today().isoformat(),
@@ -288,6 +324,13 @@ def main() -> int:
         else:
             post_digest(payload)
             print(f"\ndigest posted: {len(payload['candidates'])} candidates, stats={stats}")
+            u = analyst.run_cost()
+            print(
+                f"run cost: ${u['usd']:.2f} "
+                f"(haiku {u['haiku_in']/1000:.0f}k in/{u['haiku_out']/1000:.1f}k out, "
+                f"sonnet {u['sonnet_in']/1000:.0f}k in/{u['sonnet_out']/1000:.1f}k out, "
+                f"{u['calls']} calls)"
+            )
 
         return 0
     except Exception as e:  # noqa: BLE001

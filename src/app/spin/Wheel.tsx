@@ -44,7 +44,7 @@ export function Wheel({ picks }: { picks: Pick[] }) {
 
   if (picks.length === 0) {
     return (
-      <p className="rounded-2xl border-2 border-ink bg-white p-6 text-center text-sm text-ink-soft">
+      <p className="rounded-2xl border-2 border-tkt-line bg-tkt-paper p-6 text-center text-sm text-tkt-deep/80">
         Nothing to spin yet. Run the radar and come back.
       </p>
     );
@@ -53,26 +53,26 @@ export function Wheel({ picks }: { picks: Pick[] }) {
   return (
     <div className="flex flex-col items-center gap-5">
       <div
-        className="relative w-full max-w-sm overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-[0_3px_0_rgba(42,27,61,.15)]"
+        className="relative w-full max-w-sm overflow-hidden rounded-2xl border-2 border-tkt-line bg-tkt-paper shadow-[0_3px_0_rgba(179,74,102,.25)]"
         aria-live="polite"
       >
         <div
           className="grid h-48 place-items-center text-7xl transition-colors"
-          style={{ background: current ? `${current.hex}1f` : "#f2e9f5" }}
+          style={{ background: current ? `${current.hex}1f` : "#ffe4d6" }}
         >
           <span className={spinning ? "animate-pulse" : ""}>{current ? current.emoji : "🎰"}</span>
         </div>
         <div className="p-4 text-center">
-          <p className="font-slab text-lg leading-tight text-ink">
+          <p className="font-slab text-lg leading-tight text-tkt-deep">
             {current ? current.name : "Press the button"}
           </p>
-          <p className="mt-1 text-[11px] uppercase tracking-widest text-ink-faint">
+          <p className="mt-1 text-[11px] uppercase tracking-widest text-tkt-faint">
             {current ? current.source : "one thing, no deliberating"}
           </p>
           {current && !spinning && (
             <>
-              <p className="mt-3 text-sm leading-snug text-ink-soft">{current.hook}</p>
-              <p className="mt-3 text-xs text-ink-faint">
+              <p className="mt-3 text-sm leading-snug text-tkt-deep/80">{current.hook}</p>
+              <p className="mt-3 text-xs text-tkt-faint">
                 {"★".repeat(Math.min(3, Math.max(1, current.weirdness)))} weirdness ·{" "}
                 <span style={{ color: current.hex }}>{current.slot}</span>
               </p>
@@ -84,12 +84,12 @@ export function Wheel({ picks }: { picks: Pick[] }) {
       <button
         onClick={spin}
         disabled={spinning}
-        className="rounded-full border-2 border-ink bg-orchid px-7 py-2.5 font-slab text-lg text-white shadow-[0_3px_0_rgba(42,27,61,.9)] transition active:translate-y-0.5 active:shadow-[0_1px_0_rgba(42,27,61,.9)] disabled:opacity-60"
+        className="rounded-full border-2 border-tkt-deep bg-berry px-7 py-2.5 font-slab text-lg text-white shadow-[0_3px_0_rgba(179,74,102,.9)] transition active:translate-y-0.5 active:shadow-[0_1px_0_rgba(42,27,61,.9)] disabled:opacity-60"
       >
         {spinning ? "Picking…" : current ? "Again" : "Pick one for me"}
       </button>
 
-      <p className="max-w-xs text-center text-xs text-ink-faint">
+      <p className="max-w-xs text-center text-xs text-tkt-deep/70">
         Picks from the {picks.length} candidates in the latest run. Things you&apos;ve already
         filmed are left out.
       </p>

@@ -164,6 +164,12 @@ export default async function Home() {
                       <span>New this run</span>
                       <span>{stats.newCount}</span>
                     </div>
+                    {typeof stats.costUsd === "number" && (
+                      <div className="mt-1 flex justify-between border-t border-dotted border-tkt-line/60 pt-1 font-bold text-berry">
+                        <span>Total (api)</span>
+                        <span>${stats.costUsd.toFixed(2)}</span>
+                      </div>
+                    )}
                   </div>
                 )}
 
