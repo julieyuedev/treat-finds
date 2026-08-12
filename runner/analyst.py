@@ -85,11 +85,21 @@ _DIGEST_TOOL = {
                         "is_seasonal": {"type": "boolean"},
                         "consensus_count": {"type": "integer", "description": "How many sources feature this item/flavor."},
                         "emphasis": {"type": "integer"},
+                        "weirdness": {
+                            "type": "integer",
+                            "description": (
+                                "1-3, how strange the item is. 3 = a viewer would screenshot it "
+                                "and caption it 'what' (pork floss on cake, Buldak wrapped around "
+                                "a hot dog). 2 = a familiar thing with a real twist (waffle cone "
+                                "baked inside a sheet cake). 1 = well made but ordinary (a plain "
+                                "croissant, a standard latte). Rate the ITEM, not how good it is."
+                            ),
+                        },
                         "image_url": {"type": "string"},
                         "permalink": {"type": "string"},
                         "why": {"type": "string", "description": "Short rationale for the ranking."},
                     },
-                    "required": ["name", "slot", "hook", "storyline", "sources"],
+                    "required": ["name", "slot", "hook", "storyline", "sources", "weirdness"],
                 },
             },
             "consensus": {

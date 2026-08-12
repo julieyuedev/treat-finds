@@ -24,27 +24,75 @@ function firstSentence(s: string | undefined): string {
   return cut.length > 110 ? cut.slice(0, 107) + "…" : cut;
 }
 
+// Emoji stand-in for items with no photo. Only Instagram-sourced candidates
+// carry an image_url, so website finds would otherwise be blank cards.
+function artFor(c: Candidate): string {
+  const t = `${c.name} ${c.storyline ?? ""}`.toLowerCase();
+  const map: [RegExp, string][] = [
+    [/dumpling|bao|bun/, "🥟"], [/corn ?dog|hot ?dog|sausage/, "🌭"],
+    [/mooncake|moon cake/, "🥮"], [/donut|doughnut/, "🍩"], [/croissant|pastry|danish/, "🥐"],
+    [/cheesecake|cake|tiramisu/, "🍰"], [/cookie|biscuit/, "🍪"], [/ice ?cream|gelato|soft serve/, "🍦"],
+    [/mochi|daifuku/, "🍡"], [/bread|toast|loaf/, "🍞"], [/chip|cracker|snack/, "🥨"],
+    [/milk|latte|coffee|americano/, "☕"], [/tea|slush|boba|lemonade|drink/, "🧋"],
+    [/choco/, "🍫"], [/peach|mango|berry|strawberry|fruit/, "🍑"], [/pie|tart/, "🥧"],
+  ];
+  for (const [re, e] of map) if (re.test(t)) return e;
+  return "🍬";
+}
+
+// What the radar flagged it for — the card's colour band. Ordered by how much
+// the signal actually matters, so each card shows its single strongest reason.
+function bandFor(c: Candidate): { label: string; cls: string } {
+  const w = c.weirdness ?? 1;
+  if (w >= 3) return { label: "Weird find", cls: "bg-custard text-ink" };
+  if (c.is_new) return { label: "New drop", cls: "bg-orchid text-white" };
+  if ((c.consensus_count ?? 0) >= 2) return { label: `Seen ${c.consensus_count}×`, cls: "bg-berry text-white" };
+  if (c.is_seasonal) return { label: "In season", cls: "bg-mint text-ink" };
+  return { label: "Worth a look", cls: "bg-ink-faint/20 text-ink-soft" };
+}
+
 function CandidateCard({ c, produced }: { c: Candidate; produced: boolean }) {
   const m = slotMeta(c.slot);
+  const band = bandFor(c);
+  const w = Math.min(3, Math.max(1, c.weirdness ?? 1));
   return (
     <div
-      className={`rounded-xl border border-stone-200 bg-white p-4 shadow-sm ${produced ? "opacity-60" : ""}`}
-      style={{ borderLeft: `4px solid ${m.hex}` }}
+      className={`relative overflow-hidden rounded-xl border-2 border-ink bg-white shadow-[0_2px_0_rgba(42,27,61,.12)] ${
+        produced ? "opacity-60" : ""
+      }`}
     >
-      <div className="mb-1 flex flex-wrap items-center gap-2">
-        <span className="text-sm font-bold text-stone-900">{c.sources?.join(", ") || "Unknown spot"}</span>
-        {c.is_new && <Tag color="#16a34a">new</Tag>}
-        {c.is_seasonal && <Tag color="#f59e0b">seasonal</Tag>}
-        {(c.consensus_count ?? 0) >= 2 && <Tag color="#ef4444">{c.consensus_count}×</Tag>}
+      <div className={`flex items-center justify-between px-2.5 py-1.5 text-[10px] uppercase tracking-wider ${band.cls}`}>
+        <span className="truncate font-semibold">{band.label}</span>
+        <span aria-label={`weirdness ${w} of 3`} className="shrink-0">{"★".repeat(w)}</span>
       </div>
-      <p className="text-xs text-stone-500">{c.name}</p>
-      <p className="mt-1.5 text-sm font-medium text-stone-800">{firstSentence(c.storyline)}</p>
-      <CandidateActions name={c.name} why={c.why} produced={produced} />
-      {c.permalink && (
-        <a className="mt-1 inline-block text-xs text-stone-400 underline hover:text-stone-600" href={c.permalink} target="_blank" rel="noreferrer">
-          source ↗
-        </a>
+
+      <div
+        className="grid h-16 place-items-center text-3xl"
+        style={{ background: `repeating-linear-gradient(45deg, ${m.hex}14 0 8px, transparent 8px 16px)` }}
+        aria-hidden="true"
+      >
+        {c.image_url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={c.image_url} alt="" className="h-16 w-full object-cover" loading="lazy" />
+        ) : (
+          artFor(c)
+        )}
+      </div>
+
+      {produced && (
+        <span className="absolute right-[-6px] top-[54px] rotate-[9deg] rounded-sm bg-berry px-2 py-0.5 text-[9px] uppercase tracking-widest text-white">
+          Got it
+        </span>
       )}
+
+      <div className="p-2.5">
+        <p className="font-slab text-[13px] leading-tight text-ink">{c.name}</p>
+        <p className="mt-1 text-[10px] uppercase tracking-wide text-ink-faint">
+          {c.sources?.[0] ?? "unknown"}
+        </p>
+        <p className="mt-1.5 text-xs leading-snug text-ink-soft">{firstSentence(c.storyline)}</p>
+        <CandidateActions name={c.name} why={c.why} produced={produced} />
+      </div>
     </div>
   );
 }
@@ -115,24 +163,28 @@ export default async function Home() {
             </section>
           )}
 
-          <section className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {/* Mobile-first deck: two cards per row on a phone, wider on desktop.
+              Pillars stack as sections rather than columns so a phone never has
+              to render four narrow lanes. */}
+          <section className="space-y-7">
             {(Object.keys(SLOTS) as Slot[]).map((slot) => {
               const m = SLOTS[slot];
               const list = bySlot(slot);
+              if (!list.length) return null;
               return (
                 <div key={slot}>
-                  <h2 className="mb-2 text-sm font-semibold" style={{ color: m.hex }}>
+                  <h2
+                    className="mb-2.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider"
+                    style={{ background: `${m.hex}1f`, color: m.hex }}
+                  >
                     {m.emoji} {m.label}
+                    <span className="font-normal opacity-70">{list.length}</span>
                   </h2>
-                  {list.length ? (
-                    <CollapsibleList limit={2} noun="more">
-                      {list.map((c, i) => (
-                        <CandidateCard key={i} c={c} produced={producedNames.has(norm(c.name))} />
-                      ))}
-                    </CollapsibleList>
-                  ) : (
-                    <p className="text-xs text-stone-400">No candidates this cycle.</p>
-                  )}
+                  <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-4">
+                    {list.map((c, i) => (
+                      <CandidateCard key={i} c={c} produced={producedNames.has(norm(c.name))} />
+                    ))}
+                  </div>
                 </div>
               );
             })}

@@ -15,6 +15,8 @@ export type Candidate = {
   image_url?: string;
   permalink?: string;
   why?: string;
+  // 1-3: how strange the item is. Drives the card's star rating.
+  weirdness?: number;
 };
 
 export type ConsensusCluster = {
