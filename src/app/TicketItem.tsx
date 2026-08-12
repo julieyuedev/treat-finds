@@ -11,7 +11,7 @@ const TAG_STYLE: Record<TicketTag, string> = {
   new: "bg-orchid text-white",
   consensus: "bg-berry text-white",
   season: "bg-mint text-ink",
-  look: "bg-indigo-brand/10 text-indigo-brand",
+  look: "border border-tkt-line bg-white/80 text-tkt-deep",
 };
 
 /**
@@ -98,7 +98,7 @@ export function TicketItem({
   }
 
   return (
-    <div className="border-b border-dotted border-ink/25 py-2.5">
+    <div className="border-b border-dotted border-tkt-line/60 py-2.5">
       <button
         onClick={toggleEaten}
         title={eaten ? "Tap to un-cross" : "Tap to cross it off"}
@@ -107,7 +107,7 @@ export function TicketItem({
         <span className="flex items-baseline justify-between gap-2">
           <span
             className={`font-slab text-[15px] leading-tight transition-colors ${
-              eaten ? "text-ink-faint" : "text-ink"
+              eaten ? "text-tkt-faint" : "text-tkt-deep"
             }`}
           >
             {name}
@@ -120,7 +120,7 @@ export function TicketItem({
         </span>
         <span
           className={`mt-0.5 block font-mono text-[11px] leading-snug ${
-            eaten ? "text-ink-faint/70" : "text-ink-soft"
+            eaten ? "text-tkt-faint/70" : "text-tkt-deep/75"
           }`}
         >
           {line}
@@ -133,11 +133,11 @@ export function TicketItem({
       </button>
 
       <div className="mt-1 flex items-center justify-between">
-        <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-ink-faint">{source}</span>
+        <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-tkt-faint">{source}</span>
         <button
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
-          className="font-mono text-[10px] text-ink-faint underline decoration-dotted hover:text-ink"
+          className="font-mono text-[10px] text-tkt-faint underline decoration-dotted hover:text-tkt-deep"
         >
           {open ? "less −" : "more +"}
         </button>
@@ -158,26 +158,26 @@ export function TicketItem({
               />
             </div>
           )}
-          {why && <p className="font-sans text-[11.5px] leading-relaxed text-ink-soft">{why}</p>}
+          {why && <p className="font-sans text-[11.5px] leading-relaxed text-tkt-deep/80">{why}</p>}
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono text-[10px] text-custard" aria-label={`weirdness ${stars} of 3`}>
-              <span className="text-ink-faint">weird-o-meter </span>
+            <span className="font-mono text-[10px] text-berry" aria-label={`weirdness ${stars} of 3`}>
+              <span className="text-tkt-faint">weird-o-meter </span>
               {"★".repeat(stars)}
-              <span className="text-ink-faint/40">{"★".repeat(Math.max(0, 3 - stars))}</span>
+              <span className="text-tkt-line">{"★".repeat(Math.max(0, 3 - stars))}</span>
             </span>
             {permalink && (
               <a
                 href={permalink}
                 target="_blank"
                 rel="noreferrer"
-                className="font-mono text-[10px] text-ink-faint underline decoration-dotted hover:text-ink"
+                className="font-mono text-[10px] text-tkt-faint underline decoration-dotted hover:text-tkt-deep"
               >
                 source ↗
               </a>
             )}
           </div>
           <div className="mt-1.5 flex items-center gap-1">
-            <span className="mr-0.5 font-mono text-[9px] uppercase tracking-wide text-ink-faint">Lame?</span>
+            <span className="mr-0.5 font-mono text-[9px] uppercase tracking-wide text-tkt-faint">Lame?</span>
             {[1, 2, 3, 4, 5].map((n) => {
               const active = rating === n;
               return (
@@ -194,7 +194,7 @@ export function TicketItem({
                         : n === 3
                           ? "bg-custard text-ink"
                           : "bg-berry text-white"
-                      : "bg-ink-faint/20 text-ink-faint hover:bg-ink-faint/40"
+                      : "bg-tkt-faint/30 text-tkt-deep/70 hover:bg-tkt-faint/50"
                   }`}
                 >
                   {n}

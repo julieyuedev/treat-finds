@@ -79,16 +79,16 @@ export default async function Home() {
       </header>
 
       {digest && (
-        <section className="relative mx-auto mb-10 max-w-md">
+        <section className="tkt-stage relative mx-auto mb-10 max-w-lg">
           {/* Puffy stickers, hand-placed over the ticket edges. */}
-          <span className="tkt-sticker -left-3 top-12" style={{ transform: "rotate(-10deg)" }} aria-hidden="true">
+          <span className="tkt-sticker left-1.5 top-12" style={{ transform: "rotate(-10deg)" }} aria-hidden="true">
+            🍰
+          </span>
+          <span className="tkt-sticker right-1 top-[58%]" style={{ transform: "rotate(11deg)" }} aria-hidden="true">
             🍓
           </span>
-          <span className="tkt-sticker -right-2.5 top-[62%]" style={{ transform: "rotate(11deg)" }} aria-hidden="true">
-            🍡
-          </span>
           <span
-            className="tkt-sticker -left-2 bottom-16 h-7 w-7 text-[13px]"
+            className="tkt-sticker bottom-14 left-2 h-7 w-7 text-[13px]"
             style={{ transform: "rotate(-14deg)" }}
             aria-hidden="true"
           >
@@ -96,84 +96,92 @@ export default async function Home() {
           </span>
 
           <div className="tkt">
-            <div className="tkt-zig" />
-            <div className="tkt-paper font-mono">
-              <span className="tkt-ear" aria-hidden="true" />
-              <span className="tkt-stamp" aria-hidden="true">
-                fresh finds · {prettyDate}
-              </span>
+            <span className="tkt-stamp" aria-hidden="true">
+              fresh finds · {prettyDate}
+            </span>
 
-              <div className="border-b border-dashed border-ink/25 pb-3 text-center">
-                <div className="font-slab text-xl tracking-wide text-ink">TREAT RADAR</div>
-                <div className="mt-1 text-[9.5px] uppercase tracking-[0.18em] text-ink-faint">
-                  Cedar Park · {prettyDate} · order #{orderNo}
+            <div className="tkt-body">
+              <div className="tkt-paper font-mono">
+                <div className="relative border-b border-dashed border-tkt-line pb-3 text-center">
+                  <span className="tkt-sparkle left-4 top-1" aria-hidden="true">✦</span>
+                  <span className="tkt-sparkle right-6 top-4 text-[8px]" aria-hidden="true">✦</span>
+                  <span className="tkt-sparkle left-10 top-7 text-[7px]" aria-hidden="true">✧</span>
+                  <div className="tkt-outline font-slab text-[22px] tracking-[0.08em]">TREAT RADAR</div>
+                  <div className="mt-1 text-[9.5px] uppercase tracking-[0.18em] text-tkt-faint">
+                    Cedar Park · {prettyDate} · order #{orderNo}
+                  </div>
+                </div>
+
+                <p className="border-b border-dotted border-tkt-line/60 py-2.5 text-[11px] leading-relaxed text-tkt-deep/80">
+                  {digest.summary.split(/(?<=[.!?])\s+/).slice(0, 2).join(" ")}
+                </p>
+
+                {candidates.map((c, i) => {
+                  const t = tagFor(c);
+                  return (
+                    <TicketItem
+                      key={i}
+                      name={c.name}
+                      line={clamp(c.blurb || c.hook)}
+                      source={c.sources?.[0] ?? "unknown"}
+                      tag={t.tag}
+                      tagLabel={t.label}
+                      stars={Math.min(3, Math.max(1, c.weirdness ?? 1))}
+                      imageUrl={c.image_url || undefined}
+                      why={c.why}
+                      permalink={c.permalink || undefined}
+                      produced={producedNames.has(norm(c.name))}
+                      lameness={ratings.get(norm(c.name)) ?? null}
+                    />
+                  );
+                })}
+
+                {consensus.length > 0 && (
+                  <div className="pt-2.5">
+                    <div className="mb-1 text-[9px] uppercase tracking-[0.2em] text-berry">
+                      Everyone&apos;s ordering
+                    </div>
+                    {consensus.map((c, i) => (
+                      <div key={i} className="flex justify-between text-[10.5px] text-tkt-deep/75">
+                        <span className="truncate pr-2">{c.theme}</span>
+                        <span className="shrink-0">{c.count}×</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {stats && (
+                  <div className="mt-2.5 border-t border-dashed border-tkt-line pt-2.5 text-[10px] uppercase tracking-widest">
+                    <div className="flex justify-between text-tkt-deep">
+                      <span>Treats pulled</span>
+                      <span>{candidates.length}</span>
+                    </div>
+                    <div className="flex justify-between text-tkt-faint">
+                      <span>Sources scanned</span>
+                      <span>{stats.sourcesRun}</span>
+                    </div>
+                    <div className="flex justify-between text-tkt-faint">
+                      <span>New this run</span>
+                      <span>{stats.newCount}</span>
+                    </div>
+                  </div>
+                )}
+
+                <div className="mt-3 border-t border-dashed border-tkt-line pt-2.5 text-center">
+                  <p className="text-[9px] uppercase tracking-[0.18em] text-tkt-faint">
+                    see you in the next treat 🤍
+                  </p>
+                  <p className="mt-0.5 text-[8.5px] text-tkt-faint/80">(tap a treat to cross it off)</p>
                 </div>
               </div>
 
-              <p className="border-b border-dotted border-ink/25 py-2.5 text-[11px] leading-relaxed text-ink-soft">
-                {digest.summary.split(/(?<=[.!?])\s+/).slice(0, 2).join(" ")}
-              </p>
-
-              {candidates.map((c, i) => {
-                const t = tagFor(c);
-                return (
-                  <TicketItem
-                    key={i}
-                    name={c.name}
-                    line={clamp(c.blurb || c.hook)}
-                    source={c.sources?.[0] ?? "unknown"}
-                    tag={t.tag}
-                    tagLabel={t.label}
-                    stars={Math.min(3, Math.max(1, c.weirdness ?? 1))}
-                    imageUrl={c.image_url || undefined}
-                    why={c.why}
-                    permalink={c.permalink || undefined}
-                    produced={producedNames.has(norm(c.name))}
-                    lameness={ratings.get(norm(c.name)) ?? null}
-                  />
-                );
-              })}
-
-              {consensus.length > 0 && (
-                <div className="pt-2.5">
-                  <div className="mb-1 text-[9px] uppercase tracking-[0.2em] text-berry">
-                    Everyone&apos;s ordering
-                  </div>
-                  {consensus.map((c, i) => (
-                    <div key={i} className="flex justify-between text-[10.5px] text-ink-soft">
-                      <span className="truncate pr-2">{c.theme}</span>
-                      <span className="shrink-0">{c.count}×</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {stats && (
-                <div className="mt-2.5 border-t border-dashed border-ink/25 pt-2.5 text-[10px] uppercase tracking-widest">
-                  <div className="flex justify-between text-ink">
-                    <span>Treats pulled</span>
-                    <span>{candidates.length}</span>
-                  </div>
-                  <div className="flex justify-between text-ink-faint">
-                    <span>Sources scanned</span>
-                    <span>{stats.sourcesRun}</span>
-                  </div>
-                  <div className="flex justify-between text-ink-faint">
-                    <span>New this run</span>
-                    <span>{stats.newCount}</span>
-                  </div>
-                </div>
-              )}
-
-              <div className="mt-3 border-t border-dashed border-ink/25 pt-3 text-center">
-                <div className="tkt-barcode mx-auto" aria-hidden="true" />
-                <p className="mt-1.5 text-[9px] uppercase tracking-[0.18em] text-ink-faint">
-                  see you in the next treat 🤍
-                </p>
-                <p className="mt-0.5 text-[8.5px] text-ink-faint/70">(tap a treat to cross it off)</p>
+              {/* Admit-one stub: dashed tear line, bottom-up label, its own barcode. */}
+              <div className="tkt-stub font-mono">
+                <span className="tkt-vertical text-[9px] uppercase text-tkt-deep">fresh finds ✦</span>
+                <span className="tkt-outline font-slab text-xl">{candidates.length}</span>
+                <span className="tkt-barcode-v" aria-hidden="true" />
               </div>
             </div>
-            <div className="tkt-zig tkt-zig-bot" />
           </div>
         </section>
       )}
