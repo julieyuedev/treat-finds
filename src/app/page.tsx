@@ -1,32 +1,12 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { SLOTS, slotMeta, type Slot } from "@/lib/slots";
 import type { Candidate, ConsensusCluster, DigestStats } from "@/lib/types";
 import { CollapsibleList } from "./CollapsibleList";
-import { CandidateActions } from "./CandidateActions";
-import { CardArt } from "./CardArt";
+import { TicketItem, type TicketTag } from "./TicketItem";
 
 export const dynamic = "force-dynamic";
 
-function Tag({ children, color }: { children: React.ReactNode; color?: string }) {
-  return (
-    <span
-      className="rounded-full px-2 py-0.5 text-xs font-medium"
-      style={{ backgroundColor: (color ?? "#9ca3af") + "22", color: color ?? "#6b7280" }}
-    >
-      {children}
-    </span>
-  );
-}
-
-function firstSentence(s: string | undefined): string {
-  if (!s) return "";
-  const cut = s.split(/(?<=[.!?])\s+/)[0] ?? s;
-  return cut.length > 110 ? cut.slice(0, 107) + "…" : cut;
-}
-
-// Trim on a word boundary. The old helper cut mid-word and produced endings
-// like "explain the chew vs." which read as a bug rather than a summary.
+// Trim on a word boundary so a long fallback hook never cuts mid-word.
 function clamp(s: string | undefined, max = 96): string {
   if (!s) return "";
   const t = s.trim();
@@ -34,83 +14,14 @@ function clamp(s: string | undefined, max = 96): string {
   return t.slice(0, t.lastIndexOf(" ", max) > 0 ? t.lastIndexOf(" ", max) : max).replace(/[,;:—-]$/, "") + "…";
 }
 
-// Emoji stand-in for items with no photo. Only Instagram-sourced candidates
-// carry an image_url, so website finds would otherwise be blank cards.
-function artFor(c: Candidate): string {
-  const t = `${c.name} ${c.storyline ?? ""}`.toLowerCase();
-  const map: [RegExp, string][] = [
-    [/dumpling|bao|bun/, "🥟"], [/corn ?dog|hot ?dog|sausage/, "🌭"],
-    [/mooncake|moon cake/, "🥮"], [/donut|doughnut/, "🍩"], [/croissant|pastry|danish/, "🥐"],
-    [/cheesecake|cake|tiramisu/, "🍰"], [/cookie|biscuit/, "🍪"], [/ice ?cream|gelato|soft serve/, "🍦"],
-    [/mochi|daifuku/, "🍡"], [/bread|toast|loaf/, "🍞"], [/chip|cracker|snack/, "🥨"],
-    [/milk|latte|coffee|americano/, "☕"], [/tea|slush|boba|lemonade|drink/, "🧋"],
-    [/choco/, "🍫"], [/peach|mango|berry|strawberry|fruit/, "🍑"], [/pie|tart/, "🥧"],
-    [/popcorn|bucket/, "🍿"], [/candy|gummy|sweet/, "🍬"], [/noodle|ramen|buldak/, "🍜"],
-  ];
-  for (const [re, e] of map) if (re.test(t)) return e;
-  // Never the cupcake — that's reserved for the Treat Radar wordmark.
-  return "🍥";
-}
-
-// What the radar flagged it for — the card's colour band. Ordered by how much
-// the signal actually matters, so each card shows its single strongest reason.
-function bandFor(c: Candidate): { label: string; cls: string } {
+// The single strongest reason the radar pulled this item, as a receipt tag.
+function tagFor(c: Candidate): { tag: TicketTag; label: string } {
   const w = c.weirdness ?? 1;
-  if (w >= 3) return { label: "Weird find", cls: "bg-custard text-ink" };
-  if (c.is_new) return { label: "New drop", cls: "bg-orchid text-white" };
-  if ((c.consensus_count ?? 0) >= 2) return { label: `Seen ${c.consensus_count}×`, cls: "bg-berry text-white" };
-  if (c.is_seasonal) return { label: "In season", cls: "bg-mint text-ink" };
-  return { label: "Worth a look", cls: "bg-indigo-brand text-white" };
-}
-
-function CandidateCard({
-  c,
-  produced,
-  lameness,
-}: {
-  c: Candidate;
-  produced: boolean;
-  lameness: number | null;
-}) {
-  const m = slotMeta(c.slot);
-  const band = bandFor(c);
-  const w = Math.min(3, Math.max(1, c.weirdness ?? 1));
-  return (
-    <div
-      className={`relative flex h-full flex-col overflow-hidden rounded-xl border-2 border-ink bg-white shadow-[0_2px_0_rgba(42,27,61,.12)] ${
-        produced ? "opacity-60" : ""
-      }`}
-    >
-      <div className={`flex items-center justify-between px-2.5 py-1.5 text-[10px] uppercase tracking-wider ${band.cls}`}>
-        <span className="truncate font-semibold">{band.label}</span>
-        <span aria-label={`weirdness ${w} of 3`} className="shrink-0">{"★".repeat(w)}</span>
-      </div>
-
-      <CardArt src={c.image_url} emoji={artFor(c)} tint={`${m.hex}1a`} />
-
-      {produced && (
-        <span className="absolute right-[-6px] top-32 rotate-[9deg] rounded-sm bg-berry px-2 py-0.5 text-[9px] uppercase tracking-widest text-white shadow sm:top-36">
-          Got it
-        </span>
-      )}
-
-      <div className="flex flex-1 flex-col p-2.5">
-        <p className="font-slab text-[13px] leading-tight text-ink">{c.name}</p>
-        <p className="mt-1 flex items-center gap-1.5 text-[10px] uppercase tracking-wide text-ink-faint">
-          <span className="truncate">{c.sources?.[0] ?? "unknown"}</span>
-          <span className="shrink-0 rounded px-1 py-px" style={{ background: `${m.hex}1f`, color: m.hex }}>
-            {m.label}
-          </span>
-        </p>
-        {/* Blurb is the card voice Julie picked: flat, deadpan, 4-12 words.
-            Falls back to the hook for digests generated before it existed. */}
-        <p className="mt-1.5 flex-1 text-xs leading-snug text-ink-soft">
-          {clamp(c.blurb || c.hook)}
-        </p>
-        <CandidateActions name={c.name} why={c.why} produced={produced} lameness={lameness} />
-      </div>
-    </div>
-  );
+  if (w >= 3) return { tag: "weird", label: "weird!" };
+  if (c.is_new) return { tag: "new", label: "new" };
+  if ((c.consensus_count ?? 0) >= 2) return { tag: "consensus", label: `${c.consensus_count}×` };
+  if (c.is_seasonal) return { tag: "season", label: "season" };
+  return { tag: "look", label: "look" };
 }
 
 export default async function Home() {
@@ -122,8 +33,8 @@ export default async function Home() {
 
   const candidates = ((digest?.candidates as unknown as Candidate[]) ?? []).filter(Boolean);
 
-  // Which of this digest's candidates have already been filmed. Matched on the
-  // normalized name because a candidate carries a display name, not an item id.
+  // Which candidates Julie has already filmed, and how she rated past
+  // suggestions. Matched on normalized name — candidates carry display names.
   const norm = (s: string) => s.toLowerCase().split(/\s+/).filter(Boolean).join(" ");
   const producedNames = new Set(
     (
@@ -144,17 +55,19 @@ export default async function Home() {
   const consensus = ((digest?.consensus as unknown as ConsensusCluster[]) ?? []).filter(Boolean);
   const stats = (digest?.stats as unknown as DigestStats) ?? null;
 
-  const bySlot = (slot: Slot) => candidates.filter((c) => c.slot === slot);
+  const runDate = digest?.runDate.toISOString().slice(0, 10) ?? "";
+  const orderNo = runDate.replaceAll("-", "");
+  const prettyDate = digest
+    ? digest.runDate.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })
+    : "";
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6">
-      <header className="mb-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      <header className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h1 className="font-slab text-2xl text-ink sm:text-3xl">🧁 Treat Radar</h1>
         <div className="flex items-center gap-3 text-xs uppercase tracking-widest text-ink-faint">
           <span>
-            {digest
-              ? `${candidates.length} to film · ${digest.runDate.toISOString().slice(0, 10)}`
-              : "No digest yet — run the radar to populate."}
+            {digest ? `${candidates.length} finds · ${runDate}` : "No digest yet — run the radar to populate."}
           </span>
           <Link
             href="/spin"
@@ -166,60 +79,103 @@ export default async function Home() {
       </header>
 
       {digest && (
-        <>
-          <section className="mb-5 rounded-2xl border-2 border-ink bg-white p-4 shadow-[0_2px_0_rgba(42,27,61,.12)] sm:p-5">
-            <p className="font-slab text-[17px] leading-snug text-ink sm:text-xl">
-              {digest.summary.split(/(?<=[.!?])\s+/).slice(0, 2).join(" ")}
-            </p>
-            {stats && (
-              <div className="mt-3 flex flex-wrap gap-2">
-                <Tag color="#16a34a">{stats.newCount} new</Tag>
-                <Tag color="#f59e0b">{stats.seasonalCount} seasonal</Tag>
-                <Tag color="#ef4444">{stats.consensusCount} consensus</Tag>
-                <Tag>{stats.sourcesRun} sources scanned</Tag>
-                {(stats.droppedCount ?? 0) > 0 && (
-                  <Tag color="#78716c">{stats.droppedCount} ungrounded dropped</Tag>
-                )}
-              </div>
-            )}
-          </section>
+        <section className="relative mx-auto mb-10 max-w-md">
+          {/* Puffy stickers, hand-placed over the ticket edges. */}
+          <span className="tkt-sticker -left-3 top-12" style={{ transform: "rotate(-10deg)" }} aria-hidden="true">
+            🍓
+          </span>
+          <span className="tkt-sticker -right-2.5 top-[62%]" style={{ transform: "rotate(11deg)" }} aria-hidden="true">
+            🍡
+          </span>
+          <span
+            className="tkt-sticker -left-2 bottom-16 h-7 w-7 text-[13px]"
+            style={{ transform: "rotate(-14deg)" }}
+            aria-hidden="true"
+          >
+            ✨
+          </span>
 
-          {consensus.length > 0 && (
-            <section className="mb-6 rounded-2xl border-2 border-orchid/30 bg-orchid/[0.07] p-4">
-              <h2 className="mb-2 font-slab text-sm text-orchid-dark">🔥 Everyone&apos;s pushing</h2>
-              <div className="flex flex-wrap gap-2">
-                {consensus.map((c, i) => (
-                  <Tag key={i} color="#e11d48">
-                    {c.theme} · {c.count}×
-                  </Tag>
-                ))}
-              </div>
-            </section>
-          )}
+          <div className="tkt">
+            <div className="tkt-zig" />
+            <div className="tkt-paper font-mono">
+              <span className="tkt-ear" aria-hidden="true" />
+              <span className="tkt-stamp" aria-hidden="true">
+                fresh finds · {prettyDate}
+              </span>
 
-          {/* One deck, not four sections. Each pillar only holds 2-3 candidates,
-              so per-pillar grids left most of every row empty on desktop and
-              read as broken. Cards carry their own pillar chip instead, and
-              `items-start` stops an opened rationale from stretching its
-              neighbours into tall empty boxes. */}
-          <section>
-            {/* Cards stretch to the tallest in their row (h-full, no items-start),
-                so a row reads as one band. The rationale panel is capped and
-                scrolls internally so opening it can't balloon the row. */}
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-5">
-              {(Object.keys(SLOTS) as Slot[])
-                .flatMap((slot) => bySlot(slot))
-                .map((c, i) => (
-                  <CandidateCard
+              <div className="border-b border-dashed border-ink/25 pb-3 text-center">
+                <div className="font-slab text-xl tracking-wide text-ink">TREAT RADAR</div>
+                <div className="mt-1 text-[9.5px] uppercase tracking-[0.18em] text-ink-faint">
+                  Cedar Park · {prettyDate} · order #{orderNo}
+                </div>
+              </div>
+
+              <p className="border-b border-dotted border-ink/25 py-2.5 text-[11px] leading-relaxed text-ink-soft">
+                {digest.summary.split(/(?<=[.!?])\s+/).slice(0, 2).join(" ")}
+              </p>
+
+              {candidates.map((c, i) => {
+                const t = tagFor(c);
+                return (
+                  <TicketItem
                     key={i}
-                    c={c}
+                    name={c.name}
+                    line={clamp(c.blurb || c.hook)}
+                    source={c.sources?.[0] ?? "unknown"}
+                    tag={t.tag}
+                    tagLabel={t.label}
+                    stars={Math.min(3, Math.max(1, c.weirdness ?? 1))}
+                    imageUrl={c.image_url || undefined}
+                    why={c.why}
+                    permalink={c.permalink || undefined}
                     produced={producedNames.has(norm(c.name))}
                     lameness={ratings.get(norm(c.name)) ?? null}
                   />
-                ))}
+                );
+              })}
+
+              {consensus.length > 0 && (
+                <div className="pt-2.5">
+                  <div className="mb-1 text-[9px] uppercase tracking-[0.2em] text-berry">
+                    Everyone&apos;s ordering
+                  </div>
+                  {consensus.map((c, i) => (
+                    <div key={i} className="flex justify-between text-[10.5px] text-ink-soft">
+                      <span className="truncate pr-2">{c.theme}</span>
+                      <span className="shrink-0">{c.count}×</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {stats && (
+                <div className="mt-2.5 border-t border-dashed border-ink/25 pt-2.5 text-[10px] uppercase tracking-widest">
+                  <div className="flex justify-between text-ink">
+                    <span>Treats pulled</span>
+                    <span>{candidates.length}</span>
+                  </div>
+                  <div className="flex justify-between text-ink-faint">
+                    <span>Sources scanned</span>
+                    <span>{stats.sourcesRun}</span>
+                  </div>
+                  <div className="flex justify-between text-ink-faint">
+                    <span>New this run</span>
+                    <span>{stats.newCount}</span>
+                  </div>
+                </div>
+              )}
+
+              <div className="mt-3 border-t border-dashed border-ink/25 pt-3 text-center">
+                <div className="tkt-barcode mx-auto" aria-hidden="true" />
+                <p className="mt-1.5 text-[9px] uppercase tracking-[0.18em] text-ink-faint">
+                  see you in the next treat 🤍
+                </p>
+                <p className="mt-0.5 text-[8.5px] text-ink-faint/70">(tap a treat to cross it off)</p>
+              </div>
             </div>
-          </section>
-        </>
+            <div className="tkt-zig tkt-zig-bot" />
+          </div>
+        </section>
       )}
 
       <section className="mt-10 grid gap-6 md:grid-cols-2">

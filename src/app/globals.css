@@ -11,3 +11,158 @@
 body {
   @apply bg-sugar text-ink antialiased;
 }
+
+:focus-visible {
+  outline: 2px solid #ca47cb;
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ */
+/* The counter ticket. Hand-placed feel: slight rotation, hand-torn    */
+/* edges (two zigzag gradients at different tooth widths so the tear  */
+/* reads irregular rather than machine-cut), faint pastel blobs and a  */
+/* dot grid as the paper watermark, two creases, a dog-eared corner,   */
+/* a rubber stamp, and puffy stickers overlapping the edges.           */
+/* ------------------------------------------------------------------ */
+@layer components {
+  .tkt {
+    position: relative;
+    transform: rotate(-0.6deg);
+    filter: drop-shadow(0 2px 0 rgba(42, 27, 61, 0.10))
+      drop-shadow(0 14px 28px rgba(42, 27, 61, 0.16));
+  }
+
+  .tkt-zig {
+    height: 12px;
+    background-image: linear-gradient(45deg, #fff 50%, transparent 50%),
+      linear-gradient(-45deg, #fff 50%, transparent 50%);
+    /* Different tile widths per gradient = uneven, hand-torn teeth. */
+    background-size: 15px 12px, 21px 12px;
+    background-repeat: repeat-x;
+  }
+  .tkt-zig-bot {
+    transform: scaleY(-1);
+  }
+
+  .tkt-paper {
+    position: relative;
+    background-image: radial-gradient(circle at 16% 12%, rgba(202, 71, 203, 0.06), transparent 26%),
+      radial-gradient(circle at 84% 48%, rgba(255, 201, 60, 0.09), transparent 24%),
+      radial-gradient(circle at 28% 86%, rgba(63, 191, 154, 0.07), transparent 22%),
+      radial-gradient(rgba(42, 27, 61, 0.05) 1px, transparent 1.4px);
+    background-color: #fff;
+    background-size: auto, auto, auto, 16px 16px;
+    padding: 18px 18px 16px;
+  }
+  /* Two faint creases, like the ticket spent a minute in a pocket. */
+  .tkt-paper::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(112deg, transparent 49.55%, rgba(42, 27, 61, 0.055) 49.9%, rgba(255, 255, 255, 0.7) 50.15%, transparent 50.55%),
+      linear-gradient(86deg, transparent 71.6%, rgba(42, 27, 61, 0.04) 71.9%, transparent 72.35%);
+  }
+
+  .tkt-ear {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 30px;
+    height: 30px;
+    background: linear-gradient(225deg, #fbf3f8 0 50%, #f4e3ee 50%, #ecd5e4 100%);
+    border-bottom-left-radius: 7px;
+    box-shadow: -2px 2px 3px rgba(42, 27, 61, 0.10);
+  }
+
+  .tkt-stamp {
+    position: absolute;
+    top: 58px;
+    right: -12px;
+    transform: rotate(8deg);
+    border: 2px dashed rgba(227, 74, 111, 0.5);
+    border-radius: 7px;
+    padding: 3px 8px;
+    font-size: 8.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(227, 74, 111, 0.75);
+    background: rgba(255, 255, 255, 0.65);
+    mix-blend-mode: multiply;
+  }
+
+  .tkt-sticker {
+    position: absolute;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    background: #fff;
+    border: 2px solid #2a1b3d;
+    border-radius: 9999px;
+    box-shadow: 0 2px 0 rgba(42, 27, 61, 0.22);
+    font-size: 18px;
+  }
+
+  /* Hand-drawn strikethrough for eaten items. */
+  .tkt-strike {
+    position: absolute;
+    left: -2px;
+    right: 8px;
+    top: 50%;
+    height: 12px;
+    transform: translateY(-50%) rotate(-1.2deg);
+    pointer-events: none;
+  }
+  .tkt-strike path {
+    stroke: #e34a6f;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    fill: none;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 0;
+    animation: tkt-strike-draw 0.45s ease-out;
+  }
+  @keyframes tkt-strike-draw {
+    from {
+      stroke-dashoffset: 100;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tkt-strike path {
+      animation: none;
+    }
+  }
+
+  /* Photo in the expanded row: white border, custard tape, slight tilt. */
+  .tkt-photo {
+    position: relative;
+    margin: 6px 0 10px;
+    transform: rotate(-1.2deg);
+    background: #fff;
+    border: 2px solid #2a1b3d;
+    padding: 4px;
+    box-shadow: 0 2px 0 rgba(42, 27, 61, 0.15);
+  }
+  .tkt-tape {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-3deg);
+    width: 56px;
+    height: 15px;
+    background: rgba(255, 201, 60, 0.75);
+    border-radius: 2px;
+  }
+
+  .tkt-barcode {
+    height: 30px;
+    width: 152px;
+    opacity: 0.85;
+    background: repeating-linear-gradient(90deg, #2a1b3d 0 2px, transparent 2px 5px, #2a1b3d 5px 6px, transparent 6px 11px, #2a1b3d 11px 14px, transparent 14px 17px);
+  }
+}
