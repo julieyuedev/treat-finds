@@ -96,10 +96,6 @@ export default async function Home() {
                   </div>
                 </div>
 
-                <p className="border-b border-dotted border-tkt-line/60 py-2.5 text-[11px] leading-relaxed text-tkt-deep/80">
-                  {digest.summary.split(/(?<=[.!?])\s+/).slice(0, 2).join(" ")}
-                </p>
-
                 {candidates.map((c, i) => {
                   const t = tagFor(c);
                   return (
