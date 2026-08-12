@@ -16,7 +16,7 @@ export function CardArt({ src, emoji, tint }: { src?: string; emoji: string; tin
 
   return (
     <div
-      className="grid h-20 place-items-center overflow-hidden text-3xl"
+      className="grid h-32 place-items-center overflow-hidden text-5xl sm:h-36"
       style={{
         background: showImage
           ? tint
@@ -31,7 +31,7 @@ export function CardArt({ src, emoji, tint }: { src?: string; emoji: string; tin
           alt=""
           loading="lazy"
           onError={() => setFailed(true)}
-          className="h-20 w-full object-cover"
+          className="h-32 w-full object-cover sm:h-36"
         />
       ) : (
         <span>{emoji}</span>

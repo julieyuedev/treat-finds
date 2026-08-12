@@ -79,7 +79,7 @@ function CandidateCard({ c, produced }: { c: Candidate; produced: boolean }) {
       <CardArt src={c.image_url} emoji={artFor(c)} tint={`${m.hex}1a`} />
 
       {produced && (
-        <span className="absolute right-[-6px] top-[58px] rotate-[9deg] rounded-sm bg-berry px-2 py-0.5 text-[9px] uppercase tracking-widest text-white shadow">
+        <span className="absolute right-[-6px] top-24 rotate-[9deg] rounded-sm bg-berry px-2 py-0.5 text-[9px] uppercase tracking-widest text-white shadow sm:top-28">
           Got it
         </span>
       )}
