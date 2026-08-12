@@ -25,6 +25,15 @@ function firstSentence(s: string | undefined): string {
   return cut.length > 110 ? cut.slice(0, 107) + "…" : cut;
 }
 
+// Trim on a word boundary. The old helper cut mid-word and produced endings
+// like "explain the chew vs." which read as a bug rather than a summary.
+function clamp(s: string | undefined, max = 96): string {
+  if (!s) return "";
+  const t = s.trim();
+  if (t.length <= max) return t;
+  return t.slice(0, t.lastIndexOf(" ", max) > 0 ? t.lastIndexOf(" ", max) : max).replace(/[,;:—-]$/, "") + "…";
+}
+
 // Emoji stand-in for items with no photo. Only Instagram-sourced candidates
 // carry an image_url, so website finds would otherwise be blank cards.
 function artFor(c: Candidate): string {
@@ -58,7 +67,7 @@ function CandidateCard({ c, produced }: { c: Candidate; produced: boolean }) {
   const w = Math.min(3, Math.max(1, c.weirdness ?? 1));
   return (
     <div
-      className={`relative overflow-hidden rounded-xl border-2 border-ink bg-white shadow-[0_2px_0_rgba(42,27,61,.12)] ${
+      className={`relative flex flex-col self-start overflow-hidden rounded-xl border-2 border-ink bg-white shadow-[0_2px_0_rgba(42,27,61,.12)] ${
         produced ? "opacity-60" : ""
       }`}
     >
@@ -75,12 +84,17 @@ function CandidateCard({ c, produced }: { c: Candidate; produced: boolean }) {
         </span>
       )}
 
-      <div className="p-2.5">
+      <div className="flex flex-1 flex-col p-2.5">
         <p className="font-slab text-[13px] leading-tight text-ink">{c.name}</p>
-        <p className="mt-1 text-[10px] uppercase tracking-wide text-ink-faint">
-          {c.sources?.[0] ?? "unknown"}
+        <p className="mt-1 flex items-center gap-1.5 text-[10px] uppercase tracking-wide text-ink-faint">
+          <span className="truncate">{c.sources?.[0] ?? "unknown"}</span>
+          <span className="shrink-0 rounded px-1 py-px" style={{ background: `${m.hex}1f`, color: m.hex }}>
+            {m.label}
+          </span>
         </p>
-        <p className="mt-1.5 text-xs leading-snug text-ink-soft">{firstSentence(c.storyline)}</p>
+        {/* The hook, not the storyline. Storyline is production shorthand
+            ("single-item feature — pull the mochi") and reads as jargon here. */}
+        <p className="mt-1.5 flex-1 text-xs leading-snug text-ink-soft">{clamp(c.hook)}</p>
         <CandidateActions name={c.name} why={c.why} produced={produced} />
       </div>
     </div>
@@ -155,33 +169,22 @@ export default async function Home() {
             </section>
           )}
 
-          {/* Mobile-first deck: two cards per row on a phone, wider on desktop.
-              Pillars stack as sections rather than columns so a phone never has
-              to render four narrow lanes. */}
-          <section className="space-y-7">
-            {(Object.keys(SLOTS) as Slot[]).map((slot) => {
-              const m = SLOTS[slot];
-              const list = bySlot(slot);
-              if (!list.length) return null;
-              return (
-                <div key={slot}>
-                  <h2
-                    className="mb-2.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider"
-                    style={{ background: `${m.hex}1f`, color: m.hex }}
-                  >
-                    {m.emoji} {m.label}
-                    <span className="font-normal opacity-70">{list.length}</span>
-                  </h2>
-                  {/* Two up on a phone. Card width is capped on desktop so a
-                      thin column never stretches a card into a banner. */}
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-                    {list.map((c, i) => (
-                      <CandidateCard key={i} c={c} produced={producedNames.has(norm(c.name))} />
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
+          {/* One deck, not four sections. Each pillar only holds 2-3 candidates,
+              so per-pillar grids left most of every row empty on desktop and
+              read as broken. Cards carry their own pillar chip instead, and
+              `items-start` stops an opened rationale from stretching its
+              neighbours into tall empty boxes. */}
+          <section>
+            <h2 className="mb-2.5 text-xs uppercase tracking-widest text-ink-faint">
+              {candidates.length} to film this cycle
+            </h2>
+            <div className="grid grid-cols-2 items-start gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+              {(Object.keys(SLOTS) as Slot[])
+                .flatMap((slot) => bySlot(slot))
+                .map((c, i) => (
+                  <CandidateCard key={i} c={c} produced={producedNames.has(norm(c.name))} />
+                ))}
+            </div>
           </section>
         </>
       )}
