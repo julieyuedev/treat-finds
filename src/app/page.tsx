@@ -4,6 +4,7 @@ import { SLOTS, slotMeta, type Slot } from "@/lib/slots";
 import type { Candidate, ConsensusCluster, DigestStats } from "@/lib/types";
 import { CollapsibleList } from "./CollapsibleList";
 import { CandidateActions } from "./CandidateActions";
+import { CardArt } from "./CardArt";
 
 export const dynamic = "force-dynamic";
 
@@ -66,21 +67,10 @@ function CandidateCard({ c, produced }: { c: Candidate; produced: boolean }) {
         <span aria-label={`weirdness ${w} of 3`} className="shrink-0">{"★".repeat(w)}</span>
       </div>
 
-      <div
-        className="grid h-16 place-items-center text-3xl"
-        style={{ background: `repeating-linear-gradient(45deg, ${m.hex}14 0 8px, transparent 8px 16px)` }}
-        aria-hidden="true"
-      >
-        {c.image_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={c.image_url} alt="" className="h-16 w-full object-cover" loading="lazy" />
-        ) : (
-          artFor(c)
-        )}
-      </div>
+      <CardArt src={c.image_url} emoji={artFor(c)} tint={`${m.hex}1a`} />
 
       {produced && (
-        <span className="absolute right-[-6px] top-[54px] rotate-[9deg] rounded-sm bg-berry px-2 py-0.5 text-[9px] uppercase tracking-widest text-white">
+        <span className="absolute right-[-6px] top-[58px] rotate-[9deg] rounded-sm bg-berry px-2 py-0.5 text-[9px] uppercase tracking-widest text-white shadow">
           Got it
         </span>
       )}
@@ -123,20 +113,22 @@ export default async function Home() {
   const bySlot = (slot: Slot) => candidates.filter((c) => c.slot === slot);
 
   return (
-    <main className="mx-auto max-w-5xl px-5 py-8">
-      <header className="mb-6">
-        <h1 className="text-2xl font-bold text-stone-900">🧁 Treat Radar</h1>
-        <p className="text-sm text-stone-500">
+    <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6">
+      <header className="mb-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h1 className="font-slab text-2xl text-ink sm:text-3xl">🧁 Treat Radar</h1>
+        <p className="text-xs uppercase tracking-widest text-ink-faint">
           {digest
-            ? `Latest run: ${digest.runDate.toISOString().slice(0, 10)}`
+            ? `Run · ${digest.runDate.toISOString().slice(0, 10)}`
             : "No digest yet — run the radar to populate."}
         </p>
       </header>
 
       {digest && (
         <>
-          <section className="mb-6 rounded-xl border border-stone-200 bg-white p-4">
-            <p className="text-stone-700">{digest.summary.split(/(?<=[.!?])\s+/).slice(0, 2).join(" ")}</p>
+          <section className="mb-5 rounded-2xl border-2 border-ink bg-white p-4 shadow-[0_2px_0_rgba(42,27,61,.12)] sm:p-5">
+            <p className="font-slab text-[17px] leading-snug text-ink sm:text-xl">
+              {digest.summary.split(/(?<=[.!?])\s+/).slice(0, 2).join(" ")}
+            </p>
             {stats && (
               <div className="mt-3 flex flex-wrap gap-2">
                 <Tag color="#16a34a">{stats.newCount} new</Tag>
@@ -151,8 +143,8 @@ export default async function Home() {
           </section>
 
           {consensus.length > 0 && (
-            <section className="mb-6 rounded-xl border border-rose-200 bg-rose-50 p-4">
-              <h2 className="mb-2 text-sm font-semibold text-rose-700">🔥 Everyone&apos;s pushing</h2>
+            <section className="mb-6 rounded-2xl border-2 border-orchid/30 bg-orchid/[0.07] p-4">
+              <h2 className="mb-2 font-slab text-sm text-orchid-dark">🔥 Everyone&apos;s pushing</h2>
               <div className="flex flex-wrap gap-2">
                 {consensus.map((c, i) => (
                   <Tag key={i} color="#e11d48">
@@ -180,7 +172,9 @@ export default async function Home() {
                     {m.emoji} {m.label}
                     <span className="font-normal opacity-70">{list.length}</span>
                   </h2>
-                  <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-4">
+                  {/* Two up on a phone. Card width is capped on desktop so a
+                      thin column never stretches a card into a banner. */}
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                     {list.map((c, i) => (
                       <CandidateCard key={i} c={c} produced={producedNames.has(norm(c.name))} />
                     ))}

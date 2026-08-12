@@ -6,6 +6,8 @@
   color-scheme: light;
 }
 
+/* Blush ground and aubergine ink from Julie's brand, not default dashboard
+   grey. This is what makes the page read as hers on camera. */
 body {
-  @apply bg-stone-50 text-stone-800 antialiased;
+  @apply bg-sugar text-ink antialiased;
 }
