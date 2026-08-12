@@ -226,8 +226,21 @@ def main() -> int:
             print(f"  produced: {len(produced)} item(s) filmed in 30d; {len(recent_venues)} venue(s) on cooldown")
             recent_posts = [f"MADE: {p['name']} ({p['venue']})" for p in produced] + recent_posts
 
+        rated = []
+        try:
+            rated = requests.get(f"{APP_URL}/api/sources", headers=_HDRS, timeout=30).json().get("rated", [])
+            if rated:
+                print(f"  lameness ratings: {len(rated)} item(s) rated by Julie")
+        except Exception as e:  # noqa: BLE001
+            print(f"  ratings lookup failed — {e}", file=sys.stderr)
+
         digest = analyst.build_digest(
-            client, aggregated, keywords, recent_venues=recent_venues, recent_posts=recent_posts
+            client,
+            aggregated,
+            keywords,
+            recent_venues=recent_venues,
+            recent_posts=recent_posts,
+            rated=rated,
         )
 
         # Deterministic venue cooldown. The prompt states the rule and the ranker

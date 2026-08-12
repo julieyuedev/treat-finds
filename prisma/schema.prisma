@@ -96,6 +96,13 @@ model Item {
   // venue, and its theme.
   producedAt DateTime?
 
+  // Julie's 1-5 verdict on how lame a suggestion was (1 = genuinely weird and
+  // worth filming, 5 = boring). Rated items are fed back into the ranker as
+  // calibration examples, so the weirdness bar is learned from her taste rather
+  // than guessed from a written rubric.
+  lameness Int?
+  ratedAt  DateTime?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

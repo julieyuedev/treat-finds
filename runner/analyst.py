@@ -97,7 +97,18 @@ _DIGEST_TOOL = {
                         },
                         "image_url": {"type": "string"},
                         "permalink": {"type": "string"},
-                        "why": {"type": "string", "description": "Short rationale for the ranking."},
+                        "why": {
+                            "type": "string",
+                            "description": (
+                                "3-5 sentences, written for the VIEWER, not for Julie. Say what "
+                                "the thing actually is, what's strange or interesting about it, "
+                                "and why it's worth a trip. Write like a friend who just found it "
+                                "and is telling you about it: specific, a little funny, no "
+                                "marketing voice. Never mention pillars, slots, weirdness scores, "
+                                "cooldowns, the Manila or travel test, or any other internal "
+                                "ranking machinery — the reader has no idea those exist."
+                            ),
+                        },
                     },
                     "required": ["name", "slot", "hook", "storyline", "sources", "weirdness"],
                 },
@@ -205,6 +216,7 @@ def build_digest(
     model: str = SONNET,
     recent_venues: list[str] | None = None,
     recent_posts: list[str] | None = None,
+    rated: list[dict] | None = None,
 ) -> dict:
     """Sonnet: rank the cross-source item tree into G/A/I candidates + consensus.
 
@@ -250,11 +262,22 @@ def build_digest(
                 "collab meal — these are the shape to hunt. Actively DEMOTE competent but ordinary "
                 "items: a plain croissant, a standard latte, a nice-looking cake with no twist. "
                 "Those are safe and they do not travel.\n\n"
+                "HARD FLOOR (added 2026-08-12): every candidate must rate weirdness 2 or 3. A "
+                "weirdness-1 item does not go in the digest at all, even to fill a pillar or round "
+                "out a count. Julie reviewed a digest containing a waffle cone bar cake, mochi "
+                "donuts, and a Korean corndog and called them 'normal' — competent chain items are "
+                "exactly what this rule exists to exclude. She kept the Spider-Man croissant, the "
+                "Spider-Man collab, and the BTS cake: character crossovers and improbable "
+                "combinations, not well-made versions of familiar things.\n\n"
+                "RETURN FEWER RATHER THAN PAD. Six genuinely strange finds beat twelve where half "
+                "are ordinary. If the pool only supports four, return four and say so in the "
+                "summary. Padding the list with safe items is the failure mode being corrected — "
+                "an ordinary item in the digest costs more than an empty slot, because Julie has "
+                "to read it and reject it.\n\n"
                 "The bar to clear: could a viewer screenshot this and caption it 'what'? If an item "
-                "is only 'good', it is not a candidate. If it is recognizable AND strange, it goes "
-                "near the top. Weirdness never overrides the travel test — a bizarre item nobody "
-                "outside Austin can get is still location-locked — but between two globally legible "
-                "items, the weirder one wins every time.\n\n"
+                "is only 'good', it is not a candidate. Weirdness never overrides the travel test — "
+                "a bizarre item nobody outside Austin can get is still location-locked — but "
+                "between two globally legible items, the weirder one wins every time.\n\n"
                 "ORIGIN STORY (ranking signal): prefer items with a real, documented history worth "
                 "explaining — her two best posts both had one (a 600-year Ottoman confection; "
                 "Pepsi's pop-up test program). Lore raises a candidate's ceiling. CRITICAL "
@@ -342,6 +365,20 @@ def build_digest(
     ]
     recent = recent_venues or []
     posts = recent_posts or []
+    # Julie's own 1-5 lameness verdicts on past suggestions. These outrank the
+    # written rubric: a rule can describe "weird", but her ratings define it.
+    rated_items = sorted(rated or [], key=lambda r: r.get("lameness") or 3)
+    if rated_items:
+        good = [r for r in rated_items if (r.get("lameness") or 3) <= 2]
+        bad = [r for r in rated_items if (r.get("lameness") or 3) >= 4]
+        rated_block = (
+            "JULIE'S OWN VERDICTS on past suggestions — these OVERRIDE the written rubric. "
+            "Match the first list, avoid the second.\n"
+            f"  She rated GOOD (weird enough): {', '.join(r['name'] for r in good) or 'none yet'}\n"
+            f"  She rated LAME (too ordinary): {', '.join(r['name'] for r in bad) or 'none yet'}"
+        )
+    else:
+        rated_block = "JULIE'S OWN VERDICTS: none recorded yet — use the written rubric."
     posted_block = (
         "\n".join(f"- {p}" for p in posts) if posts else "none on record"
     )
@@ -350,6 +387,7 @@ def build_digest(
         f"RECENTLY FEATURED (30-day cooldown, grocery/big-box exempt): "
         f"{', '.join(recent) if recent else 'none on record'}\n\n"
         f"RECENTLY POSTED — themes to avoid repeating (last 30 days):\n{posted_block}\n\n"
+        f"{rated_block}\n\n"
         f"OBSERVED ITEMS ({len(aggregated)}):\n{json.dumps(aggregated, ensure_ascii=False, indent=1)}\n\n"
         "Call submit_digest exactly once."
     )

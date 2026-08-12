@@ -34,5 +34,14 @@ export async function GET(req: NextRequest) {
     producedAt: i.producedAt,
   }));
 
-  return NextResponse.json({ sources, produced });
+  // Julie's lameness verdicts, newest first. Fed to the ranker as calibration
+  // so the weirdness bar is learned rather than inferred from a written rubric.
+  const ratedItems = await prisma.item.findMany({
+    where: { NOT: { lameness: null } },
+    select: { name: true, lameness: true, ratedAt: true },
+    orderBy: { ratedAt: "desc" },
+    take: 60,
+  });
+
+  return NextResponse.json({ sources, produced, rated: ratedItems });
 }

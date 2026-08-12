@@ -63,13 +63,21 @@ function bandFor(c: Candidate): { label: string; cls: string } {
   return { label: "Worth a look", cls: "bg-indigo-brand text-white" };
 }
 
-function CandidateCard({ c, produced }: { c: Candidate; produced: boolean }) {
+function CandidateCard({
+  c,
+  produced,
+  lameness,
+}: {
+  c: Candidate;
+  produced: boolean;
+  lameness: number | null;
+}) {
   const m = slotMeta(c.slot);
   const band = bandFor(c);
   const w = Math.min(3, Math.max(1, c.weirdness ?? 1));
   return (
     <div
-      className={`relative flex flex-col self-start overflow-hidden rounded-xl border-2 border-ink bg-white shadow-[0_2px_0_rgba(42,27,61,.12)] ${
+      className={`relative flex h-full flex-col overflow-hidden rounded-xl border-2 border-ink bg-white shadow-[0_2px_0_rgba(42,27,61,.12)] ${
         produced ? "opacity-60" : ""
       }`}
     >
@@ -97,7 +105,7 @@ function CandidateCard({ c, produced }: { c: Candidate; produced: boolean }) {
         {/* The hook, not the storyline. Storyline is production shorthand
             ("single-item feature — pull the mochi") and reads as jargon here. */}
         <p className="mt-1.5 flex-1 text-xs leading-snug text-ink-soft">{clamp(c.hook)}</p>
-        <CandidateActions name={c.name} why={c.why} produced={produced} />
+        <CandidateActions name={c.name} why={c.why} produced={produced} lameness={lameness} />
       </div>
     </div>
   );
@@ -123,6 +131,14 @@ export default async function Home() {
       })
     ).map((i) => i.normalizedName),
   );
+  const ratings = new Map(
+    (
+      await prisma.item.findMany({
+        where: { NOT: { lameness: null } },
+        select: { normalizedName: true, lameness: true },
+      })
+    ).map((i) => [i.normalizedName, i.lameness]),
+  );
   const consensus = ((digest?.consensus as unknown as ConsensusCluster[]) ?? []).filter(Boolean);
   const stats = (digest?.stats as unknown as DigestStats) ?? null;
 
@@ -135,7 +151,7 @@ export default async function Home() {
         <div className="flex items-center gap-3 text-xs uppercase tracking-widest text-ink-faint">
           <span>
             {digest
-              ? `Run · ${digest.runDate.toISOString().slice(0, 10)}`
+              ? `${candidates.length} to film · ${digest.runDate.toISOString().slice(0, 10)}`
               : "No digest yet — run the radar to populate."}
           </span>
           <Link
@@ -185,14 +201,19 @@ export default async function Home() {
               `items-start` stops an opened rationale from stretching its
               neighbours into tall empty boxes. */}
           <section>
-            <h2 className="mb-2.5 text-xs uppercase tracking-widest text-ink-faint">
-              {candidates.length} to film this cycle
-            </h2>
-            <div className="grid grid-cols-2 items-start gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-5">
+            {/* Cards stretch to the tallest in their row (h-full, no items-start),
+                so a row reads as one band. The rationale panel is capped and
+                scrolls internally so opening it can't balloon the row. */}
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-5">
               {(Object.keys(SLOTS) as Slot[])
                 .flatMap((slot) => bySlot(slot))
                 .map((c, i) => (
-                  <CandidateCard key={i} c={c} produced={producedNames.has(norm(c.name))} />
+                  <CandidateCard
+                    key={i}
+                    c={c}
+                    produced={producedNames.has(norm(c.name))}
+                    lameness={ratings.get(norm(c.name)) ?? null}
+                  />
                 ))}
             </div>
           </section>
