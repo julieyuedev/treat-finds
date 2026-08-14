@@ -75,7 +75,7 @@ export default async function Home() {
       </header>
 
       {digest && (
-        <section className="tkt-stage relative mx-auto mb-10 max-w-lg">
+        <section className="tkt-stage relative mx-auto max-w-lg">
           <div className="tkt">
             <DismissableStamp label={`fresh finds · ${prettyDate}`} storageKey={`tkt-stamp-${orderNo}`} />
 
@@ -150,7 +150,7 @@ export default async function Home() {
 
                 <div className="mt-3 border-t border-dashed border-tkt-line pt-2.5 text-center">
                   <p className="text-[9px] uppercase tracking-[0.18em] text-tkt-faint">
-                    see you in the next treat 🤍
+                    see you in the next treat
                   </p>
                 </div>
               </div>
@@ -166,7 +166,7 @@ export default async function Home() {
         </section>
       )}
 
-      <p className="mt-8 text-center">
+      <p className="mt-4 text-center">
         <Link href="/admin" className="font-mono text-[9px] uppercase tracking-[0.2em] text-tkt-faint/80 no-underline hover:text-tkt-deep">
           ✦ admin
         </Link>
