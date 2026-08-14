@@ -53,7 +53,7 @@ export default async function AdminPage() {
     <main className="mx-auto max-w-2xl px-4 py-7 sm:px-6">
       <header className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h1 className="tkt-outline font-slab text-3xl tracking-[0.06em]">BACKSTAGE</h1>
-        <span className="flex items-center gap-3">
+        <span className="flex items-baseline gap-3">
           <Link
             href="/"
             className="font-mono text-[11px] uppercase tracking-widest text-tkt-deep/60 underline decoration-dotted hover:text-tkt-deep"
@@ -61,6 +61,7 @@ export default async function AdminPage() {
             back to the ticket
           </Link>
           <form
+            className="contents"
             action={async () => {
               "use server";
               await signOut({ redirectTo: "/" });
