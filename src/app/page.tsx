@@ -152,7 +152,6 @@ export default async function Home() {
                   <p className="text-[9px] uppercase tracking-[0.18em] text-tkt-faint">
                     see you in the next treat 🤍
                   </p>
-                  <p className="mt-0.5 text-[8.5px] text-tkt-faint/80">(tap a treat to cross it off)</p>
                 </div>
               </div>
 
