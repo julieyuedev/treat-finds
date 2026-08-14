@@ -89,7 +89,7 @@ export function Wheel({ picks }: { picks: Pick[] }) {
         {spinning ? "Picking…" : current ? "Again" : "Pick one for me"}
       </button>
 
-      <p className="max-w-xs text-center text-xs text-tkt-deep/70">
+      <p className="max-w-xs rounded-lg bg-white/70 px-3 py-1.5 text-center text-xs text-tkt-deep/80">
         Picks from the {picks.length} candidates in the latest run. Things you&apos;ve already
         filmed are left out.
       </p>

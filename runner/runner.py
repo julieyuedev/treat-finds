@@ -157,7 +157,12 @@ def main() -> int:
     sources_run = 0
 
     try:
-        sources = [s for s in get_sources() if s.get("type") != "place"]
+        meta = requests.get(f"{APP_URL}/api/sources", headers=_HDRS, timeout=30).json()
+        # Admin pause stops only the cron runs; a manual dispatch always runs.
+        if meta.get("schedulePaused") and os.environ.get("GITHUB_EVENT_NAME") == "schedule":
+            print("schedule paused from the admin page — skipping this scheduled run")
+            return 0
+        sources = [s for s in meta.get("sources", []) if s.get("type") != "place"]
         if ONLY_SOURCES:
             sources = [s for s in sources if s.get("slug") in ONLY_SOURCES]
             print(f"ONLY_SOURCES set — restricted to {len(sources)}: {[s['slug'] for s in sources]}")

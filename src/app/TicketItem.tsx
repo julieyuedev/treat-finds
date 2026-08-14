@@ -51,6 +51,9 @@ export function TicketItem({
   const [rating, setRating] = useState<number | null>(lameness);
   const [open, setOpen] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
+  // The photo frame stays hidden until the image has real pixels, so a dead
+  // URL never flashes an empty frame before onError hides it.
+  const [imgLoaded, setImgLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -146,13 +149,14 @@ export function TicketItem({
       {open && (
         <div className="pt-2">
           {imageUrl && !imgFailed && (
-            <div className="tkt-photo">
+            <div className={imgLoaded ? "tkt-photo" : "hidden"}>
               <span className="tkt-tape" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={imageUrl}
                 alt={name}
                 loading="lazy"
+                onLoad={() => setImgLoaded(true)}
                 onError={() => setImgFailed(true)}
                 className="h-32 w-full object-cover"
               />

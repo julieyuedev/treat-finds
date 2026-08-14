@@ -43,5 +43,15 @@ export async function GET(req: NextRequest) {
     take: 60,
   });
 
-  return NextResponse.json({ sources, produced, rated: ratedItems });
+  let schedulePaused = false;
+  try {
+    const r = await prisma.$queryRawUnsafe<{ value: string }[]>(
+      `SELECT value FROM "Setting" WHERE key = 'schedule_paused'`,
+    );
+    schedulePaused = r?.[0]?.value === "1";
+  } catch {
+    // Setting table missing — treat as not paused.
+  }
+
+  return NextResponse.json({ sources, produced, rated: ratedItems, schedulePaused });
 }

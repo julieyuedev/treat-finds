@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import type { Candidate, ConsensusCluster, DigestStats } from "@/lib/types";
-import { CollapsibleList } from "./CollapsibleList";
 import { TicketItem, type TicketTag } from "./TicketItem";
 import { DismissableStamp } from "./DismissableStamp";
 
@@ -27,10 +26,6 @@ function tagFor(c: Candidate): { tag: TicketTag; label: string } {
 
 export default async function Home() {
   const digest = await prisma.digest.findFirst({ orderBy: { runDate: "desc" } });
-  const [enabledSources, candidatesToReview] = await Promise.all([
-    prisma.source.findMany({ where: { enabled: true }, orderBy: { slug: "asc" } }),
-    prisma.source.findMany({ where: { discovered: true, enabled: false }, orderBy: { createdAt: "desc" }, take: 30 }),
-  ]);
 
   const candidates = ((digest?.candidates as unknown as Candidate[]) ?? []).filter(Boolean);
 
@@ -172,47 +167,11 @@ export default async function Home() {
         </section>
       )}
 
-      <section className="mt-10 grid gap-6 md:grid-cols-2">
-        <div>
-          <h2 className="mb-2 flex items-baseline gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-tkt-deep">
-            monitored sources ({enabledSources.length})
-            <Link
-              href="/sources"
-              className="font-mono text-[10px] lowercase tracking-normal text-tkt-faint underline decoration-dotted hover:text-tkt-deep"
-            >
-              edit
-            </Link>
-          </h2>
-          <CollapsibleList limit={5} columns={2} noun="sources">
-            {enabledSources.map((s) => (
-              <div
-                key={s.id}
-                className="flex items-center justify-between gap-2 rounded-lg border-2 border-tkt-line/70 bg-white px-3 py-1.5"
-              >
-                <span className="truncate font-slab text-[13px] text-tkt-deep">{s.name}</span>
-                <span className="shrink-0 rounded-full border border-tkt-line/70 bg-tkt-paper px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-tkt-deep/70">
-                  {s.kind ?? s.type}
-                </span>
-              </div>
-            ))}
-          </CollapsibleList>
-        </div>
-        {candidatesToReview.length > 0 && (
-          <div>
-            <h2 className="mb-2 font-mono text-[11px] uppercase tracking-[0.18em] text-tkt-deep">
-              📍 discovered nearby — review &amp; add IG handle ({candidatesToReview.length})
-            </h2>
-            <ul className="space-y-1">
-              {candidatesToReview.map((s) => (
-                <li key={s.id} className="rounded-lg border-2 border-tkt-line/70 bg-tkt-paper px-3 py-1.5">
-                  <span className="font-slab text-[13px] text-tkt-deep">{s.name}</span>
-                  {s.area && <span className="font-mono text-[10px] text-tkt-faint"> · {s.area}</span>}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </section>
+      <p className="mt-8 text-center">
+        <Link href="/admin" className="font-mono text-[9px] uppercase tracking-[0.2em] text-tkt-faint/80 no-underline hover:text-tkt-deep">
+          ✦ admin
+        </Link>
+      </p>
     </main>
   );
 }

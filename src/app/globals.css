@@ -107,8 +107,8 @@ body {
 
   .tkt-stamp {
     position: absolute;
-    top: 92px;
-    left: -12px;
+    top: -12px;
+    left: 18px;
     transform: rotate(-7deg);
     z-index: 2;
     border: 2px dashed rgba(227, 74, 111, 0.5);
@@ -157,8 +157,8 @@ body {
      the blurb below. */
   .tkt-strike {
     position: absolute;
-    left: -3px;
-    right: -3px;
+    left: -4px;
+    right: -8px;
     top: 0;
     height: 1.15em;
     pointer-events: none;
