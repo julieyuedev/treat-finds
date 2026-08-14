@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
+import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 
 export const runtime = "nodejs";
@@ -25,9 +26,12 @@ function authorized(req: NextRequest): boolean {
 const norm = (s: string) => s.toLowerCase().split(/\s+/).filter(Boolean).join(" ");
 
 export async function POST(req: NextRequest) {
-  // Auth temporarily disabled at Julie's request (2026-08-12) so cross-off and
-  // rating work without the pasted secret. Re-enable when Google sign-in lands.
-  void authorized;
+  // Google session (set by signing in at /admin) or the bearer secret. These
+  // writes feed cooldowns and ranking calibration, so strangers stay read-only.
+  const session = await auth();
+  if (!session && !authorized(req)) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
 
   let body: { name?: unknown; lameness?: unknown };
   try {

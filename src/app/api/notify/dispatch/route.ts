@@ -51,15 +51,15 @@ async function dispatch(): Promise<NextResponse> {
   return NextResponse.json({ ok: true, sent, failed, scanned: pending.length });
 }
 
-// Vercel Cron sends an x-vercel-cron header; also accept a bearer RUNNER_SECRET
-// for manual testing.
+// Vercel Cron sends "Authorization: Bearer <CRON_SECRET>" when that env var
+// is set; RUNNER_SECRET stays accepted for manual testing. The old
+// x-vercel-cron header check is gone — that header is spoofable from outside.
 function isAuthorized(req: NextRequest): boolean {
-  if (req.headers.get("x-vercel-cron")) return true;
-  const expected = process.env.RUNNER_SECRET;
-  if (!expected) return false;
   const header = req.headers.get("authorization") ?? "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : "";
-  return token === expected;
+  if (!token) return false;
+  const accepted = [process.env.CRON_SECRET, process.env.RUNNER_SECRET].filter(Boolean);
+  return accepted.some((s) => token === s);
 }
 
 export async function GET(req: NextRequest) {

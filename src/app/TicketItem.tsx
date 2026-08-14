@@ -67,7 +67,7 @@ export function TicketItem({
       headers: { "content-type": "application/json", authorization: `Bearer ${secret()}` },
       body: JSON.stringify(body),
     });
-    if (res.status === 401) setErr("Only Julie can do that — admin secret missing.");
+    if (res.status === 401) setErr("Only Julie can do that — sign in via the admin page first.");
     else if (!res.ok) setErr((await res.json().catch(() => ({}))).error || "Failed");
     return res.ok;
   }
