@@ -36,7 +36,7 @@ export default async function AdminPage() {
     );
   }
 
-  const [sources, discovered] = await Promise.all([
+  const [sources, discovered, latest, voteRows] = await Promise.all([
     prisma.source.findMany({
       where: { discovered: false },
       select: { slug: true, name: true, ref: true, kind: true, area: true, enabled: true, cooldownExempt: true },
@@ -47,7 +47,16 @@ export default async function AdminPage() {
       orderBy: { createdAt: "desc" },
       take: 30,
     }),
+    prisma.digest.findFirst({ orderBy: { runDate: "desc" } }),
+    // Raw: VisitorVote lives outside the Prisma schema, like Setting.
+    prisma
+      .$queryRawUnsafe<{ n: bigint }[]>(`SELECT count(*) AS n FROM "VisitorVote"`)
+      .catch(() => [{ n: BigInt(0) }]),
   ]);
+
+  const stats = (latest?.stats ?? null) as { sourcesRun?: number; newCount?: number; costUsd?: number } | null;
+  const lastRunDate = latest?.runDate.toISOString().slice(0, 10) ?? null;
+  const visitorVotes = Number(voteRows[0]?.n ?? 0);
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-7 sm:px-6">
@@ -75,6 +84,30 @@ export default async function AdminPage() {
       </header>
 
       <AdminControls />
+
+      {latest && (
+        <section className="mt-4 rounded-2xl border-2 border-tkt-line bg-tkt-paper p-4 font-mono text-[11px] uppercase tracking-widest">
+          <h2 className="mb-2 text-[11px] tracking-[0.18em] text-tkt-deep">last run · {lastRunDate}</h2>
+          <div className="flex justify-between text-tkt-faint">
+            <span>Sources scanned</span>
+            <span>{stats?.sourcesRun ?? "—"}</span>
+          </div>
+          <div className="flex justify-between text-tkt-faint">
+            <span>New this run</span>
+            <span>{stats?.newCount ?? "—"}</span>
+          </div>
+          <div className="flex justify-between text-tkt-faint">
+            <span>Visitor votes (all time)</span>
+            <span>{visitorVotes}</span>
+          </div>
+          {typeof stats?.costUsd === "number" && (
+            <div className="mt-1 flex justify-between border-t border-dotted border-tkt-line/60 pt-1 font-bold text-berry">
+              <span>Total (api)</span>
+              <span>${stats.costUsd.toFixed(2)}</span>
+            </div>
+          )}
+        </section>
+      )}
 
       <section className="mt-8">
         <h2 className="mb-2 font-mono text-[11px] uppercase tracking-[0.18em] text-tkt-deep">

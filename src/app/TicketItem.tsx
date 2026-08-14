@@ -1,8 +1,6 @@
 "use client";
 
-import { useState } from "react";
-
-const KEY = "treat-radar-admin-secret";
+import { useEffect, useState } from "react";
 
 export type TicketTag = "weird" | "new" | "consensus" | "season" | "look";
 
@@ -14,13 +12,18 @@ const TAG_STYLE: Record<TicketTag, string> = {
   look: "border border-tkt-line bg-white/80 text-tkt-deep",
 };
 
+type Mark = "none" | "circled" | "crossed";
+
 /**
- * One line item on the counter ticket.
+ * One line item on the counter ticket, interactive for everyone.
  *
- * Tapping the item crosses it off — a hand-drawn berry strikethrough — which
- * writes producedAt, the same ground truth the venue-cooldown and theme-fatigue
- * rules read. Tapping again undoes it. "more" expands to the photo, the
- * description, and the lameness rating, so the ticket face stays a receipt.
+ * Tapping cycles the pen marks: circle it (like circling on a menu) → cross
+ * it out → clear. Marks persist per browser via localStorage so visitors can
+ * play. The server calls behind cross-off and rating only stick for Julie's
+ * signed-in session — a visitor's cross-off never benches a venue, and a
+ * visitor's rating lands in VisitorVote, not in her taste calibration.
+ * "more" expands to the photo, the description, and the lameness rating, so
+ * the ticket face stays a receipt.
  */
 export function TicketItem({
   name,
@@ -47,74 +50,77 @@ export function TicketItem({
   produced: boolean;
   lameness: number | null;
 }) {
-  const [eaten, setEaten] = useState(produced);
+  const [mark, setMark] = useState<Mark>(produced ? "crossed" : "none");
   const [rating, setRating] = useState<number | null>(lameness);
   const [open, setOpen] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
   // The photo frame stays hidden until the image has real pixels, so a dead
   // URL never flashes an empty frame before onError hides it.
   const [imgLoaded, setImgLoaded] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
 
-  function secret(): string {
-    return typeof window === "undefined" ? "" : window.localStorage.getItem(KEY) ?? "";
-  }
+  // This browser's own marks and vote, restored after hydration. The DB's
+  // produced flag (Julie's ground truth) wins over a stale local mark.
+  useEffect(() => {
+    if (!produced) {
+      const m = window.localStorage.getItem(`tkt-mark-${name}`);
+      if (m === "circled" || m === "crossed") setMark(m);
+    }
+    if (lameness === null) {
+      const v = Number(window.localStorage.getItem(`tkt-vote-${name}`));
+      if (v >= 1 && v <= 5) setRating(v);
+    }
+  }, [name, produced, lameness]);
 
-  async function post(url: string, body: object): Promise<boolean> {
-    const res = await fetch(url, {
+  // Fire-and-forget: visitors get a 401 on produced (by design) and their
+  // vote recorded on rate; neither should interrupt the pen-mark fun.
+  function post(url: string, body: object) {
+    fetch(url, {
       method: "POST",
-      headers: { "content-type": "application/json", authorization: `Bearer ${secret()}` },
+      headers: { "content-type": "application/json" },
       body: JSON.stringify(body),
-    });
-    if (res.status === 401) setErr("Only Julie can do that — sign in via the admin page first.");
-    else if (!res.ok) setErr((await res.json().catch(() => ({}))).error || "Failed");
-    return res.ok;
+    }).catch(() => {});
   }
 
-  async function toggleEaten() {
-    if (busy) return;
-    const next = !eaten;
-    setBusy(true);
-    setErr(null);
-    setEaten(next);
-    try {
-      if (!(await post("/api/items/produced", { name, produced: next }))) setEaten(!next);
-    } catch {
-      setEaten(!next);
-      setErr("Network error.");
-    } finally {
-      setBusy(false);
-    }
+  function tap() {
+    const next: Mark = mark === "none" ? "circled" : mark === "circled" ? "crossed" : "none";
+    setMark(next);
+    window.localStorage.setItem(`tkt-mark-${name}`, next);
+    if (next === "crossed") post("/api/items/produced", { name, produced: true });
+    if (next === "none") post("/api/items/produced", { name, produced: false });
   }
 
-  async function rate(next: number | null) {
-    const prev = rating;
-    setErr(null);
+  function rate(next: number | null) {
     setRating(next);
-    try {
-      if (!(await post("/api/items/rate", { name, lameness: next }))) setRating(prev);
-    } catch {
-      setRating(prev);
-      setErr("Network error.");
-    }
+    if (next === null) window.localStorage.removeItem(`tkt-vote-${name}`);
+    else window.localStorage.setItem(`tkt-vote-${name}`, String(next));
+    post("/api/items/rate", { name, lameness: next });
   }
 
   return (
     <div className="border-b border-dotted border-tkt-line/60 py-2.5">
       <button
-        onClick={toggleEaten}
-        title={eaten ? "Tap to un-cross" : "Tap to cross it off"}
+        onClick={tap}
+        title={
+          mark === "none" ? "Tap to circle it" : mark === "circled" ? "Tap again to cross it out" : "Tap to clear"
+        }
         className="relative block w-full text-left"
       >
         <span className="flex items-baseline justify-between gap-2">
           <span
             className={`relative font-slab text-[15px] leading-tight transition-colors ${
-              eaten ? "text-tkt-faint" : "text-tkt-deep"
+              mark === "crossed" ? "text-tkt-faint" : "text-tkt-deep"
             }`}
           >
             {name}
-            {eaten && (
+            {mark === "circled" && (
+              <svg className="tkt-circle" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">
+                <path
+                  d="M14,4 C36,1 80,1 91,6 C99,10 95,16 72,18 C46,20 9,19 5,13 C2,8 20,4 44,3"
+                  pathLength={320}
+                />
+              </svg>
+            )}
+            {mark === "crossed" && (
               <svg className="tkt-strike" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">
                 <path d="M0,6 L100,6" pathLength={100} />
               </svg>
@@ -128,7 +134,7 @@ export function TicketItem({
         </span>
         <span
           className={`mt-0.5 block font-mono text-[11px] leading-snug ${
-            eaten ? "text-tkt-faint/70" : "text-tkt-deep/75"
+            mark === "crossed" ? "text-tkt-faint/70" : "text-tkt-deep/75"
           }`}
         >
           {line}
@@ -208,8 +214,6 @@ export function TicketItem({
           </div>
         </div>
       )}
-
-      {err && <p className="mt-1 font-mono text-[10px] text-berry">{err}</p>}
     </div>
   );
 }

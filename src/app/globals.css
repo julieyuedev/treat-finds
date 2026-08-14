@@ -124,7 +124,7 @@ body {
   }
   .tkt-stamp:hover {
     background: rgba(255, 255, 255, 0.95);
-    box-shadow: 0 0 0 4px rgba(227, 74, 111, 0.12), 0 2px 8px rgba(227, 74, 111, 0.25);
+    box-shadow: 0 0 0 2px rgba(227, 74, 111, 0.1), 0 1px 4px rgba(227, 74, 111, 0.18);
   }
   .tkt-stamp-x {
     position: absolute;
@@ -139,7 +139,19 @@ body {
     background: #fff;
     color: #e34a6f;
     font-size: 11px;
-    line-height: 1;
+    /* Zero line box so the × glyph centers optically, not on its baseline. */
+    line-height: 0;
+  }
+  /* Desktop (real hover): the × stays out of the way until the stamp is
+     hovered. Touch devices have no hover, so the × is always there. */
+  @media (hover: hover) {
+    .tkt-stamp-x {
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .tkt-stamp:hover .tkt-stamp-x {
+      opacity: 1;
+    }
   }
 
 
@@ -162,6 +174,40 @@ body {
     top: 0;
     height: 1.15em;
     pointer-events: none;
+  }
+
+  /* First tap circles the item like a pen on a menu: a hand-drawn ellipse
+     around the title, drawn clockwise from the top. Second tap crosses out. */
+  .tkt-circle {
+    position: absolute;
+    left: -10px;
+    right: -12px;
+    top: -5px;
+    height: calc(1.15em + 10px);
+    pointer-events: none;
+    overflow: visible;
+  }
+  .tkt-circle path {
+    stroke: #e34a6f;
+    stroke-width: 2;
+    stroke-linecap: round;
+    fill: none;
+    stroke-dasharray: 320;
+    stroke-dashoffset: 0;
+    animation: tkt-circle-draw 0.4s ease-out;
+  }
+  @keyframes tkt-circle-draw {
+    from {
+      stroke-dashoffset: 320;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tkt-circle path {
+      animation: none;
+    }
   }
   .tkt-strike path {
     stroke: #e34a6f;
