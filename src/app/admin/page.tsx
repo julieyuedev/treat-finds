@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { auth, signIn, signOut } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { SourceToggles } from "../sources/SourceToggles";
 import { AdminControls } from "./AdminControls";
@@ -8,6 +9,33 @@ export const dynamic = "force-dynamic";
 // Backstage. Everything that used to clutter the public ticket page lives
 // here: run controls, the schedule switch, and the monitored-source toggles.
 export default async function AdminPage() {
+  const session = await auth();
+  if (!session) {
+    return (
+      <main className="mx-auto max-w-md px-4 py-16 text-center">
+        <h1 className="tkt-outline font-slab text-3xl tracking-[0.06em]">BACKSTAGE</h1>
+        <p className="mt-3 font-mono text-[11px] uppercase tracking-widest text-tkt-deep/60">
+          staff entrance · sign in to continue
+        </p>
+        <form
+          action={async () => {
+            "use server";
+            await signIn("google", { redirectTo: "/admin" });
+          }}
+        >
+          <button className="mt-6 rounded-full border-2 border-tkt-deep bg-berry px-6 py-2 font-slab text-white shadow-[0_2px_0_rgba(179,74,102,.6)] transition active:translate-y-0.5 active:shadow-none">
+            Sign in with Google
+          </button>
+        </form>
+        <p className="mt-6">
+          <Link href="/" className="font-mono text-[10px] uppercase tracking-widest text-tkt-faint underline decoration-dotted hover:text-tkt-deep">
+            back to the ticket
+          </Link>
+        </p>
+      </main>
+    );
+  }
+
   const [sources, discovered] = await Promise.all([
     prisma.source.findMany({
       where: { discovered: false },
@@ -25,12 +53,24 @@ export default async function AdminPage() {
     <main className="mx-auto max-w-2xl px-4 py-7 sm:px-6">
       <header className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h1 className="tkt-outline font-slab text-3xl tracking-[0.06em]">BACKSTAGE</h1>
-        <Link
-          href="/"
-          className="font-mono text-[11px] uppercase tracking-widest text-tkt-deep/60 underline decoration-dotted hover:text-tkt-deep"
-        >
-          back to the ticket
-        </Link>
+        <span className="flex items-center gap-3">
+          <Link
+            href="/"
+            className="font-mono text-[11px] uppercase tracking-widest text-tkt-deep/60 underline decoration-dotted hover:text-tkt-deep"
+          >
+            back to the ticket
+          </Link>
+          <form
+            action={async () => {
+              "use server";
+              await signOut({ redirectTo: "/" });
+            }}
+          >
+            <button className="font-mono text-[11px] uppercase tracking-widest text-tkt-faint underline decoration-dotted hover:text-tkt-deep">
+              sign out
+            </button>
+          </form>
+        </span>
       </header>
 
       <AdminControls />

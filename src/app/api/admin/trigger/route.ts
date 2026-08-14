@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
+import { auth } from "@/auth";
 
 export const runtime = "nodejs";
 
@@ -22,7 +23,10 @@ function authorized(req: NextRequest): boolean {
 }
 
 export async function POST(req: NextRequest) {
-  if (!authorized(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const session = await auth();
+  if (!session && !authorized(req)) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
 
   const pat = process.env.GITHUB_PAT;
   if (!pat) {

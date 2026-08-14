@@ -54,12 +54,12 @@ export function AdminControls() {
 
   return (
     <div className="rounded-2xl border-2 border-tkt-line bg-tkt-paper p-4">
-      <label className="block font-mono text-[10px] uppercase tracking-[0.18em] text-tkt-deep">Admin secret</label>
+      <label className="block font-mono text-[10px] uppercase tracking-[0.18em] text-tkt-deep">Admin secret (fallback)</label>
       <input
         type="password"
         value={secret}
         onChange={(e) => saveSecret(e.target.value)}
-        placeholder="paste once, saved to this browser"
+        placeholder="optional while signed in — fallback only"
         className="mt-1 w-full rounded-lg border-2 border-tkt-line/70 bg-white px-3 py-1.5 font-mono text-sm text-tkt-deep"
       />
 
