@@ -37,6 +37,7 @@ export function TicketItem({
   permalink,
   produced,
   lameness,
+  eatCount,
 }: {
   name: string;
   line: string;
@@ -49,9 +50,12 @@ export function TicketItem({
   permalink?: string;
   produced: boolean;
   lameness: number | null;
+  eatCount: number;
 }) {
   const [mark, setMark] = useState<Mark>(produced ? "crossed" : "none");
   const [rating, setRating] = useState<number | null>(lameness);
+  const [eats, setEats] = useState(eatCount);
+  const [ate, setAte] = useState(false);
   const [open, setOpen] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
   // The photo frame stays hidden until the image has real pixels, so a dead
@@ -69,6 +73,7 @@ export function TicketItem({
       const v = Number(window.localStorage.getItem(`tkt-vote-${name}`));
       if (v >= 1 && v <= 5) setRating(v);
     }
+    setAte(window.localStorage.getItem(`tkt-eat-${name}`) === "1");
   }, [name, produced, lameness]);
 
   // Fire-and-forget: visitors get a 401 on produced (by design) and their
@@ -141,15 +146,31 @@ export function TicketItem({
         </span>
       </button>
 
-      <div className="mt-1 flex items-center justify-between">
-        <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-tkt-faint">{source}</span>
-        <button
-          onClick={() => setOpen((v) => !v)}
-          aria-expanded={open}
-          className="font-mono text-[10px] text-tkt-faint underline decoration-dotted hover:text-tkt-deep"
-        >
-          {open ? "less −" : "more +"}
-        </button>
+      <div className="mt-1 flex items-center justify-between gap-2">
+        <span className="min-w-0 truncate font-mono text-[9px] uppercase tracking-[0.16em] text-tkt-faint">{source}</span>
+        <span className="flex shrink-0 items-center gap-2.5">
+          <button
+            onClick={() => {
+              if (ate) return;
+              setAte(true);
+              setEats((n) => n + 1);
+              window.localStorage.setItem(`tkt-eat-${name}`, "1");
+              post("/api/items/eat", { name });
+            }}
+            aria-pressed={ate}
+            title={ate ? "You'd eat this" : "Tap if you'd eat this"}
+            className={`font-mono text-[10px] transition ${ate ? "text-mint" : "text-tkt-faint hover:text-tkt-deep"}`}
+          >
+            ✓{eats > 0 ? ` ${eats}` : ""} would eat
+          </button>
+          <button
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            className="font-mono text-[10px] text-tkt-faint underline decoration-dotted hover:text-tkt-deep"
+          >
+            {open ? "less −" : "more +"}
+          </button>
+        </span>
       </div>
 
       {open && (

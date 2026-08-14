@@ -27,10 +27,71 @@ body {
 /* ------------------------------------------------------------------ */
 @layer components {
   /* The striped sheet the ticket sits on. */
+  /* The ticket rests on a pink gingham tablecloth: two crossed sets of
+     translucent stripes make the classic check (darker where they overlap),
+     and a dashed inner border reads as the stitched hem. The perspective is
+     for the ticket flip. */
   .tkt-stage {
-    background: repeating-linear-gradient(90deg, #f7c9d9 0 14px, #fff 14px 28px);
-    border-radius: 24px;
+    background:
+      repeating-linear-gradient(0deg, rgba(240, 168, 192, 0.32) 0 12px, transparent 12px 24px),
+      repeating-linear-gradient(90deg, rgba(240, 168, 192, 0.32) 0 12px, transparent 12px 24px),
+      #fff;
+    border-radius: 18px;
     padding: 26px 22px;
+    perspective: 1400px;
+  }
+  .tkt-stage::before {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border: 1.5px dashed rgba(179, 74, 102, 0.3);
+    border-radius: 12px;
+    pointer-events: none;
+  }
+
+  /* Card flip: front face is in normal flow (it sets the height), back face
+     sits behind it rotated 180°. Tapping the stub rotates the whole card. */
+  .tkt-flip {
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+  }
+  .tkt-flip--flipped {
+    transform: rotateY(180deg);
+  }
+  .tkt-face {
+    backface-visibility: hidden;
+  }
+  .tkt-face--back {
+    position: absolute;
+    inset: 0;
+    transform: rotateY(180deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tkt-flip {
+      transition: none;
+    }
+  }
+
+  /* Handwritten robot ink for the receipt's back and guest signatures. */
+  .tkt-hand {
+    font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+  }
+
+  /* Gold scratch-off foil over the secret treat. The canvas paints the foil
+     and erases under the pointer; this just positions it. */
+  .tkt-foil {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: 6px;
+    touch-action: none;
+    cursor: grab;
+    transition: opacity 0.45s ease-out;
+  }
+  .tkt-foil--fading {
+    opacity: 0;
+    pointer-events: none;
   }
 
   .tkt {

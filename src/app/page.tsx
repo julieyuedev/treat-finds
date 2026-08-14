@@ -3,6 +3,9 @@ import { prisma } from "@/lib/prisma";
 import type { Candidate, ConsensusCluster, DigestStats } from "@/lib/types";
 import { TicketItem, type TicketTag } from "./TicketItem";
 import { DismissableStamp } from "./DismissableStamp";
+import { TicketFlip } from "./TicketFlip";
+import { ScratchCover } from "./ScratchCover";
+import { SignLine } from "./SignLine";
 
 export const dynamic = "force-dynamic";
 
@@ -51,6 +54,28 @@ export default async function Home() {
   const consensus = ((digest?.consensus as unknown as ConsensusCluster[]) ?? []).filter(Boolean);
   const stats = (digest?.stats as unknown as DigestStats) ?? null;
 
+  // "I'd eat this" tallies from visitors, keyed by normalized name.
+  const eatRows = await prisma
+    .$queryRawUnsafe<{ n: string; c: bigint }[]>(
+      `SELECT "normalizedName" AS n, count(*) AS c FROM "VisitorVote" WHERE kind = 'eat' GROUP BY 1`,
+    )
+    .catch(() => [] as { n: string; c: bigint }[]);
+  const eatCounts = new Map(eatRows.map((r) => [r.n, Number(r.c)]));
+
+  // The secret treat hides under gold foil: the weirdest candidate (latest one
+  // on ties), unless Julie already crossed it off in the DB.
+  let secretIdx = -1;
+  if (candidates.length > 1) {
+    let best = 0;
+    candidates.forEach((c, i) => {
+      const w = c.weirdness ?? 1;
+      if (w >= best && !producedNames.has(norm(c.name))) {
+        best = w;
+        secretIdx = i;
+      }
+    });
+  }
+
   const runDate = digest?.runDate.toISOString().slice(0, 10) ?? "";
   const orderNo = runDate.replaceAll("-", "");
   const prettyDate = digest
@@ -77,23 +102,47 @@ export default async function Home() {
       {digest && (
         <section className="tkt-stage relative mx-auto max-w-lg">
           <div className="tkt">
-            <DismissableStamp label={`fresh finds · ${prettyDate}`} storageKey={`tkt-stamp-${orderNo}`} />
+            <DismissableStamp label={`order up! · ${prettyDate}`} storageKey={`tkt-stamp-${orderNo}`} />
 
-            <div className="tkt-body">
+            <TicketFlip
+              count={candidates.length}
+              back={
+                <div className="tkt-paper flex flex-col justify-between font-mono">
+                  <div className="border-b border-dashed border-tkt-line pb-2 text-center text-[9.5px] uppercase tracking-[0.18em] text-tkt-faint">
+                    receipt back · order #{orderNo}
+                  </div>
+                  <div className="tkt-hand -rotate-1 py-4 text-[14px] leading-relaxed text-tkt-deep">
+                    <p>went through {stats?.sourcesRun ?? "a pile of"} accounts for this order.</p>
+                    <p className="mt-2">
+                      {stats?.newCount ?? "some"} new treats since last time. wrote down {candidates.length}.
+                    </p>
+                    <p className="mt-2">circle what looks good. cross out what&apos;s been served.</p>
+                    <p className="mt-4">— the robot</p>
+                  </div>
+                  <div className="text-center">
+                    <span className="inline-block -rotate-6 rounded-md border-2 border-dashed border-tkt-line px-2 py-1 text-[8.5px] uppercase tracking-[0.2em] text-tkt-faint">
+                      no refunds · treats only ✦
+                    </span>
+                    <p className="mt-2 text-[8.5px] uppercase tracking-[0.18em] text-tkt-faint/80">tap to flip back</p>
+                  </div>
+                </div>
+              }
+            >
               <div className="tkt-paper font-mono">
                 <div className="relative border-b border-dashed border-tkt-line pb-3 text-center">
                   <span className="tkt-sparkle left-4 top-1" aria-hidden="true">✦</span>
                   <span className="tkt-sparkle right-6 top-4 text-[8px]" aria-hidden="true">✦</span>
                   <span className="tkt-sparkle left-10 top-7 text-[7px]" aria-hidden="true">✧</span>
                   <div className="tkt-outline font-slab text-[22px] tracking-[0.08em]">TREAT RADAR</div>
-                  <div className="mt-1 text-[9.5px] uppercase tracking-[0.18em] text-tkt-faint">
-                    Cedar Park · {prettyDate} · order #{orderNo}
+                  <div className="mt-1 text-[10px] tracking-[0.14em] text-tkt-deep/80">order for: jellie</div>
+                  <div className="mt-0.5 text-[9.5px] uppercase tracking-[0.18em] text-tkt-faint">
+                    Austin, Texas · {prettyDate} · order #{orderNo}
                   </div>
                 </div>
 
                 {candidates.map((c, i) => {
                   const t = tagFor(c);
-                  return (
+                  const item = (
                     <TicketItem
                       key={i}
                       name={c.name}
@@ -107,7 +156,15 @@ export default async function Home() {
                       permalink={c.permalink || undefined}
                       produced={producedNames.has(norm(c.name))}
                       lameness={ratings.get(norm(c.name)) ?? null}
+                      eatCount={eatCounts.get(norm(c.name)) ?? 0}
                     />
+                  );
+                  if (i !== secretIdx) return item;
+                  return (
+                    <div key={i} className="relative">
+                      {item}
+                      <ScratchCover storageKey={`tkt-scratch-${orderNo}`} />
+                    </div>
                   );
                 })}
 
@@ -142,20 +199,15 @@ export default async function Home() {
                   </div>
                 )}
 
+                <SignLine />
+
                 <div className="mt-3 border-t border-dashed border-tkt-line pt-2.5 text-center">
                   <p className="text-[9px] uppercase tracking-[0.18em] text-tkt-faint">
                     see you in the next treat
                   </p>
                 </div>
               </div>
-
-              {/* Admit-one stub: dashed tear line, bottom-up label, its own barcode. */}
-              <div className="tkt-stub font-mono">
-                <span className="tkt-vertical text-[9px] uppercase text-tkt-deep">fresh finds ✦</span>
-                <span className="tkt-outline font-slab text-xl">{candidates.length}</span>
-                <span className="tkt-barcode-v" aria-hidden="true" />
-              </div>
-            </div>
+            </TicketFlip>
           </div>
         </section>
       )}
