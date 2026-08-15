@@ -55,6 +55,7 @@ export default async function AdminPage() {
   ]);
 
   const stats = (latest?.stats ?? null) as { sourcesRun?: number; newCount?: number; costUsd?: number } | null;
+  const candidates = ((latest?.candidates ?? []) as { name?: string; weirdness?: number }[]).filter((c) => c?.name);
   const lastRunDate = latest?.runDate.toISOString().slice(0, 10) ?? null;
   const visitorVotes = Number(voteRows[0]?.n ?? 0);
 
@@ -104,6 +105,20 @@ export default async function AdminPage() {
             <div className="mt-1 flex justify-between border-t border-dotted border-tkt-line/60 pt-1 font-bold text-berry">
               <span>Total (api)</span>
               <span>${stats.costUsd.toFixed(2)}</span>
+            </div>
+          )}
+          {candidates.length > 0 && (
+            <div className="mt-2 border-t border-dotted border-tkt-line/60 pt-2 normal-case tracking-normal">
+              <div className="mb-1 font-mono text-[9px] uppercase tracking-[0.18em] text-tkt-faint">weird-o-meter</div>
+              {candidates.map((c, i) => (
+                <div key={i} className="flex justify-between text-[10.5px] text-tkt-deep/75">
+                  <span className="truncate pr-2">{c.name}</span>
+                  <span className="shrink-0 text-berry">
+                    {"★".repeat(Math.min(3, Math.max(1, c.weirdness ?? 1)))}
+                    <span className="text-tkt-line">{"★".repeat(Math.max(0, 3 - (c.weirdness ?? 1)))}</span>
+                  </span>
+                </div>
+              ))}
             </div>
           )}
         </section>

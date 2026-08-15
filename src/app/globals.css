@@ -400,7 +400,7 @@ body {
   }
   .tkt-circle path {
     stroke: #e34a6f;
-    stroke-width: 2;
+    stroke-width: 1.5;
     stroke-linecap: round;
     fill: none;
     stroke-dasharray: 320;
@@ -422,7 +422,7 @@ body {
   }
   .tkt-strike path {
     stroke: #e34a6f;
-    stroke-width: 2.2;
+    stroke-width: 1.6;
     stroke-linecap: round;
     fill: none;
     stroke-dasharray: 100;

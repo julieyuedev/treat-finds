@@ -32,7 +32,6 @@ export function TicketItem({
   source,
   tag,
   tagLabel,
-  stars,
   why,
   permalink,
   produced,
@@ -44,7 +43,6 @@ export function TicketItem({
   source: string;
   tag?: TicketTag;
   tagLabel?: string;
-  stars: number;
   why?: string;
   permalink?: string;
   produced: boolean;
@@ -255,11 +253,6 @@ export function TicketItem({
             >
               ✓{eats > 0 ? ` ${eats}` : ""} would eat
             </button>
-            <span className="font-mono text-[10px] text-berry" aria-label={`weirdness ${stars} of 3`}>
-              <span className="text-tkt-faint">weird-o-meter </span>
-              {"★".repeat(stars)}
-              <span className="text-tkt-line">{"★".repeat(Math.max(0, 3 - stars))}</span>
-            </span>
             {permalink && (
               <a
                 href={permalink}

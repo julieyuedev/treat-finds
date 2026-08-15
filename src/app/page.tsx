@@ -138,7 +138,6 @@ export default async function Home() {
                       source={(c.sources?.[0] ?? "unknown").replace(/\s*\(ig\)\s*$/i, "")}
                       tag={t?.tag}
                       tagLabel={t?.label}
-                      stars={Math.min(3, Math.max(1, c.weirdness ?? 1))}
                       why={c.why}
                       permalink={c.permalink || undefined}
                       produced={producedNames.has(norm(c.name))}
@@ -158,7 +157,7 @@ export default async function Home() {
                   </div>
                   {stats && (
                     <div className="mt-1 text-[9px] normal-case tracking-[0.14em] text-tkt-faint">
-                      pulled from {stats.sourcesRun} sources · {stats.newCount} new since last run
+                      pulled from {stats.sourcesRun} sources
                     </div>
                   )}
                 </div>
