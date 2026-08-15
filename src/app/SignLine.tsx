@@ -78,17 +78,13 @@ export function SignLine() {
               onKeyDown={(e) => {
                 if (e.key === "Enter") submit();
               }}
+              onBlur={() => {
+                if (/^[a-zA-Z]{2,3}$/.test(val.trim())) submit();
+              }}
               placeholder="✗ initials"
               aria-label="Sign with your initials (2-3 letters)"
               className="tkt-hand w-[92px] bg-transparent text-[13px] text-tkt-deep placeholder:text-tkt-faint/70 focus:outline-none"
             />
-            <button
-              onClick={submit}
-              disabled={busy || !/^[a-zA-Z]{2,3}$/.test(val.trim())}
-              className="font-mono text-[10px] text-tkt-faint underline decoration-dotted hover:text-tkt-deep disabled:opacity-40"
-            >
-              sign
-            </button>
           </span>
         )}
       </div>
