@@ -28,7 +28,7 @@ export function TicketFlip({ children, back, count }: { children: ReactNode; bac
       <span className="tkt-outline font-slab text-xl">{count}</span>
       <Link
         href="/spin"
-        aria-label="Scan the barcode — spin for a random treat"
+        aria-label="Scan the barcode: spin for a random treat"
         title="scan me"
         className="tkt-barcode-v block transition-opacity hover:opacity-100"
         onClick={(e) => e.stopPropagation()}
