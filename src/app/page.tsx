@@ -191,7 +191,7 @@ export default async function Home() {
 
       <p className="mt-4 text-center">
         <Link href="/admin" className="font-mono text-[9px] uppercase tracking-[0.2em] text-tkt-faint/80 no-underline hover:text-tkt-deep">
-          admin
+          ✦ admin
         </Link>
       </p>
     </main>
