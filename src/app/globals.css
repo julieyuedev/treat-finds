@@ -207,9 +207,17 @@ body {
       opacity: 0;
       transition: opacity 0.15s;
     }
-    .tkt-stamp:hover .tkt-stamp-x {
+    .tkt-stamp:hover .tkt-stamp-x,
+    .prt-note:hover .tkt-stamp-x {
       opacity: 1;
     }
+  }
+  .prt-note {
+    transition: background 0.15s, box-shadow 0.15s;
+  }
+  .prt-note:hover {
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 0 0 2px rgba(227, 74, 111, 0.1), 0 1px 4px rgba(227, 74, 111, 0.18);
   }
 
 

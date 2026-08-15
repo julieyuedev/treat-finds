@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export type Pick = {
   name: string;
@@ -22,6 +22,16 @@ export function Printer({ picks }: { picks: Pick[] }) {
   const [current, setCurrent] = useState<Pick | null>(null);
   const [printing, setPrinting] = useState(false);
   const [run, setRun] = useState(0);
+  const [note, setNote] = useState(true);
+
+  useEffect(() => {
+    if (window.localStorage.getItem("prt-note-hidden") === "1") setNote(false);
+  }, []);
+
+  function hideNote() {
+    window.localStorage.setItem("prt-note-hidden", "1");
+    setNote(false);
+  }
 
   function print() {
     if (printing || picks.length === 0) return;
@@ -87,10 +97,18 @@ export function Printer({ picks }: { picks: Pick[] }) {
         </div>
       </div>
 
-      <p className="mt-2 max-w-xs rounded-lg bg-white/70 px-3 py-1.5 text-center text-xs text-tkt-deep/80">
-        Press the button on the machine. Prints one of the {picks.length} treats the radar has
-        found; things already served are left out.
-      </p>
+      {note && (
+        <button
+          type="button"
+          onClick={hideNote}
+          title="Hide note"
+          className="prt-note relative mt-2 max-w-xs rounded-lg bg-white/70 px-3 py-1.5 text-center text-xs text-tkt-deep/80"
+        >
+          Press the button on the machine. Prints one of the {picks.length} treats the radar has
+          found.
+          <span className="tkt-stamp-x" aria-hidden="true" />
+        </button>
+      )}
     </div>
   );
 }
