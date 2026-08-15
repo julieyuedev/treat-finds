@@ -305,7 +305,7 @@ body {
     width: 230px;
     margin: 0 auto;
     filter: drop-shadow(0 3px 6px rgba(179, 74, 102, 0.18));
-    background: #fffaf4;
+    background: #fff6ec;
     border-left: 2px dashed #f0a8c0;
     border-right: 2px dashed #f0a8c0;
     background-image: radial-gradient(rgba(179, 74, 102, 0.05) 1px, transparent 1.4px);
@@ -316,7 +316,7 @@ body {
     width: 230px;
     margin: 0 auto;
     height: 10px;
-    background: #fffaf4;
+    background: #fff6ec;
     -webkit-mask: linear-gradient(#000 0 0) top / 100% 4px no-repeat,
       conic-gradient(from 135deg at 50% 0, #000 90deg, transparent 90.5deg) top / 12px 100% repeat-x;
     mask: linear-gradient(#000 0 0) top / 100% 4px no-repeat,
