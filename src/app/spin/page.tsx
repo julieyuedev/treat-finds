@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { slotMeta } from "@/lib/slots";
 import type { Candidate } from "@/lib/types";
 import { Printer, type Pick } from "./Printer";
 
@@ -44,9 +43,6 @@ export default async function SpinPage() {
       name: c.name,
       source: (c.sources?.[0] ?? "unknown").replace(/\s*\(ig\)\s*$/i, ""),
       blurb: c.blurb || c.hook,
-      slot: slotMeta(c.slot).label,
-      hex: slotMeta(c.slot).hex,
-      weirdness: c.weirdness ?? 1,
       emoji: artFor(c.name, c.hook),
     }));
 

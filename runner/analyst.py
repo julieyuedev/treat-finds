@@ -237,7 +237,7 @@ def extract_items(client: Anthropic, source: dict, raw_text: str) -> list[dict]:
                 "is showcasing - skip navigation, marketing slogans, store hours, and generic "
                 "category words. Prefer specific names ('Honey Lavender Fatcaron') over generic "
                 "('macaron'). Set emphasis high for hero/banner/pinned/repeated items. Mark "
-                "is_seasonal only when the name or context signals a limited/seasonal release. "
+                "is_seasonal ONLY for season- or holiday-tied items (pumpkin, mooncake, summer-only). A collab, movie tie-in, or one-off drop is is_limited, NOT seasonal; set is_limited for limited runs and while-supplies-last releases. "
                 "Preserve any image_url and permalink you see verbatim. If nothing qualifies, "
                 "return an empty list."
             ),

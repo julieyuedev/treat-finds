@@ -305,6 +305,8 @@ body {
   .prt-out--feeding .prt-receipt {
     animation: prt-slide 1.56s steps(13, end) both;
   }
+  /* Serrated tear is cut into the receipt itself with a mask, so there is
+     no separate strip to flash as a bar mid-animation. */
   .prt-receipt {
     width: 230px;
     margin: 0 auto;
@@ -314,17 +316,11 @@ body {
     border-right: 2px dashed #f0a8c0;
     background-image: radial-gradient(rgba(179, 74, 102, 0.05) 1px, transparent 1.4px);
     background-size: 14px 14px;
-    padding: 12px 14px 0;
-  }
-  .prt-tear {
-    width: 230px;
-    margin: 0 auto;
-    height: 10px;
-    background: #fffbf7;
-    -webkit-mask: linear-gradient(#000 0 0) top / 100% 4px no-repeat,
-      conic-gradient(from 135deg at 50% 0, #000 90deg, transparent 90.5deg) top / 12px 100% repeat-x;
-    mask: linear-gradient(#000 0 0) top / 100% 4px no-repeat,
-      conic-gradient(from 135deg at 50% 0, #000 90deg, transparent 90.5deg) top / 12px 100% repeat-x;
+    padding: 12px 14px 12px;
+    -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat,
+      conic-gradient(from 135deg at 50% 0, #000 90deg, transparent 90.5deg) bottom / 12px 7px repeat-x;
+    mask: linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat,
+      conic-gradient(from 135deg at 50% 0, #000 90deg, transparent 90.5deg) bottom / 12px 7px repeat-x;
   }
   @keyframes prt-window {
     from {
@@ -454,10 +450,11 @@ body {
     }
   }
 
+  /* SVG bars instead of a repeating gradient: gradients pick up sub-pixel
+     seams inside the 3D-transformed ticket on mobile. */
   .tkt-barcode-v {
     width: 20px;
     height: 84px;
     opacity: 0.85;
-    background: repeating-linear-gradient(0deg, #b34a66 0 2px, transparent 2px 5px, #b34a66 5px 6px, transparent 6px 11px, #b34a66 11px 14px, transparent 14px 17px);
   }
 }

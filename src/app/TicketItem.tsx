@@ -179,7 +179,7 @@ export function TicketItem({
                   preserveAspectRatio="none"
                   aria-hidden="true"
                 >
-                  <path d="M0,6 L100,6" pathLength={100} style={{ animationDelay: `${i * 0.16}s` }} />
+                  <path d="M0,5.4 L100,5.4" pathLength={100} style={{ animationDelay: `${i * 0.16}s` }} />
                 </svg>
               ))}
           </span>
