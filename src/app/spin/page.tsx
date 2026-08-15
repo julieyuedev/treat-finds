@@ -2,7 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { slotMeta } from "@/lib/slots";
 import type { Candidate } from "@/lib/types";
-import { Wheel, type Pick } from "./Wheel";
+import { Printer, type Pick } from "./Printer";
 
 export const dynamic = "force-dynamic";
 
@@ -42,8 +42,8 @@ export default async function SpinPage() {
     .filter((c) => !produced.has(norm(c.name)))
     .map((c) => ({
       name: c.name,
-      source: c.sources?.[0] ?? "unknown",
-      hook: c.hook,
+      source: (c.sources?.[0] ?? "unknown").replace(/\s*\(ig\)\s*$/i, ""),
+      blurb: c.blurb || c.hook,
       slot: slotMeta(c.slot).label,
       hex: slotMeta(c.slot).hex,
       weirdness: c.weirdness ?? 1,
@@ -59,7 +59,7 @@ export default async function SpinPage() {
         </Link>
       </header>
       <div className="tkt-stage">
-        <Wheel picks={picks} />
+        <Printer picks={picks} />
       </div>
     </main>
   );

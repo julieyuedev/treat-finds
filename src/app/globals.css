@@ -213,6 +213,149 @@ body {
   }
 
 
+  /* ------------------------------------------------------------------ */
+  /* The receipt printer on /spin: a flat 2D take on the pink thermal   */
+  /* label printers Julie picked as reference. Cream lid, pink body,    */
+  /* round button, slot at the bottom edge, receipt feeds out in steps  */
+  /* like a real thermal print head.                                    */
+  /* ------------------------------------------------------------------ */
+  .prt {
+    position: relative;
+    width: min(320px, 86vw);
+    transform: rotate(-0.6deg);
+    filter: drop-shadow(0 2px 0 rgba(179, 74, 102, 0.18))
+      drop-shadow(0 14px 26px rgba(179, 74, 102, 0.22));
+  }
+  .prt--printing {
+    animation: prt-chatter 0.12s linear 13;
+  }
+  .prt-lid {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: #ffeee2;
+    border: 2px solid #f0a8c0;
+    border-bottom: none;
+    border-radius: 22px 22px 0 0;
+  }
+  .prt-body {
+    position: relative;
+    padding: 16px 18px 20px;
+    background: #f7c9d9;
+    border: 2px solid #f0a8c0;
+    border-top: 2px solid #e8b3c6;
+    border-radius: 0 0 22px 22px;
+  }
+  .prt-panel {
+    padding: 12px 14px 14px;
+    border: 2px solid rgba(227, 74, 111, 0.35);
+    border-radius: 14px;
+  }
+  .prt-slot {
+    height: 10px;
+    border-radius: 6px;
+    background: #b34a66;
+    box-shadow: inset 0 2px 0 rgba(42, 27, 61, 0.25);
+  }
+  .prt-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 9999px;
+    background: #e34a6f;
+    border: 2px solid #b34a66;
+    box-shadow: 0 2px 0 rgba(179, 74, 102, 0.6);
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .prt-btn:active {
+    transform: translateY(2px);
+    box-shadow: none;
+  }
+  .prt-led {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: #d69cae;
+  }
+  .prt-led--on {
+    background: #3fbf9a;
+    animation: prt-blink 0.5s linear infinite;
+  }
+  /* The paper path: clipped window under the slot. Both the window and the
+     receipt inside animate on the same stepped timing, so the paper feeds
+     out line by line instead of gliding. */
+  .prt-out {
+    overflow: hidden;
+    max-height: 0;
+  }
+  .prt-out--feeding {
+    animation: prt-window 1.56s steps(13, end) both;
+  }
+  .prt-out--feeding .prt-receipt {
+    animation: prt-slide 1.56s steps(13, end) both;
+  }
+  .prt-receipt {
+    width: 230px;
+    margin: 0 auto;
+    background: #fffaf4;
+    border-left: 2px dashed #f0a8c0;
+    border-right: 2px dashed #f0a8c0;
+    background-image: radial-gradient(rgba(179, 74, 102, 0.05) 1px, transparent 1.4px);
+    background-size: 14px 14px;
+    padding: 12px 14px 0;
+  }
+  .prt-tear {
+    width: 230px;
+    margin: 0 auto;
+    height: 10px;
+    background: #fffaf4;
+    -webkit-mask: linear-gradient(#000 0 0) top / 100% 4px no-repeat,
+      conic-gradient(from 135deg at 50% 0, #000 90deg, transparent 90.5deg) top / 12px 100% repeat-x;
+    mask: linear-gradient(#000 0 0) top / 100% 4px no-repeat,
+      conic-gradient(from 135deg at 50% 0, #000 90deg, transparent 90.5deg) top / 12px 100% repeat-x;
+  }
+  @keyframes prt-window {
+    from {
+      max-height: 0;
+    }
+    to {
+      max-height: 420px;
+    }
+  }
+  @keyframes prt-slide {
+    from {
+      transform: translateY(-102%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+  @keyframes prt-chatter {
+    0%, 100% {
+      transform: rotate(-0.6deg) translateY(0);
+    }
+    50% {
+      transform: rotate(-0.6deg) translateY(1.2px);
+    }
+  }
+  @keyframes prt-blink {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .prt--printing,
+    .prt-out--feeding,
+    .prt-out--feeding .prt-receipt {
+      animation-duration: 0.01s;
+      animation-iteration-count: 1;
+    }
+  }
+
   .tkt-sparkle {
     position: absolute;
     color: #e34a6f;

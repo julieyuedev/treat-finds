@@ -4,11 +4,13 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 export type TicketTag = "new" | "limited" | "season" | "consensus";
 
+// Soft pastel tints so the pills sit inside the ticket's palette instead of
+// shouting over it; text is a darker cut of each pill's own hue for contrast.
 const TAG_STYLE: Record<TicketTag, string> = {
-  new: "bg-orchid text-white",
-  limited: "bg-custard text-ink",
-  season: "bg-mint text-ink",
-  consensus: "bg-berry text-white",
+  new: "bg-orchid/15 text-orchid",
+  limited: "bg-custard/35 text-[#8a6a10]",
+  season: "bg-mint/20 text-[#1d7d63]",
+  consensus: "bg-berry/15 text-berry",
 };
 
 type Mark = "none" | "circled" | "crossed";

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 88">
+  <style>
+    .paper { fill: #ffeee2; stroke: #e34a6f; }
+    .r1 { fill: #b34a66; }
+    .r2 { fill: #f0a8c0; }
+    .r3 { fill: #f0a8c0; }
+    .tear { stroke: #e34a6f; }
+    .bar { fill: #b34a66; }
+    @media (prefers-color-scheme: dark) {
+      .paper { fill: #e34a6f; stroke: #e34a6f; }
+      .r1 { fill: #ffeee2; }
+      .r2 { fill: #ffc93c; }
+      .r3 { fill: #ffeee2; }
+      .tear { stroke: #ffeee2; }
+      .bar { fill: #ffeee2; }
+    }
+  </style>
+  <path class="paper" d="M12 4 h28 a8 8 0 0 1 8 8 v36 a6 6 0 0 0 0 12 v16 a8 8 0 0 1 -8 8 h-28 a8 8 0 0 1 -8 -8 v-16 a6 6 0 0 0 0 -12 v-36 a8 8 0 0 1 8 -8 z" stroke-width="5" stroke-linejoin="round"/>
+  <rect class="r1" x="13" y="15" width="26" height="6" rx="3"/>
+  <rect class="r2" x="13" y="27" width="20" height="6" rx="3"/>
+  <rect class="r3" x="13" y="39" width="24" height="6" rx="3"/>
+  <line class="tear" x1="6" y1="56" x2="46" y2="56" stroke-width="4" stroke-dasharray="6 5"/>
+  <rect class="bar" x="13" y="64" width="4" height="13"/>
+  <rect class="bar" x="20" y="64" width="3" height="13"/>
+  <rect class="bar" x="26" y="64" width="4" height="13"/>
+  <rect class="bar" x="33" y="64" width="3" height="13"/>
+  <rect class="bar" x="38" y="64" width="4" height="13"/>
+</svg>
