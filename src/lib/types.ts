@@ -10,6 +10,7 @@ export type Candidate = {
   sources: string[];
   is_new?: boolean;
   is_seasonal?: boolean;
+  is_limited?: boolean;
   consensus_count?: number;
   emphasis?: number;
   image_url?: string;

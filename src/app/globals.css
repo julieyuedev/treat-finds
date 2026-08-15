@@ -171,21 +171,34 @@ body {
     background: rgba(255, 255, 255, 0.95);
     box-shadow: 0 0 0 2px rgba(227, 74, 111, 0.1), 0 1px 4px rgba(227, 74, 111, 0.18);
   }
+  /* The X is drawn geometrically (two centered bars) instead of a font
+     glyph, so it sits dead-center in the circle on every platform. */
   .tkt-stamp-x {
     position: absolute;
     top: -9px;
     right: -9px;
-    display: grid;
-    place-items: center;
     width: 18px;
     height: 18px;
     border-radius: 9999px;
     border: 1.5px solid rgba(227, 74, 111, 0.6);
     background: #fff;
-    color: #e34a6f;
-    font-size: 11px;
-    /* Zero line box so the × glyph centers optically, not on its baseline. */
-    line-height: 0;
+  }
+  .tkt-stamp-x::before,
+  .tkt-stamp-x::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 8px;
+    height: 1.5px;
+    border-radius: 1px;
+    background: #e34a6f;
+  }
+  .tkt-stamp-x::before {
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+  .tkt-stamp-x::after {
+    transform: translate(-50%, -50%) rotate(-45deg);
   }
   /* Desktop (real hover): the × stays out of the way until the stamp is
      hovered. Touch devices have no hover, so the × is always there. */
@@ -271,28 +284,6 @@ body {
     }
   }
 
-  /* Photo in the expanded row: white border, custard tape, slight tilt. */
-  .tkt-photo {
-    position: relative;
-    margin: 6px 0 10px;
-    transform: rotate(-1.2deg);
-    background: #fff;
-    border: 2px solid #b34a66;
-    padding: 4px;
-    box-shadow: 0 2px 0 rgba(179, 74, 102, 0.2);
-  }
-  .tkt-tape {
-    position: absolute;
-    top: -8px;
-    left: 50%;
-    transform: translateX(-50%) rotate(-3deg);
-    width: 56px;
-    height: 15px;
-    background: rgba(255, 201, 60, 0.75);
-    border-radius: 2px;
-  }
-
-  /* Vertical barcode on the stub. */
   .tkt-barcode-v {
     width: 20px;
     height: 84px;

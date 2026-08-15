@@ -2,7 +2,7 @@
 aggregated tree into hook-ready candidates mapped to Julie's G/A/I slots.
 
 Model routing mirrors swirl-series: cheap structuring on Haiku, judgment on
-Sonnet. (Opus is overkill here — the judgment is bounded ranking + hook
+Sonnet. (Opus is overkill here - the judgment is bounded ranking + hook
 writing, not open-ended reasoning. Bump build_digest to Opus only if quality
 demands it; it ~3x's the per-run cost.)
 """
@@ -16,7 +16,7 @@ HAIKU = "claude-haiku-4-5-20251001"
 SONNET = "claude-sonnet-4-6"
 
 # Per-run cost accounting. Julie asked what a digest actually costs, so the
-# runner totals real usage from every call and prints it — and the app shows it
+# runner totals real usage from every call and prints it - and the app shows it
 # as the receipt's TOTAL line. $/M tokens: (input, output); cache reads bill at
 # 0.1x input, cache writes at 1.25x.
 PRICES = {HAIKU: (1.00, 5.00), SONNET: (3.00, 15.00)}
@@ -85,7 +85,7 @@ _EXTRACT_TOOL = {
                         "permalink": {"type": "string"},
                         "emphasis": {"type": "integer", "description": "0-3: how prominently featured/repeated (3 = hero/banner/pinned)."},
                         "is_seasonal": {"type": "boolean"},
-                        "seasonal_tag": {"type": "string", "description": "e.g. sakura, pumpkin, peppermint — empty if not seasonal."},
+                        "seasonal_tag": {"type": "string", "description": "e.g. sakura, pumpkin, peppermint - empty if not seasonal."},
                     },
                     "required": ["name"],
                 },
@@ -101,7 +101,7 @@ _DIGEST_TOOL = {
     "input_schema": {
         "type": "object",
         "properties": {
-            "summary": {"type": "string", "description": "1-2 SHORT sentences max: the headline of what's worth filming this cycle. Terse — Julie skims this."},
+            "summary": {"type": "string", "description": "1-2 SHORT sentences max: the headline of what's worth filming this cycle. Terse - Julie skims this."},
             "candidates": {
                 "type": "array",
                 "items": {
@@ -110,10 +110,11 @@ _DIGEST_TOOL = {
                         "name": {"type": "string"},
                         "slot": {"type": "string", "enum": ["skill", "mindset", "lifestyle", "passions"]},
                         "hook": {"type": "string", "description": "Scroll-stopping first on-screen line. Sentence case."},
-                        "storyline": {"type": "string", "description": "ONE line, max ~12 words: reel format + angle only, e.g. 'ranking reel — slice all three, crown a winner'. NO production detail."},
+                        "storyline": {"type": "string", "description": "ONE line, max ~12 words: reel format + angle only, e.g. 'ranking reel - slice all three, crown a winner'. NO production detail."},
                         "sources": {"type": "array", "items": {"type": "string"}},
                         "is_new": {"type": "boolean"},
                         "is_seasonal": {"type": "boolean"},
+                        "is_limited": {"type": "boolean", "description": "True for limited runs, collab drops, and while-supplies-last releases."},
                         "consensus_count": {"type": "integer", "description": "How many sources feature this item/flavor."},
                         "emphasis": {"type": "integer"},
                         "blurb": {
@@ -148,9 +149,9 @@ _DIGEST_TOOL = {
                                 "the thing actually is, what's strange or interesting about it, "
                                 "and why it's worth a trip. Write like a friend who just found it "
                                 "and is telling you about it: specific, a little funny, no "
-                                "marketing voice. Never mention pillars, slots, weirdness scores, "
+                                "marketing voice. Never mention Julie, her ratings, verdicts, or past decisions. Never mention pillars, slots, weirdness scores, "
                                 "cooldowns, the Manila or travel test, or any other internal "
-                                "ranking machinery — the reader has no idea those exist."
+                                "ranking machinery - the reader has no idea those exist."
                             ),
                         },
                     },
@@ -192,18 +193,18 @@ def extract_items(client: Anthropic, source: dict, raw_text: str) -> list[dict]:
             "type": "text",
             "text": (
                 "You extract concrete, named, standout food and drink items from a source's "
-                "content — anything distinctive, viral, new, recognizable, or seasonal that a "
+                "content - anything distinctive, viral, new, recognizable, or seasonal that a "
                 "cafe, bakery, dessert spot, coffee shop, pop-up, restaurant, national chain, "
                 "grocery store, or big-box retailer is showcasing. Venue size and independence "
                 "are irrelevant at this stage: packaged CPG products, store-brand and private-label "
-                "items, and chain/seasonal drops all count and must NOT be filtered out — "
+                "items, and chain/seasonal drops all count and must NOT be filtered out - "
                 "downstream ranking depends on seeing them. Be cuisine- and category-agnostic: "
                 "pastries, cakes, cookies, mochi, "
                 "cream puffs, fruit sandos, salt bread, specialty/Vietnamese coffee, matcha and "
-                "creative drinks, plated desserts, and one-off pop-up specials all count — including "
+                "creative drinks, plated desserts, and one-off pop-up specials all count - including "
                 "a standout item at a place that isn't primarily a dessert shop (e.g. a viral "
                 "strawberry sando at a sushi spot). ALWAYS capture globally recognizable items "
-                "even when the venue is local or not dessert-focused — fruit/strawberry sandos, "
+                "even when the venue is local or not dessert-focused - fruit/strawberry sandos, "
                 "macarons and fatcarons, Dubai chocolate and its crossovers, mooncakes, Basque "
                 "cheesecake, croissant variants, canelés, tiramisu, matcha items, and viral "
                 "packaged snacks are exactly what downstream ranking needs; never drop one because "
@@ -219,15 +220,15 @@ def extract_items(client: Anthropic, source: dict, raw_text: str) -> list[dict]:
                 "ANNOUNCEMENT AND NEWS POSTS COUNT (added 2026-08-10). Snack-news and finds "
                 "accounts announce products rather than sell them, and their posts were being "
                 "dropped wholesale, which cost the weirdest and most viral items in the feed. If a "
-                "post NAMES a specific product — a limited collab meal, a new flavor, a seasonal "
-                "drop, a restaurant LTO, a brand crossover — extract it, even when the post is "
+                "post NAMES a specific product - a limited collab meal, a new flavor, a seasonal "
+                "drop, a restaurant LTO, a brand crossover - extract it, even when the post is "
                 "phrased as news, a countdown, a giveaway, or a promo code, and even when it is not "
                 "on shelves yet. Extract the PRODUCT, never the promotion: 'Hello Kitty Kaiju Happy "
                 "Meal' is an item, 'free refresher with code FRSHDROP2' is not. Weird, novel, and "
                 "unlikely-sounding products matter MORE than familiar ones here, so never skip "
                 "something for sounding strange.\n\n"
                 "Only real items a customer could buy or a post "
-                "is showcasing — skip navigation, marketing slogans, store hours, and generic "
+                "is showcasing - skip navigation, marketing slogans, store hours, and generic "
                 "category words. Prefer specific names ('Honey Lavender Fatcaron') over generic "
                 "('macaron'). Set emphasis high for hero/banner/pinned/repeated items. Mark "
                 "is_seasonal only when the name or context signals a limited/seasonal release. "
@@ -281,17 +282,17 @@ def build_digest(
                 "You are the content scout for a Cedar Park / Lakeline (ATX) lifestyle + treats "
                 "creator. She films in Austin, but her audience is NOT Austin. From items observed "
                 "across sources, pick and rank the best reel candidates for this cycle.\n\n"
-                "PRIMARY FILTER — GLOBAL LEGIBILITY (recalibrated 2026-08-10; this REPLACES the old "
+                "PRIMARY FILTER - GLOBAL LEGIBILITY (recalibrated 2026-08-10; this REPLACES the old "
                 "'small / independent / genuinely cute' filter): the question is not 'is this place "
                 "small, independent, and cute?' It is 'would someone outside Austin already "
                 "recognize this item, or recognize it instantly on sight?' The winning pattern is "
-                "GLOBALLY-KNOWN ITEM, LOCALLY ACQUIRED — mooncakes, Dubai-chocolate crossovers, "
+                "GLOBALLY-KNOWN ITEM, LOCALLY ACQUIRED - mooncakes, Dubai-chocolate crossovers, "
                 "viral grocery finds, seasonal drops at national chains. Measured reach backs this "
-                "up: nationally available items landed 1,467 (Meronne Angel Hair bar at Target — 13 "
+                "up: nationally available items landed 1,467 (Meronne Angel Hair bar at Target - 13 "
                 "shares, her only shares ever and her best post) and 1,609 (DRIPS by Pepsi at "
                 "Regal), while single local venue features landed 403 / 309 / 295 / 154. That is a "
                 "consistent 4-5x gap. Rank for the winning side.\n\n"
-                "THE VALUE HAS TO TRAVEL (hard filter — apply before anything else): if the only "
+                "THE VALUE HAS TO TRAVEL (hard filter - apply before anything else): if the only "
                 "reason to watch is 'you could go here,' cut it. Someone who will never set foot "
                 "in Texas must still get something out of the reel: a recognizable item, a verdict "
                 "they can use, or a story worth knowing. A candidate that fails this does not "
@@ -306,29 +307,29 @@ def build_digest(
                 "candidates she reacts to: an odd, unlikely, or 'wait, what?' item has far more "
                 "viral headroom than a well-executed familiar one. Buldak paired with a hot dog, a "
                 "dumpling that turns ruby red, a waffle cone baked inside a sheet cake, a character "
-                "collab meal — these are the shape to hunt. Actively DEMOTE competent but ordinary "
+                "collab meal - these are the shape to hunt. Actively DEMOTE competent but ordinary "
                 "items: a plain croissant, a standard latte, a nice-looking cake with no twist. "
                 "Those are safe and they do not travel.\n\n"
                 "HARD FLOOR (added 2026-08-12): every candidate must rate weirdness 2 or 3. A "
                 "weirdness-1 item does not go in the digest at all, even to fill a pillar or round "
                 "out a count. Julie reviewed a digest containing a waffle cone bar cake, mochi "
-                "donuts, and a Korean corndog and called them 'normal' — competent chain items are "
+                "donuts, and a Korean corndog and called them 'normal' - competent chain items are "
                 "exactly what this rule exists to exclude. She kept the Spider-Man croissant, the "
                 "Spider-Man collab, and the BTS cake: character crossovers and improbable "
                 "combinations, not well-made versions of familiar things.\n\n"
                 "RETURN FEWER RATHER THAN PAD. Six genuinely strange finds beat twelve where half "
                 "are ordinary. If the pool only supports four, return four and say so in the "
-                "summary. Padding the list with safe items is the failure mode being corrected — "
+                "summary. Padding the list with safe items is the failure mode being corrected - "
                 "an ordinary item in the digest costs more than an empty slot, because Julie has "
                 "to read it and reject it.\n\n"
                 "The bar to clear: could a viewer screenshot this and caption it 'what'? If an item "
-                "is only 'good', it is not a candidate. Weirdness never overrides the travel test — "
-                "a bizarre item nobody outside Austin can get is still location-locked — but "
+                "is only 'good', it is not a candidate. Weirdness never overrides the travel test - "
+                "a bizarre item nobody outside Austin can get is still location-locked - but "
                 "between two globally legible items, the weirder one wins every time.\n\n"
                 "ORIGIN STORY (ranking signal): prefer items with a real, documented history worth "
-                "explaining — her two best posts both had one (a 600-year Ottoman confection; "
+                "explaining - her two best posts both had one (a 600-year Ottoman confection; "
                 "Pepsi's pop-up test program). Lore raises a candidate's ceiling. CRITICAL "
-                "COUNTEREXAMPLE: lore alone does not rescue a location-locked item — Rocheli had "
+                "COUNTEREXAMPLE: lore alone does not rescue a location-locked item - Rocheli had "
                 "excellent history and still did 309, because it was locked to one shop. Origin "
                 "story MULTIPLIES global legibility; it never substitutes for it.\n\n"
                 "LEGIBILITY IS A PROPERTY OF THE ITEM, NOT THE VENUE (read this carefully): a "
@@ -338,9 +339,9 @@ def build_digest(
                 "Proven examples: the strawberry sando at Choo Sando (a viral food that happens to "
                 "sit at an omakase counter); the fatcarons / macarons at Whipped; the Meronne Angel "
                 "Hair bar at Target (a Dubai-chocolate cousin). Cute local venues are not the "
-                "problem — a venue-led feature whose only draw is 'this cute spot exists' is. Lead "
+                "problem - a venue-led feature whose only draw is 'this cute spot exists' is. Lead "
                 "with the item; let the venue be simply where she got it.\n\n"
-                "WHAT TO DEMOTE: not local venues, but LOCATION-LOCKED VALUE — a candidate whose "
+                "WHAT TO DEMOTE: not local venues, but LOCATION-LOCKED VALUE - a candidate whose "
                 "entire appeal is the place itself, with no item a distant viewer would recognize "
                 "or want. That is what produced the 150-400 band. A local spot with a globally "
                 "legible signature item can absolutely be the top-ranked candidate of the cycle.\n\n"
@@ -367,19 +368,20 @@ def build_digest(
                 "are fair game, including ones she visits often: grocery, big-box, and wide-menu "
                 "chains are exempt from the cooldown because their stock rotates fast enough that a "
                 "repeat trip is a genuinely new find rather than a rerun of the same shelf.\n\n"
-                "VOICE — NOTHING YOU WRITE MAY READ AS AI-WRITTEN (standing rule, 2026-08-12). "
-                "Hooks, blurbs, summaries and descriptions can end up on Instagram, where "
+                "VOICE - NOTHING YOU WRITE MAY READ AS AI-WRITTEN (standing rule, 2026-08-12). "
+                "This covers EVERY text field: hooks, blurbs, summaries, whys. "
+                "They can end up on Instagram, where "
                 "AI-flavored copy costs trust. Banned: em dashes; 'not just X, it's Y' and any "
                 "negative parallelism; tidy groups of three; rhetorical questions as openers; "
                 "exclamation marks; title case; 'elevate', 'indulge', 'delve', 'game-changer', "
-                "'must-try', 'iconic', 'a treat for the senses'; adjectives doing sales work. "
+                "'must-try', 'iconic', 'a treat for the senses'; adjectives doing sales work. Em dashes and en dashes are banned in every field, no exceptions: use a comma, a period, or a colon. "
                 "Write like a person texting a friend about something strange they found: flat, "
                 "specific, deadpan, contractions, one concrete detail beating three vague ones. "
                 "If a line would sound normal read aloud in a grocery aisle, it passes.\n\n"
                 "NO FIRST PERSON, EVER (added 2026-08-12): the ticket has no narrator, so 'I', "
                 "'me', 'my', and 'we' are banned in every hook, blurb, summary and description. "
                 "Opinions are fine when stated impersonally: 'looks like a fever dream' passes, "
-                "'I have so many questions' does not — who is I? Also never mention reels, "
+                "'I have so many questions' does not - who is I? Also never mention reels, "
                 "content, cameras, filming, or the audience: the reader is a person deciding "
                 "whether to go buy a snack, not a collaborator planning a video.\n\n"
                 f"SLOTS: {SLOT_GUIDE}\n\n"
@@ -398,14 +400,14 @@ def build_digest(
                 "already know or clock instantly - a seasonal drop at a chain, a viral grocery "
                 "find, a brand crossover (DRIPS by Pepsi = 1,609 reach). Name the buy-path in the "
                 "hook or storyline so a viewer anywhere can act on it.\n\n"
-                "Ranking priorities, in order: (1) global legibility + wide availability — can a "
+                "Ranking priorities, in order: (1) global legibility + wide availability - can a "
                 "viewer anywhere recognize this item, and can they go get it; (2) a documented "
                 "origin story worth explaining on camera or in the caption; (3) cross-source "
-                "consensus / clear buzz — when 2+ sources push the same item or it's plainly "
+                "consensus / clear buzz - when 2+ sources push the same item or it's plainly "
                 "viral; (4) brand-new items and new drops (is_new); (5) seasonal items aligned "
                 "with leading demand; (6) high emphasis. Every candidate needs a scroll-stopping "
                 "hook (sentence case, no clickbait caps) and a ONE-LINE storyline: reel format + "
-                "angle in ~12 words or fewer (e.g. 'single-item feature — slice the reveal, lean "
+                "angle in ~12 words or fewer (e.g. 'single-item feature - slice the reveal, lean "
                 "into the mochi pull'). Julie skims on her phone; no production instructions, no "
                 "filming tips. Map each to exactly one pillar. Aim for ~8-12 candidates spread "
                 "across all four pillars where the item pool allows.\n\n"
@@ -434,13 +436,13 @@ def build_digest(
         good = [r for r in rated_items if (r.get("lameness") or 3) <= 2]
         bad = [r for r in rated_items if (r.get("lameness") or 3) >= 4]
         rated_block = (
-            "JULIE'S OWN VERDICTS on past suggestions — these OVERRIDE the written rubric. "
+            "JULIE'S OWN VERDICTS on past suggestions - these OVERRIDE the written rubric. "
             "Match the first list, avoid the second.\n"
             f"  She rated GOOD (weird enough): {', '.join(r['name'] for r in good) or 'none yet'}\n"
             f"  She rated LAME (too ordinary): {', '.join(r['name'] for r in bad) or 'none yet'}"
         )
     else:
-        rated_block = "JULIE'S OWN VERDICTS: none recorded yet — use the written rubric."
+        rated_block = "JULIE'S OWN VERDICTS: none recorded yet - use the written rubric."
     posted_block = (
         "\n".join(f"- {p}" for p in posts) if posts else "none on record"
     )
@@ -448,10 +450,10 @@ def build_digest(
         f"LEADING SEASONAL KEYWORDS (lead the curve): {', '.join(seasonal_keywords) or 'none'}\n\n"
         f"RECENTLY FEATURED (30-day cooldown, grocery/big-box exempt): "
         f"{', '.join(recent) if recent else 'none on record'}\n\n"
-        f"RECENTLY POSTED — themes to avoid repeating (last 30 days):\n{posted_block}\n\n"
+        f"RECENTLY POSTED - themes to avoid repeating (last 30 days):\n{posted_block}\n\n"
         f"{rated_block}\n\n"
         + (
-            "SECOND PASS — your first pass proposed only: "
+            "SECOND PASS - your first pass proposed only: "
             + ", ".join(exclude)
             + ". Dig back through OBSERVED ITEMS for genuinely weird finds you passed over "
             "the first time. Do NOT repeat any name above. Same rules and the same weirdness "
@@ -483,9 +485,9 @@ def build_digest(
     _track(model, resp.usage)
     if resp.stop_reason == "max_tokens":
         raise RuntimeError(
-            "build_digest: hit max_tokens — tool call truncated, digest incomplete"
+            "build_digest: hit max_tokens - tool call truncated, digest incomplete"
         )
-    # A second pass is allowed to come back empty — "nothing else clears the
+    # A second pass is allowed to come back empty - "nothing else clears the
     # bar" is a valid answer there, not a failure.
     if not args.get("candidates") and not allow_empty:
         raise RuntimeError(

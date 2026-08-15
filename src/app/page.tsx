@@ -16,14 +16,13 @@ function clamp(s: string | undefined, max = 96): string {
   return t.slice(0, t.lastIndexOf(" ", max) > 0 ? t.lastIndexOf(" ", max) : max).replace(/[,;:—-]$/, "") + "…";
 }
 
-// The single strongest reason the radar pulled this item, as a receipt tag.
-function tagFor(c: Candidate): { tag: TicketTag; label: string } {
-  const w = c.weirdness ?? 1;
-  if (w >= 3) return { tag: "weird", label: "weird!" };
+// Factual release tags only; whether a treat is weird is the viewer's call.
+function tagFor(c: Candidate): { tag: TicketTag; label: string } | null {
   if (c.is_new) return { tag: "new", label: "new" };
+  if (c.is_limited) return { tag: "limited", label: "limited" };
+  if (c.is_seasonal) return { tag: "season", label: "seasonal" };
   if ((c.consensus_count ?? 0) >= 2) return { tag: "consensus", label: `${c.consensus_count}×` };
-  if (c.is_seasonal) return { tag: "season", label: "season" };
-  return { tag: "look", label: "look" };
+  return null;
 }
 
 export default async function Home() {
@@ -61,6 +60,10 @@ export default async function Home() {
     .catch(() => [] as { n: string; c: bigint }[]);
   const eatCounts = new Map(eatRows.map((r) => [r.n, Number(r.c)]));
 
+  // The stub number counts order tickets, not treats. Julie reset it to 1 on
+  // 2026-08-12's digest, so only tickets from that date forward count.
+  const orderCount = await prisma.digest.count({ where: { runDate: { gte: new Date("2026-08-12") } } });
+
   const runDate = digest?.runDate.toISOString().slice(0, 10) ?? "";
   const orderNo = runDate.replaceAll("-", "");
   const prettyDate = digest
@@ -90,7 +93,7 @@ export default async function Home() {
             <DismissableStamp label={`order up! · ${prettyDate}`} storageKey={`tkt-stamp-${orderNo}`} />
 
             <TicketFlip
-              count={candidates.length}
+              count={orderCount}
               back={
                 <div className="tkt-paper flex flex-col justify-between font-mono">
                   <div className="border-b border-dashed border-tkt-line pb-2 text-center text-[9.5px] uppercase tracking-[0.18em] text-tkt-faint">
@@ -102,7 +105,7 @@ export default async function Home() {
                       {stats?.newCount ?? "some"} new treats since last time. wrote down {candidates.length}.
                     </p>
                     <p className="mt-2">circle what looks good. cross out what&apos;s been served.</p>
-                    <p className="mt-4">— the robot</p>
+                    <p className="mt-4">- the robot</p>
                   </div>
                   <div className="text-center">
                     <span className="inline-block -rotate-6 rounded-md border-2 border-dashed border-tkt-line px-2 py-1 text-[8.5px] uppercase tracking-[0.2em] text-tkt-faint">
@@ -133,10 +136,9 @@ export default async function Home() {
                       name={c.name}
                       line={clamp(c.blurb || c.hook)}
                       source={(c.sources?.[0] ?? "unknown").replace(/\s*\(ig\)\s*$/i, "")}
-                      tag={t.tag}
-                      tagLabel={t.label}
+                      tag={t?.tag}
+                      tagLabel={t?.label}
                       stars={Math.min(3, Math.max(1, c.weirdness ?? 1))}
-                      imageUrl={c.image_url || undefined}
                       why={c.why}
                       permalink={c.permalink || undefined}
                       produced={producedNames.has(norm(c.name))}
@@ -152,7 +154,7 @@ export default async function Home() {
                 <div className="mt-2.5 border-t border-dashed border-tkt-line pt-2.5 text-[10px] uppercase tracking-widest">
                   <div className="flex justify-between font-bold text-berry">
                     <span>Total ({candidates.length} treats)</span>
-                    <span>est. ${candidates.length * 4}–{candidates.length * 9}</span>
+                    <span>est. ${candidates.length * 4}-{candidates.length * 9}</span>
                   </div>
                   {stats && (
                     <div className="mt-1 text-[9px] normal-case tracking-[0.14em] text-tkt-faint">

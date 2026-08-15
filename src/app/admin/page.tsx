@@ -90,11 +90,11 @@ export default async function AdminPage() {
           <h2 className="mb-2 text-[11px] tracking-[0.18em] text-tkt-deep">last run · {lastRunDate}</h2>
           <div className="flex justify-between text-tkt-faint">
             <span>Sources scanned</span>
-            <span>{stats?.sourcesRun ?? "—"}</span>
+            <span>{stats?.sourcesRun ?? "-"}</span>
           </div>
           <div className="flex justify-between text-tkt-faint">
             <span>New this run</span>
-            <span>{stats?.newCount ?? "—"}</span>
+            <span>{stats?.newCount ?? "-"}</span>
           </div>
           <div className="flex justify-between text-tkt-faint">
             <span>Visitor votes (all time)</span>
@@ -119,7 +119,7 @@ export default async function AdminPage() {
       {discovered.length > 0 && (
         <section className="mt-8">
           <h2 className="mb-2 font-mono text-[11px] uppercase tracking-[0.18em] text-tkt-deep">
-            📍 discovered nearby — needs an IG handle ({discovered.length})
+            📍 discovered nearby: needs an IG handle ({discovered.length})
           </h2>
           <ul className="space-y-1">
             {discovered.map((s) => (

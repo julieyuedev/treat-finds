@@ -19,13 +19,13 @@ const KIND_LABEL: Record<string, string> = {
   local: "Local independents",
 };
 
-// Auth rides on the Google session cookie — this page only renders when
+// Auth rides on the Google session cookie - this page only renders when
 // signed in, so there's no secret to manage client-side anymore.
 export function SourceToggles({ sources }: { sources: SourceRow[] }) {
   const [rows, setRows] = useState(sources);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  // Collapsed per kind — 43 sources in one column buried the toggles.
+  // Collapsed per kind - 43 sources in one column buried the toggles.
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   async function toggle(slug: string, field: "enabled" | "cooldownExempt", next: boolean) {
@@ -42,7 +42,7 @@ export function SourceToggles({ sources }: { sources: SourceRow[] }) {
       if (!res.ok) {
         setRows((r) => r.map((s) => (s.slug === slug ? { ...s, [field]: !next } : s)));
         const msg = await res.json().catch(() => ({}));
-        setError(res.status === 401 ? "Session expired — sign in again." : msg.error || `Failed (${res.status})`);
+        setError(res.status === 401 ? "Session expired. Sign in again." : msg.error || `Failed (${res.status})`);
       }
     } catch {
       setRows((r) => r.map((s) => (s.slug === slug ? { ...s, [field]: !next } : s)));
@@ -101,7 +101,7 @@ export function SourceToggles({ sources }: { sources: SourceRow[] }) {
                     aria-pressed={s.cooldownExempt}
                     title={
                       s.cooldownExempt
-                        ? "Exempt from the 30-day cooldown — can be featured again right away"
+                        ? "Exempt from the 30-day cooldown - can be featured again right away"
                         : "Benched for 30 days after you film here"
                     }
                     className={`rounded-full px-2 py-1 font-mono text-[9px] uppercase tracking-wide transition disabled:opacity-40 ${

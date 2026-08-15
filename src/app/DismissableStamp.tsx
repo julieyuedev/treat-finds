@@ -23,11 +23,9 @@ export function DismissableStamp({ label, storageKey }: { label: string; storage
   }
 
   return (
-    <button type="button" className="tkt-stamp" onClick={dismiss} title="Hide stamp" aria-label={`${label} — hide stamp`}>
+    <button type="button" className="tkt-stamp" onClick={dismiss} title="Hide stamp" aria-label={`${label}, hide stamp`}>
       {label}
-      <span className="tkt-stamp-x" aria-hidden="true">
-        ×
-      </span>
+      <span className="tkt-stamp-x" aria-hidden="true" />
     </button>
   );
 }

@@ -2,14 +2,13 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-export type TicketTag = "weird" | "new" | "consensus" | "season" | "look";
+export type TicketTag = "new" | "limited" | "season" | "consensus";
 
 const TAG_STYLE: Record<TicketTag, string> = {
-  weird: "bg-custard text-ink",
   new: "bg-orchid text-white",
-  consensus: "bg-berry text-white",
+  limited: "bg-custard text-ink",
   season: "bg-mint text-ink",
-  look: "border border-tkt-line bg-white/80 text-tkt-deep",
+  consensus: "bg-berry text-white",
 };
 
 type Mark = "none" | "circled" | "crossed";
@@ -32,7 +31,6 @@ export function TicketItem({
   tag,
   tagLabel,
   stars,
-  imageUrl,
   why,
   permalink,
   produced,
@@ -42,10 +40,9 @@ export function TicketItem({
   name: string;
   line: string;
   source: string;
-  tag: TicketTag;
-  tagLabel: string;
+  tag?: TicketTag;
+  tagLabel?: string;
   stars: number;
-  imageUrl?: string;
   why?: string;
   permalink?: string;
   produced: boolean;
@@ -62,10 +59,6 @@ export function TicketItem({
   const [eats, setEats] = useState(eatCount);
   const [ate, setAte] = useState(false);
   const [open, setOpen] = useState(false);
-  const [imgFailed, setImgFailed] = useState(false);
-  // The photo frame stays hidden until the image has real pixels, so a dead
-  // URL never flashes an empty frame before onError hides it.
-  const [imgLoaded, setImgLoaded] = useState(false);
 
   // This browser's own marks and vote, restored after hydration. The DB's
   // produced flag (Julie's ground truth) wins over a stale local mark.
@@ -190,11 +183,13 @@ export function TicketItem({
                 </svg>
               ))}
           </span>
-          <span
-            className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[8.5px] uppercase tracking-wider ${TAG_STYLE[tag]}`}
-          >
-            {tagLabel}
-          </span>
+          {tag && tagLabel && (
+            <span
+              className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[8.5px] uppercase tracking-wider ${TAG_STYLE[tag]}`}
+            >
+              {tagLabel}
+            </span>
+          )}
         </span>
         <span
           className={`mt-0.5 block font-mono text-[11px] leading-snug ${
@@ -205,52 +200,36 @@ export function TicketItem({
         </span>
       </button>
 
-      <div className="mt-1 flex items-center justify-between gap-2">
+      <div className="mt-1 flex items-center justify-between">
         <span className="min-w-0 truncate font-mono text-[9px] uppercase tracking-[0.16em] text-tkt-faint">{source}</span>
-        <span className="flex shrink-0 items-center gap-2.5">
-          <button
-            onClick={() => {
-              const next = !ate;
-              setAte(next);
-              setEats((n) => Math.max(0, n + (next ? 1 : -1)));
-              if (next) window.localStorage.setItem(`tkt-eat-${name}`, "1");
-              else window.localStorage.removeItem(`tkt-eat-${name}`);
-              post("/api/items/eat", next ? { name } : { name, undo: true });
-            }}
-            aria-pressed={ate}
-            title={ate ? "Tap to take it back" : "Tap if you'd eat this"}
-            className={`font-mono text-[10px] transition ${ate ? "text-mint" : "text-tkt-faint hover:text-tkt-deep"}`}
-          >
-            ✓{eats > 0 ? ` ${eats}` : ""} would eat
-          </button>
-          <button
-            onClick={() => setOpen((v) => !v)}
-            aria-expanded={open}
-            className="font-mono text-[10px] text-tkt-faint underline decoration-dotted hover:text-tkt-deep"
-          >
-            {open ? "less −" : "more +"}
-          </button>
-        </span>
+        <button
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          className="font-mono text-[10px] text-tkt-faint underline decoration-dotted hover:text-tkt-deep"
+        >
+          {open ? "less −" : "more +"}
+        </button>
       </div>
 
       {open && (
         <div className="pt-2">
-          {imageUrl && !imgFailed && (
-            <div className={imgLoaded ? "tkt-photo" : "hidden"}>
-              <span className="tkt-tape" />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={imageUrl}
-                alt={name}
-                loading="lazy"
-                onLoad={() => setImgLoaded(true)}
-                onError={() => setImgFailed(true)}
-                className="h-32 w-full object-cover"
-              />
-            </div>
-          )}
           {why && <p className="font-sans text-[11.5px] leading-relaxed text-tkt-deep/80">{why}</p>}
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+            <button
+              onClick={() => {
+                const next = !ate;
+                setAte(next);
+                setEats((n) => Math.max(0, n + (next ? 1 : -1)));
+                if (next) window.localStorage.setItem(`tkt-eat-${name}`, "1");
+                else window.localStorage.removeItem(`tkt-eat-${name}`);
+                post("/api/items/eat", next ? { name } : { name, undo: true });
+              }}
+              aria-pressed={ate}
+              title={ate ? "Tap to take it back" : "Tap if you'd eat this"}
+              className={`font-mono text-[10px] transition ${ate ? "text-mint" : "text-tkt-faint hover:text-tkt-deep"}`}
+            >
+              ✓{eats > 0 ? ` ${eats}` : ""} would eat
+            </button>
             <span className="font-mono text-[10px] text-berry" aria-label={`weirdness ${stars} of 3`}>
               <span className="text-tkt-faint">weird-o-meter </span>
               {"★".repeat(stars)}

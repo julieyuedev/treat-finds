@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 /**
  * Backstage controls: run the radar on demand, pause or resume the Sun/Wed
- * schedule. Auth rides on the Google session cookie — this component only
+ * schedule. Auth rides on the Google session cookie - this component only
  * renders when signed in, so there's nothing to paste or remember.
  */
 export function AdminControls() {
@@ -31,7 +31,7 @@ export function AdminControls() {
         body: JSON.stringify(body),
       });
       const j = await res.json().catch(() => ({}));
-      if (!res.ok) setErr(res.status === 401 ? "Session expired — sign in again." : j.error || `Failed (${res.status})`);
+      if (!res.ok) setErr(res.status === 401 ? "Session expired. Sign in again." : j.error || `Failed (${res.status})`);
       else setMsg(okMsg);
       return res.ok;
     } catch {
@@ -46,7 +46,7 @@ export function AdminControls() {
     <div className="rounded-2xl border-2 border-tkt-line bg-tkt-paper p-4">
       <div className="flex flex-wrap items-center gap-3">
         <button
-          onClick={() => call("/api/admin/trigger", {}, "Run dispatched — the ticket refreshes in ~12 minutes.")}
+          onClick={() => call("/api/admin/trigger", {}, "Run dispatched. The ticket refreshes in ~12 minutes.")}
           disabled={busy !== null}
           className="rounded-full border-2 border-tkt-deep bg-berry px-4 py-1.5 font-slab text-sm text-white shadow-[0_2px_0_rgba(179,74,102,.6)] transition active:translate-y-0.5 active:shadow-none disabled:opacity-50"
         >
@@ -56,7 +56,7 @@ export function AdminControls() {
         <button
           onClick={async () => {
             const next = !paused;
-            if (await call("/api/admin/schedule", { paused: next }, next ? "Schedule paused — Sun/Wed runs will skip." : "Schedule resumed.")) {
+            if (await call("/api/admin/schedule", { paused: next }, next ? "Schedule paused. Sun/Wed runs will skip." : "Schedule resumed.")) {
               setPaused(next);
             }
           }}
@@ -68,7 +68,7 @@ export function AdminControls() {
       </div>
 
       <p className="mt-2 font-mono text-[9.5px] text-tkt-faint">
-        a run costs ~$0.40–0.85 and takes ~12 min · manual runs ignore the pause
+        a run costs ~$0.40-0.85 and takes ~12 min · manual runs ignore the pause
       </p>
       {msg && <p className="mt-2 font-mono text-[11px] text-tkt-deep">{msg}</p>}
       {err && <p className="mt-2 font-mono text-[11px] text-berry">{err}</p>}
