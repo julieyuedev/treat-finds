@@ -213,7 +213,8 @@ export function TicketItem({
         </button>
       </div>
 
-      {open && (
+      <div className={`tkt-drop ${open ? "tkt-drop--open" : ""}`}>
+        <div className="min-h-0 overflow-hidden">
         <div className="pt-2">
           {why &&
             (() => {
@@ -297,7 +298,8 @@ export function TicketItem({
             })}
           </div>
         </div>
-      )}
+        </div>
+      </div>
     </div>
   );
 }

@@ -356,6 +356,22 @@ body {
     }
   }
 
+  /* more/less accordion: the row unfolds like paper, no bounce, no fade
+     theatrics. Grid-rows keeps height honest for any content length. */
+  .tkt-drop {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.26s ease;
+  }
+  .tkt-drop--open {
+    grid-template-rows: 1fr;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tkt-drop {
+      transition: none;
+    }
+  }
+
   .tkt-sparkle {
     position: absolute;
     color: #e34a6f;

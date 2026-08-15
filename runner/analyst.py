@@ -152,7 +152,7 @@ _DIGEST_TOOL = {
                                 "this week'), 'Get it' (chain or store, plus rough price ONLY if a "
                                 "source post shows one), 'Ends' (ONLY when a real end date or "
                                 "limited window is stated; otherwise omit the line entirely). "
-                                "Values are flat and deadpan, claim nothing the source posts do not "
+                                "Values are flat and deadpan with NO trailing period, claim nothing the source posts do not "
                                 "show, and skip any line that cannot be backed up. Never mention "
                                 "Julie, her ratings, verdicts, or past decisions. Never mention "
                                 "pillars, slots, weirdness scores, cooldowns, the travel test, or "
