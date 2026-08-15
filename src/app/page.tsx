@@ -146,8 +146,23 @@ export default async function Home() {
                   );
                 })}
 
+                {/* Receipt order: line items, then their total, then the
+                    fine print. The estimate is an honest guess ($4-9 per
+                    treat) until the runner extracts real prices. */}
+                <div className="mt-2.5 border-t border-dashed border-tkt-line pt-2.5 text-[10px] uppercase tracking-widest">
+                  <div className="flex justify-between font-bold text-berry">
+                    <span>Total ({candidates.length} treats)</span>
+                    <span>est. ${candidates.length * 4}–{candidates.length * 9}</span>
+                  </div>
+                  {stats && (
+                    <div className="mt-1 text-[9px] normal-case tracking-[0.14em] text-tkt-faint">
+                      pulled from {stats.sourcesRun} sources · {stats.newCount} new since last run
+                    </div>
+                  )}
+                </div>
+
                 {consensus.length > 0 && (
-                  <div className="pt-2.5">
+                  <div className="mt-2.5 border-t border-dotted border-tkt-line/60 pt-2">
                     <div className="mb-1 text-[9px] uppercase tracking-[0.2em] text-berry">
                       Everyone&apos;s ordering
                     </div>
@@ -157,29 +172,6 @@ export default async function Home() {
                         <span className="shrink-0">{c.count}×</span>
                       </div>
                     ))}
-                  </div>
-                )}
-
-                {stats && (
-                  <div className="mt-2.5 border-t border-dashed border-tkt-line pt-2.5 text-[10px] uppercase tracking-widest">
-                    <div className="flex justify-between text-tkt-deep">
-                      <span>Treats pulled</span>
-                      <span>{candidates.length}</span>
-                    </div>
-                    <div className="flex justify-between text-tkt-faint">
-                      <span>Sources scanned</span>
-                      <span>{stats.sourcesRun}</span>
-                    </div>
-                    <div className="flex justify-between text-tkt-faint">
-                      <span>New this run</span>
-                      <span>{stats.newCount}</span>
-                    </div>
-                    {/* No price extraction yet, so this is an honest guess:
-                        treats round out to roughly $4-9 each around here. */}
-                    <div className="mt-1 flex justify-between border-t border-dotted border-tkt-line/60 pt-1 font-bold text-berry">
-                      <span>Total (treats)</span>
-                      <span>est. ${candidates.length * 4}–{candidates.length * 9}</span>
-                    </div>
                   </div>
                 )}
 
