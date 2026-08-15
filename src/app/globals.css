@@ -78,22 +78,6 @@ body {
     font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
   }
 
-  /* Gold scratch-off foil over the secret treat. The canvas paints the foil
-     and erases under the pointer; this just positions it. */
-  .tkt-foil {
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    border-radius: 6px;
-    touch-action: none;
-    cursor: grab;
-    transition: opacity 0.45s ease-out;
-  }
-  .tkt-foil--fading {
-    opacity: 0;
-    pointer-events: none;
-  }
-
   .tkt {
     position: relative;
     transform: rotate(-0.6deg);

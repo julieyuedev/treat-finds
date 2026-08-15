@@ -4,7 +4,6 @@ import type { Candidate, ConsensusCluster, DigestStats } from "@/lib/types";
 import { TicketItem, type TicketTag } from "./TicketItem";
 import { DismissableStamp } from "./DismissableStamp";
 import { TicketFlip } from "./TicketFlip";
-import { ScratchCover } from "./ScratchCover";
 import { SignLine } from "./SignLine";
 
 export const dynamic = "force-dynamic";
@@ -61,20 +60,6 @@ export default async function Home() {
     )
     .catch(() => [] as { n: string; c: bigint }[]);
   const eatCounts = new Map(eatRows.map((r) => [r.n, Number(r.c)]));
-
-  // The secret treat hides under gold foil: the weirdest candidate (latest one
-  // on ties), unless Julie already crossed it off in the DB.
-  let secretIdx = -1;
-  if (candidates.length > 1) {
-    let best = 0;
-    candidates.forEach((c, i) => {
-      const w = c.weirdness ?? 1;
-      if (w >= best && !producedNames.has(norm(c.name))) {
-        best = w;
-        secretIdx = i;
-      }
-    });
-  }
 
   const runDate = digest?.runDate.toISOString().slice(0, 10) ?? "";
   const orderNo = runDate.replaceAll("-", "");
@@ -142,7 +127,7 @@ export default async function Home() {
 
                 {candidates.map((c, i) => {
                   const t = tagFor(c);
-                  const item = (
+                  return (
                     <TicketItem
                       key={i}
                       name={c.name}
@@ -158,13 +143,6 @@ export default async function Home() {
                       lameness={ratings.get(norm(c.name)) ?? null}
                       eatCount={eatCounts.get(norm(c.name)) ?? 0}
                     />
-                  );
-                  if (i !== secretIdx) return item;
-                  return (
-                    <div key={i} className="relative">
-                      {item}
-                      <ScratchCover storageKey={`tkt-scratch-${orderNo}`} />
-                    </div>
                   );
                 })}
 
