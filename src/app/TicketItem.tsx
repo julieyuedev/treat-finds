@@ -222,7 +222,7 @@ export function TicketItem({
           aria-expanded={open}
           className="font-mono text-[10px] text-tkt-faint underline decoration-dotted hover:text-tkt-deep"
         >
-          more +
+          more
         </button>
       </div>
 

@@ -17,6 +17,29 @@ body {
   outline-offset: 2px;
 }
 
+/* The scrollbar dresses like the ticket: rose thumb on the sugar ground.
+   scrollbar-gutter keeps the layout from shifting when the memo overlay
+   locks body scroll and the bar disappears. */
+html {
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #f0a8c0 transparent;
+}
+::-webkit-scrollbar {
+  width: 12px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #f0a8c0;
+  border-radius: 8px;
+  border: 3px solid #fbf3f8;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #e34a6f;
+}
+
 /* ------------------------------------------------------------------ */
 /* The counter ticket, styled after the kawaii admission-ticket        */
 /* reference Julie picked: peach paper on a pink-striped sheet,        */
