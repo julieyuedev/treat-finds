@@ -151,7 +151,7 @@ export default async function Home() {
                 {/* Receipt order: line items, then their total, then the
                     fine print. The estimate is an honest guess ($4-9 per
                     treat) until the runner extracts real prices. */}
-                <div className="mt-2.5 border-t border-dashed border-tkt-line pt-2.5 text-[10px] uppercase tracking-widest">
+                <div className="mt-2.5 text-[10px] uppercase tracking-widest">
                   <div className="flex justify-between font-bold text-berry">
                     <span>Total ({candidates.length} treats)</span>
                     <span>est. ${candidates.length * 4}-{candidates.length * 9}</span>
@@ -164,7 +164,7 @@ export default async function Home() {
                 </div>
 
                 {consensus.length > 0 && (
-                  <div className="mt-2.5 border-t border-dotted border-tkt-line/60 pt-2">
+                  <div className="mt-4 border-t border-dashed border-tkt-line pt-3">
                     <div className="mb-1 text-[9px] uppercase tracking-[0.2em] text-berry">
                       Everyone&apos;s ordering
                     </div>
