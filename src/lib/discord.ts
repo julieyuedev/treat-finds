@@ -53,7 +53,7 @@ export async function sendDiscordDigest(
 
   const dateStr = digest.runDate.toISOString().slice(0, 10);
   const embed = {
-    title: `🧁 Treat Radar — ${dateStr}`,
+    title: `🧁 Treats Radar — ${dateStr}`,
     description: (digest.summary + consensusLine).slice(0, 4000),
     url: `${appBaseUrl}/`,
     color: 0xec4899,

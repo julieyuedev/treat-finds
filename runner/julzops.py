@@ -25,9 +25,9 @@ def post_run(
     if not JULZOPS_INGEST_URL or not JULZOPS_INGEST_SECRET:
         return
     payload = {
-        "projectSlug": "treat-radar",
+        "projectSlug": "treats-radar",
         "source": "github_actions",
-        "workflowTitle": f"Treat Radar — {started_at.strftime('%Y-%m-%d')}",
+        "workflowTitle": f"Treats Radar — {started_at.strftime('%Y-%m-%d')}",
         "startedAt": started_at.isoformat(),
         "endedAt": ended_at.isoformat(),
         "durationMs": int((ended_at - started_at).total_seconds() * 1000),

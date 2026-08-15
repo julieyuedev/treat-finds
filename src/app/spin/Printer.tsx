@@ -61,7 +61,7 @@ export function Printer({ picks }: { picks: Pick[] }) {
         </div>
         <div className="prt-front">
           <div className="text-center font-mono text-[10px] uppercase tracking-[0.24em] text-tkt-deep/60">
-            treat radar <span aria-hidden="true">✦</span>
+            treats radar <span aria-hidden="true">✦</span>
           </div>
           <div className="mt-1 text-center font-mono text-[8.5px] uppercase tracking-[0.2em] text-tkt-deep/45">
             {printing ? "printing…" : current ? "order printed" : "ready"}

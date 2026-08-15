@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Treat Radar",
+  title: "Treats Radar",
   description: "Treat & bakery discovery engine for @jellieglass content.",
 };
 

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-const KEY = "treat-radar-admin-secret";
+const KEY = "treats-radar-admin-secret";
 
 /**
  * Per-candidate controls: the rationale accordion and the "made this" checkbox.

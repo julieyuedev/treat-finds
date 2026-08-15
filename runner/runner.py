@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Treat Radar runner — one process per scheduled GH Actions tick (3x/week).
+"""Treats Radar runner — one process per scheduled GH Actions tick (3x/week).
 
 Pipeline:
   1. GET enabled sources from the app (app is source of truth).

@@ -1,8 +1,17 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   async redirects() {
-    // Source management moved into Backstage.
-    return [{ source: "/sources", destination: "/admin", permanent: false }];
+    return [
+      // Source management moved into Backstage.
+      { source: "/sources", destination: "/admin", permanent: false },
+      // Renamed treat-radar -> treats-radar (2026-08-15); old links follow.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "treat-radar.treatswithjellie.com" }],
+        destination: "https://treats-radar.treatswithjellie.com/:path*",
+        permanent: true,
+      },
+    ];
   },
   images: {
     // Treat product photos are hot-linked from source sites / IG CDNs.
