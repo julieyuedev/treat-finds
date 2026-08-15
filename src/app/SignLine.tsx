@@ -19,7 +19,6 @@ function weekStamp(): string {
  */
 export function SignLine() {
   const [week, setWeek] = useState<string[]>([]);
-  const [total, setTotal] = useState<number | null>(null);
   const [signed, setSigned] = useState(false);
   const [val, setVal] = useState("");
   const [busy, setBusy] = useState(false);
@@ -30,7 +29,6 @@ export function SignLine() {
       .then((r) => r.json())
       .then((j) => {
         setWeek(Array.isArray(j.week) ? j.week : []);
-        setTotal(typeof j.total === "number" ? j.total : null);
       })
       .catch(() => {});
   }, []);
@@ -47,7 +45,6 @@ export function SignLine() {
       });
       if (res.ok) {
         setWeek((w) => [...w, initials]);
-        setTotal((t) => (t === null ? t : t + 1));
         setSigned(true);
         window.localStorage.setItem(`tkt-signed-${weekStamp()}`, "1");
       }
@@ -62,9 +59,6 @@ export function SignLine() {
     <div className="mt-3 border-t border-dashed border-tkt-line pt-2.5">
       <div className="flex items-baseline justify-between">
         <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-tkt-faint">guest signatures</span>
-        {total !== null && total > 0 && (
-          <span className="font-mono text-[9px] text-tkt-faint">{total} so far</span>
-        )}
       </div>
       <div className="mt-1 flex min-h-[22px] flex-wrap items-baseline gap-x-2 gap-y-0.5 border-b border-dotted border-tkt-line/70 pb-1">
         {week.map((s, i) => (

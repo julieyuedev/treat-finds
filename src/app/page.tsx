@@ -132,7 +132,7 @@ export default async function Home() {
                       key={i}
                       name={c.name}
                       line={clamp(c.blurb || c.hook)}
-                      source={c.sources?.[0] ?? "unknown"}
+                      source={(c.sources?.[0] ?? "unknown").replace(/\s*\(ig\)\s*$/i, "")}
                       tag={t.tag}
                       tagLabel={t.label}
                       stars={Math.min(3, Math.max(1, c.weirdness ?? 1))}
@@ -174,12 +174,18 @@ export default async function Home() {
                       <span>New this run</span>
                       <span>{stats.newCount}</span>
                     </div>
+                    {/* No price extraction yet, so this is an honest guess:
+                        treats round out to roughly $4-9 each around here. */}
+                    <div className="mt-1 flex justify-between border-t border-dotted border-tkt-line/60 pt-1 font-bold text-berry">
+                      <span>Total (treats)</span>
+                      <span>est. ${candidates.length * 4}–{candidates.length * 9}</span>
+                    </div>
                   </div>
                 )}
 
                 <SignLine />
 
-                <div className="mt-3 border-t border-dashed border-tkt-line pt-2.5 text-center">
+                <div className="mt-3 pt-1 text-center">
                   <p className="text-[9px] uppercase tracking-[0.18em] text-tkt-faint">
                     see you in the next treat
                   </p>
