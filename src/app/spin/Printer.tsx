@@ -43,6 +43,9 @@ export function Printer({ picks }: { picks: Pick[] }) {
     <div className="flex flex-col items-center gap-5 py-2">
       <div className={`prt ${printing ? "prt--printing" : ""}`}>
         <div className="prt-top">
+          {printing && (
+            <span className="prt-bubble font-mono text-[10px] lowercase tracking-wide text-tkt-deep">printing…</span>
+          )}
           <span className={`prt-led ${printing ? "prt-led--on" : ""}`} aria-hidden="true" />
           <button onClick={print} disabled={printing} aria-label="Print a treat" title="Print a treat" className="prt-btn" />
         </div>
@@ -84,19 +87,10 @@ export function Printer({ picks }: { picks: Pick[] }) {
         </div>
       </div>
 
-      <div className="relative mt-2 max-w-xs">
-        <button
-          onClick={print}
-          disabled={printing}
-          className="absolute -right-2 -top-3 rounded-full border-2 border-tkt-deep bg-berry px-3.5 py-1 font-slab text-[13px] text-white shadow-[0_2px_0_rgba(179,74,102,.9)] transition active:translate-y-0.5 active:shadow-none disabled:opacity-60"
-        >
-          {printing ? "Printing…" : current ? "Print another" : "Print my treat"}
-        </button>
-        <p className="rounded-lg bg-white/70 px-3 pb-1.5 pt-4 text-center text-xs text-tkt-deep/80">
-          Prints one of the {picks.length} treats from the order ticket. Things already served are
-          left out.
-        </p>
-      </div>
+      <p className="mt-2 max-w-xs rounded-lg bg-white/70 px-3 py-1.5 text-center text-xs text-tkt-deep/80">
+        Press the button on the machine. Prints one of the {picks.length} treats from the order
+        ticket; things already served are left out.
+      </p>
     </div>
   );
 }

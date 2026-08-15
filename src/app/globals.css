@@ -261,24 +261,60 @@ body {
     background: #b34a66;
     box-shadow: inset 0 2px 0 rgba(42, 27, 61, 0.25);
   }
+  /* The button is a short cylinder seen at the same oblique angle as the
+     top face: an ellipse cap with a solid side under it. */
   .prt-btn {
-    width: 26px;
-    height: 26px;
+    width: 30px;
+    height: 15px;
     border-radius: 9999px;
     background: #e34a6f;
     border: 2px solid #b34a66;
-    box-shadow: 0 2px 0 rgba(179, 74, 102, 0.6);
+    box-shadow: 0 4px 0 #b34a66;
     transition: transform 0.1s, box-shadow 0.1s;
   }
   .prt-btn:active {
-    transform: translateY(2px);
-    box-shadow: none;
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #b34a66;
   }
   .prt-led {
-    width: 7px;
-    height: 7px;
+    width: 9px;
+    height: 5px;
     border-radius: 9999px;
     background: #d69cae;
+  }
+  .prt-bubble {
+    position: absolute;
+    top: -30px;
+    right: 12px;
+    z-index: 4;
+    padding: 4px 11px;
+    background: #fff;
+    border: 2px solid #f0a8c0;
+    border-radius: 12px;
+    animation: prt-pop 0.18s ease-out;
+    transform-origin: bottom right;
+  }
+  .prt-bubble::after {
+    content: "";
+    position: absolute;
+    bottom: -6px;
+    right: 16px;
+    width: 9px;
+    height: 9px;
+    background: #fff;
+    border-right: 2px solid #f0a8c0;
+    border-bottom: 2px solid #f0a8c0;
+    transform: rotate(45deg);
+  }
+  @keyframes prt-pop {
+    from {
+      transform: scale(0.6);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
   }
   .prt-led--on {
     background: #3fbf9a;
