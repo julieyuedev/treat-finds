@@ -286,8 +286,14 @@ body {
      receipt inside animate on the same stepped timing, so the paper feeds
      out line by line instead of gliding. */
   .prt-out {
+    position: absolute;
+    top: calc(100% - 40px);
+    left: 0;
+    right: 0;
+    z-index: 3;
     overflow: hidden;
     max-height: 0;
+    pointer-events: none;
   }
   .prt-out--feeding {
     animation: prt-window 1.56s steps(13, end) both;
@@ -298,6 +304,7 @@ body {
   .prt-receipt {
     width: 230px;
     margin: 0 auto;
+    filter: drop-shadow(0 3px 6px rgba(179, 74, 102, 0.18));
     background: #fffaf4;
     border-left: 2px dashed #f0a8c0;
     border-right: 2px dashed #f0a8c0;
