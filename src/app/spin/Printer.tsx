@@ -111,8 +111,8 @@ export function Printer({ picks }: { picks: Pick[] }) {
             title="Hide note"
             className="prt-note absolute inset-x-0 top-0 cursor-pointer rounded-lg bg-white/70 px-3 py-1.5 text-center text-xs text-tkt-deep/80"
           >
-            Press the button on the machine. Prints one of the {picks.length} treats the radar has
-            found.
+            Press the button on the machine. Prints one of the {picks.length} treats on the order
+            ticket.
             <span className="tkt-stamp-x" aria-hidden="true" />
           </div>
         )}
