@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 export type TicketTag = "weird" | "new" | "consensus" | "season" | "look";
 
@@ -53,6 +53,11 @@ export function TicketItem({
   eatCount: number;
 }) {
   const [mark, setMark] = useState<Mark>(produced ? "crossed" : "none");
+  // Real geometry of the rendered title, measured with the Range API so pen
+  // marks fit the text exactly: one strike per wrapped line, one circle
+  // around the whole block. Remeasured on resize.
+  const nameRef = useRef<HTMLSpanElement>(null);
+  const [lineRects, setLineRects] = useState<{ left: number; top: number; width: number; height: number }[]>([]);
   const [rating, setRating] = useState<number | null>(lameness);
   const [eats, setEats] = useState(eatCount);
   const [ate, setAte] = useState(false);
@@ -75,6 +80,40 @@ export function TicketItem({
     }
     setAte(window.localStorage.getItem(`tkt-eat-${name}`) === "1");
   }, [name, produced, lameness]);
+
+  useLayoutEffect(() => {
+    if (mark === "none") {
+      setLineRects([]);
+      return;
+    }
+    const el = nameRef.current;
+    if (!el) return;
+    const measure = () => {
+      const textNode = Array.from(el.childNodes).find((n) => n.nodeType === Node.TEXT_NODE);
+      if (!textNode) return;
+      const range = document.createRange();
+      range.selectNodeContents(textNode);
+      const host = el.getBoundingClientRect();
+      setLineRects(
+        Array.from(range.getClientRects())
+          .filter((r) => r.width > 1)
+          .map((r) => ({ left: r.left - host.left, top: r.top - host.top, width: r.width, height: r.height })),
+      );
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [mark, name]);
+
+  const blockBounds =
+    lineRects.length === 0
+      ? null
+      : {
+          left: Math.min(...lineRects.map((r) => r.left)),
+          top: Math.min(...lineRects.map((r) => r.top)),
+          right: Math.max(...lineRects.map((r) => r.left + r.width)),
+          bottom: Math.max(...lineRects.map((r) => r.top + r.height)),
+        };
 
   // Fire-and-forget: visitors get a 401 on produced (by design) and their
   // vote recorded on rate; neither should interrupt the pen-mark fun.
@@ -112,24 +151,44 @@ export function TicketItem({
       >
         <span className="flex items-baseline justify-between gap-2">
           <span
+            ref={nameRef}
             className={`relative font-slab text-[15px] leading-tight transition-colors ${
               mark === "crossed" ? "text-tkt-faint" : "text-tkt-deep"
             }`}
           >
             {name}
-            {mark === "circled" && (
-              <svg className="tkt-circle" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">
+            {mark === "circled" && blockBounds && (
+              <svg
+                className="tkt-circle"
+                style={{
+                  left: blockBounds.left - 10,
+                  top: blockBounds.top - 5,
+                  width: blockBounds.right - blockBounds.left + 22,
+                  height: blockBounds.bottom - blockBounds.top + 10,
+                }}
+                viewBox="0 0 100 20"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
                 <path
                   d="M14,4 C36,1 80,1 91,6 C99,10 95,16 72,18 C46,20 9,19 5,13 C2,8 20,4 44,3"
                   pathLength={320}
                 />
               </svg>
             )}
-            {mark === "crossed" && (
-              <svg className="tkt-strike" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M0,6 L100,6" pathLength={100} />
-              </svg>
-            )}
+            {mark === "crossed" &&
+              lineRects.map((r, i) => (
+                <svg
+                  key={i}
+                  className="tkt-strike"
+                  style={{ left: r.left - 4, top: r.top, width: r.width + 12, height: r.height }}
+                  viewBox="0 0 100 12"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path d="M0,6 L100,6" pathLength={100} style={{ animationDelay: `${i * 0.16}s` }} />
+                </svg>
+              ))}
           </span>
           <span
             className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[8.5px] uppercase tracking-wider ${TAG_STYLE[tag]}`}
