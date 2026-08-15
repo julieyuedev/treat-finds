@@ -63,7 +63,7 @@ export default async function SpinPage() {
       <header className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h1 className="tkt-outline font-slab text-[25px] tracking-[0.06em] sm:text-4xl">WHAT SHOULD I GET?</h1>
         <Link href="/" className="font-mono text-[11px] uppercase tracking-widest text-tkt-deep/60 underline decoration-dotted hover:text-tkt-deep">
-          back to digest
+          back to the ticket
         </Link>
       </header>
       <div className="tkt-stage">
