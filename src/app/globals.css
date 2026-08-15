@@ -336,12 +336,15 @@ html {
   }
   /* One bright berry button, cap and side the same red; depth comes only
      from thin edge shading, not a darker body or drop shadow. */
+  /* Rounded-square cap, not a stadium: seen from the front and a little
+     above, the bottom edges carry more curve than the top, fullest at the
+     front middle. */
   .prt-btn::before {
     content: "";
     position: absolute;
     inset: 4px 0 0;
     background: #e34a6f;
-    border-radius: 0 0 50% 50% / 0 0 6px 6px;
+    border-radius: 4px 4px 11px 11px / 3px 3px 9px 9px;
     box-shadow: inset 0 -2px 0 rgba(179, 74, 102, 0.5), inset 2px 0 0 rgba(179, 74, 102, 0.25),
       inset -2px 0 0 rgba(179, 74, 102, 0.25);
   }
@@ -349,8 +352,8 @@ html {
     content: "";
     position: absolute;
     inset: 0 0 auto;
-    height: 9px;
-    border-radius: 9999px;
+    height: 10px;
+    border-radius: 8px 8px 10px 10px / 6px 6px 8px 8px;
     background: #e34a6f;
     border: 1.5px solid rgba(179, 74, 102, 0.5);
     transition: transform 0.1s;
@@ -369,14 +372,14 @@ html {
     position: absolute;
     inset: 2px 0 0;
     background: #c78a9d;
-    border-radius: 0 0 50% 50% / 0 0 2px 2px;
+    border-radius: 2px 2px 4px 4px / 1px 1px 3px 3px;
   }
   .prt-led::after {
     content: "";
     position: absolute;
     inset: 0 0 auto;
     height: 4px;
-    border-radius: 9999px;
+    border-radius: 3px 3px 4px 4px / 2px 2px 3px 3px;
     background: #d69cae;
   }
   .prt-bubble {
@@ -524,7 +527,7 @@ html {
     position: relative;
     width: 100%;
     max-width: 380px;
-    background: #fff6cf;
+    background: #fff4ea;
     background-image: radial-gradient(rgba(179, 74, 102, 0.05) 1px, transparent 1.4px);
     background-size: 14px 14px;
     padding: 20px 20px 16px;
