@@ -103,8 +103,8 @@ export function Printer({ picks }: { picks: Pick[] }) {
       </button>
 
       <p className="max-w-xs rounded-lg bg-white/70 px-3 py-1.5 text-center text-xs text-tkt-deep/80">
-        Prints one of the {picks.length} treats from the latest run. Things already served are left
-        out.
+        Prints one of the {picks.length} treats from the order ticket. Things already served are
+        left out.
       </p>
     </div>
   );
