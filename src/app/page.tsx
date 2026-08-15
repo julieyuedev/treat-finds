@@ -119,7 +119,7 @@ export default async function Home() {
                   <span className="tkt-sparkle right-6 top-4 text-[8px]" aria-hidden="true">✦</span>
                   <span className="tkt-sparkle left-10 top-7 text-[7px]" aria-hidden="true">✧</span>
                   <div className="tkt-outline font-slab text-[22px] tracking-[0.08em]">TREAT RADAR</div>
-                  <div className="mt-1 text-[10px] tracking-[0.14em] text-tkt-deep/80">order for: jellie</div>
+                  <div className="mt-1 text-[10px] tracking-[0.14em] text-tkt-deep/80">order for: Jellie</div>
                   <div className="mt-0.5 text-[9.5px] uppercase tracking-[0.18em] text-tkt-faint">
                     Austin, Texas · {prettyDate} · order #{orderNo}
                   </div>
