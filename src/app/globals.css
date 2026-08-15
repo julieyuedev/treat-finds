@@ -406,8 +406,22 @@ body {
     overflow: hidden;
     max-height: 0;
     pointer-events: none;
-    transform: perspective(900px) rotateX(5deg);
+    transform: perspective(900px) rotateX(6deg);
     transform-origin: top center;
+  }
+  /* The slot lip casts a shadow onto the paper as it exits: a soft band
+     pinned at the mouth that the paper slides through. This is what gives
+     the sheet its thickness. */
+  .prt-out::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 205px;
+    height: 15px;
+    z-index: 5;
+    background: linear-gradient(rgba(179, 74, 102, 0.32), rgba(179, 74, 102, 0));
   }
   .prt-out--feeding {
     animation: prt-window 1.56s steps(13, end) both;
