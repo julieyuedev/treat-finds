@@ -107,12 +107,14 @@ export default async function Home() {
                     <p className="mt-2">circle what looks good. cross out what&apos;s been served.</p>
                     <p className="mt-4">- the robot</p>
                   </div>
+                  {/* Own flex child, so justify-between floats the tag up
+                      and away from the flip hint pinned at the bottom. */}
                   <div className="text-center">
                     <span className="inline-block -rotate-6 rounded-md border-2 border-dashed border-tkt-line px-2 py-1 text-[8.5px] uppercase tracking-[0.2em] text-tkt-faint">
                       no refunds · treats only ✦
                     </span>
-                    <p className="mt-2 text-[8.5px] uppercase tracking-[0.18em] text-tkt-faint/80">tap to flip back</p>
                   </div>
+                  <p className="text-center text-[8.5px] uppercase tracking-[0.18em] text-tkt-faint/80">tap to flip back</p>
                 </div>
               }
             >

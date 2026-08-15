@@ -229,6 +229,9 @@ body {
   /* ------------------------------------------------------------------ */
   .prt {
     position: relative;
+    /* Above the note overlay: the printed ticket drapes over the napkin,
+       never under it. */
+    z-index: 1;
     width: min(320px, 86vw);
     transform: rotate(-0.6deg);
     filter: drop-shadow(0 2px 0 rgba(179, 74, 102, 0.18))
@@ -270,28 +273,58 @@ body {
     box-shadow: inset 0 2px 0 rgba(42, 27, 61, 0.25);
   }
   /* The button is a short cylinder seen at the same oblique angle as the
-     top face: an ellipse cap with a solid side under it. */
-  /* Top-front view: the cap is a shallow ellipse and most of what you see
-     is the cylinder's side below it. No rotation. */
+     top face: an ellipse cap with a solid side under it. The side is its
+     own layer whose top edge sits at the cap's widest line — an offset
+     box-shadow pill leaves a pinch of background showing where the two
+     curves meet, so cap and base wouldn't connect seamlessly. */
   .prt-btn {
+    position: relative;
     width: 26px;
+    height: 16px;
+    padding: 0;
+    border: none;
+    background: none;
+  }
+  .prt-btn::before {
+    content: "";
+    position: absolute;
+    inset: 5px 0 0;
+    background: #b34a66;
+    border-radius: 0 0 50% 50% / 0 0 6px 6px;
+  }
+  .prt-btn::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
     height: 11px;
     border-radius: 9999px;
     background: #e34a6f;
     border: 2px solid #b34a66;
-    box-shadow: 0 5px 0 #b34a66;
-    transition: transform 0.1s, box-shadow 0.1s;
+    transition: transform 0.1s;
   }
-  .prt-btn:active {
+  .prt-btn:active::after {
     transform: translateY(3px);
-    box-shadow: 0 2px 0 #b34a66;
   }
+  /* Same cap-over-side construction as the button, in miniature. */
   .prt-led {
+    position: relative;
     width: 9px;
+    height: 6px;
+  }
+  .prt-led::before {
+    content: "";
+    position: absolute;
+    inset: 2px 0 0;
+    background: #c78a9d;
+    border-radius: 0 0 50% 50% / 0 0 2px 2px;
+  }
+  .prt-led::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
     height: 4px;
     border-radius: 9999px;
     background: #d69cae;
-    box-shadow: 0 2px 0 #c78a9d;
   }
   .prt-bubble {
     position: absolute;
@@ -352,8 +385,8 @@ body {
   .prt-out--feeding .prt-receipt {
     animation: prt-slide 1.56s steps(13, end) both;
   }
-  /* Serrated tear is cut into the receipt itself with a mask, so there is
-     no separate strip to flash as a bar mid-animation. */
+  /* Bottom tear is the same dashed rose line as the order ticket's tear
+     edges — the two paper props should read as coming from one world. */
   .prt-receipt {
     width: 230px;
     margin: 0 auto;
@@ -361,13 +394,10 @@ body {
     background: #fffbf7;
     border-left: 2px dashed #f0a8c0;
     border-right: 2px dashed #f0a8c0;
+    border-bottom: 2px dashed #f0a8c0;
     background-image: radial-gradient(rgba(179, 74, 102, 0.05) 1px, transparent 1.4px);
     background-size: 14px 14px;
     padding: 12px 14px 12px;
-    -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat,
-      conic-gradient(from 135deg at 50% 0, #000 90deg, transparent 90.5deg) bottom / 12px 7px repeat-x;
-    mask: linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat,
-      conic-gradient(from 135deg at 50% 0, #000 90deg, transparent 90.5deg) bottom / 12px 7px repeat-x;
   }
   @keyframes prt-window {
     from {

@@ -97,24 +97,23 @@ export function Printer({ picks }: { picks: Pick[] }) {
         </div>
       </div>
 
-      {/* The napkin stays on the counter either way; dismissing only wipes
-          the writing off it. */}
-      <div
-        onClick={note ? hideNote : undefined}
-        role={note ? "button" : undefined}
-        tabIndex={note ? 0 : undefined}
-        onKeyDown={note ? (e) => { if (e.key === "Enter" || e.key === " ") hideNote(); } : undefined}
-        title={note ? "Hide note" : undefined}
-        className={`relative mt-2 w-full max-w-xs rounded-lg bg-white/70 px-3 text-center text-xs text-tkt-deep/80 ${
-          note ? "prt-note cursor-pointer py-1.5" : "h-9"
-        }`}
-      >
+      {/* Fixed-height slot the note floats over: X-ing the note out leaves
+          bare gingham, and nothing below reflows because the slot keeps its
+          size either way. */}
+      <div className="relative mt-2 h-11 w-full max-w-xs">
         {note && (
-          <>
+          <div
+            onClick={hideNote}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") hideNote(); }}
+            title="Hide note"
+            className="prt-note absolute inset-x-0 top-0 cursor-pointer rounded-lg bg-white/70 px-3 py-1.5 text-center text-xs text-tkt-deep/80"
+          >
             Press the button on the machine. Prints one of the {picks.length} treats the radar has
             found.
             <span className="tkt-stamp-x" aria-hidden="true" />
-          </>
+          </div>
         )}
       </div>
     </div>
