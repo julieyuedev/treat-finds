@@ -74,14 +74,13 @@ export function Printer({ picks }: { picks: Pick[] }) {
               <div className="border-b border-dashed border-tkt-line pb-1.5 text-center text-[8.5px] uppercase tracking-[0.2em] text-tkt-faint">
                 order up!
               </div>
-              <div className="mx-auto mt-3 grid h-14 w-14 place-items-center rounded-full bg-tkt-line/40 text-3xl">
+              <div className="mx-auto mt-2.5 grid h-12 w-12 place-items-center rounded-full bg-tkt-line/40 text-2xl">
                 <span aria-hidden="true">{current.emoji}</span>
               </div>
-              <p className="mt-2.5 text-center font-slab text-[16px] leading-tight text-tkt-deep">{current.name}</p>
-              <p className="mt-1.5 text-center text-[10.5px] leading-snug text-tkt-deep/75">{current.blurb}</p>
-              <p className="mt-2.5 text-center text-[9px] uppercase tracking-[0.16em] text-tkt-faint">{current.source}</p>
+              <p className="mt-2 text-center font-slab text-[16px] leading-tight text-tkt-deep">{current.name}</p>
+              <p className="mt-2 text-center text-[9px] uppercase tracking-[0.16em] text-tkt-faint">{current.source}</p>
               <div
-                className="mx-auto mb-0 mt-3 h-7 w-32 opacity-80"
+                className="mx-auto mb-0 mt-2.5 h-6 w-28 opacity-80"
                 style={{
                   background:
                     "repeating-linear-gradient(90deg, #b34a66 0 2px, transparent 2px 5px, #b34a66 5px 6px, transparent 6px 10px)",

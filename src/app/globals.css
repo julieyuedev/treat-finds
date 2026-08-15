@@ -388,7 +388,7 @@ body {
   /* Bottom tear is the same dashed rose line as the order ticket's tear
      edges — the two paper props should read as coming from one world. */
   .prt-receipt {
-    width: 230px;
+    width: 205px;
     margin: 0 auto;
     filter: drop-shadow(0 3px 6px rgba(179, 74, 102, 0.18));
     background: #fffbf7;
