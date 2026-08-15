@@ -210,14 +210,15 @@ export function TicketItem({
         <span className="flex shrink-0 items-center gap-2.5">
           <button
             onClick={() => {
-              if (ate) return;
-              setAte(true);
-              setEats((n) => n + 1);
-              window.localStorage.setItem(`tkt-eat-${name}`, "1");
-              post("/api/items/eat", { name });
+              const next = !ate;
+              setAte(next);
+              setEats((n) => Math.max(0, n + (next ? 1 : -1)));
+              if (next) window.localStorage.setItem(`tkt-eat-${name}`, "1");
+              else window.localStorage.removeItem(`tkt-eat-${name}`);
+              post("/api/items/eat", next ? { name } : { name, undo: true });
             }}
             aria-pressed={ate}
-            title={ate ? "You'd eat this" : "Tap if you'd eat this"}
+            title={ate ? "Tap to take it back" : "Tap if you'd eat this"}
             className={`font-mono text-[10px] transition ${ate ? "text-mint" : "text-tkt-faint hover:text-tkt-deep"}`}
           >
             ✓{eats > 0 ? ` ${eats}` : ""} would eat
