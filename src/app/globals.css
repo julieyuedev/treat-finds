@@ -264,22 +264,24 @@ body {
   /* The button is a short cylinder seen at the same oblique angle as the
      top face: an ellipse cap with a solid side under it. */
   .prt-btn {
-    width: 30px;
-    height: 15px;
+    width: 26px;
+    height: 18px;
     border-radius: 9999px;
     background: #e34a6f;
     border: 2px solid #b34a66;
-    box-shadow: 0 4px 0 #b34a66;
+    box-shadow: 0 3px 0 #b34a66;
+    transform: rotate(7deg);
     transition: transform 0.1s, box-shadow 0.1s;
   }
   .prt-btn:active {
-    transform: translateY(3px);
+    transform: rotate(7deg) translateY(2px);
     box-shadow: 0 1px 0 #b34a66;
   }
   .prt-led {
     width: 9px;
-    height: 5px;
+    height: 6px;
     border-radius: 9999px;
+    transform: rotate(7deg);
     background: #d69cae;
   }
   .prt-bubble {

@@ -23,8 +23,10 @@ function artFor(name: string, hook: string): string {
 }
 
 export default async function SpinPage() {
-  const digest = await prisma.digest.findFirst({ orderBy: { runDate: "desc" } });
-  const candidates = ((digest?.candidates as unknown as Candidate[]) ?? []).filter(Boolean);
+  // The printer draws from EVERY run's candidates, not just the current
+  // ticket: two un-crossed treats is a boring gacha. Deduped by normalized
+  // name, newest run wins.
+  const digests = await prisma.digest.findMany({ orderBy: { runDate: "desc" } });
 
   const norm = (s: string) => s.toLowerCase().split(/\s+/).filter(Boolean).join(" ");
   const produced = new Set(
@@ -36,9 +38,19 @@ export default async function SpinPage() {
     ).map((i) => i.normalizedName),
   );
 
+  const seen = new Set<string>();
+  const candidates: Candidate[] = [];
+  for (const d of digests) {
+    for (const c of ((d.candidates as unknown as Candidate[]) ?? []).filter(Boolean)) {
+      const k = norm(c.name);
+      if (seen.has(k) || produced.has(k)) continue;
+      seen.add(k);
+      candidates.push(c);
+    }
+  }
+
   // Already-filmed items are excluded: the point is deciding what's next.
   const picks: Pick[] = candidates
-    .filter((c) => !produced.has(norm(c.name)))
     .map((c) => ({
       name: c.name,
       source: (c.sources?.[0] ?? "unknown").replace(/\s*\(ig\)\s*$/i, ""),

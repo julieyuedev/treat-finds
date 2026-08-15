@@ -88,8 +88,8 @@ export function Printer({ picks }: { picks: Pick[] }) {
       </div>
 
       <p className="mt-2 max-w-xs rounded-lg bg-white/70 px-3 py-1.5 text-center text-xs text-tkt-deep/80">
-        Press the button on the machine. Prints one of the {picks.length} treats from the order
-        ticket; things already served are left out.
+        Press the button on the machine. Prints one of the {picks.length} treats the radar has
+        found; things already served are left out.
       </p>
     </div>
   );
