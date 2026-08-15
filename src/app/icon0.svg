@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 88">
   <style>
-    .paper { fill: #ffeee2; stroke: #e34a6f; }
+    .paper { fill: #fff4ea; stroke: #e34a6f; }
     .r1 { fill: #b34a66; }
     .r2 { fill: #f0a8c0; }
     .r3 { fill: #f0a8c0; }
@@ -8,11 +8,11 @@
     .bar { fill: #b34a66; }
     @media (prefers-color-scheme: dark) {
       .paper { fill: #e34a6f; stroke: #e34a6f; }
-      .r1 { fill: #ffeee2; }
+      .r1 { fill: #fff4ea; }
       .r2 { fill: #ffc93c; }
-      .r3 { fill: #ffeee2; }
-      .tear { stroke: #ffeee2; }
-      .bar { fill: #ffeee2; }
+      .r3 { fill: #fff4ea; }
+      .tear { stroke: #fff4ea; }
+      .bar { fill: #fff4ea; }
     }
   </style>
   <path class="paper" d="M12 4 h28 a8 8 0 0 1 8 8 v36 a6 6 0 0 0 0 12 v16 a8 8 0 0 1 -8 8 h-28 a8 8 0 0 1 -8 -8 v-16 a6 6 0 0 0 0 -12 v-36 a8 8 0 0 1 8 -8 z" stroke-width="5" stroke-linejoin="round"/>

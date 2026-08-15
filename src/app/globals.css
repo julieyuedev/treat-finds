@@ -90,7 +90,7 @@ body {
      holes cut border + paper together and the stripes show through. */
   .tkt-body {
     display: flex;
-    background: #ffeee2;
+    background: #fff4ea;
     border: 2px solid #f0a8c0;
     -webkit-mask:
       radial-gradient(circle 11px at 0 0, transparent 11px, #000 11.6px) top left / 50.4% 50.4% no-repeat,
@@ -145,7 +145,7 @@ body {
 
   /* Outlined display type, like the reference's MOVIE NIGHT. */
   .tkt-outline {
-    color: #ffeee2;
+    color: #fff4ea;
     -webkit-text-stroke: 1.6px #e34a6f;
     paint-order: stroke fill;
   }
@@ -235,7 +235,7 @@ body {
     align-items: center;
     justify-content: space-between;
     padding: 14px 18px;
-    background: #ffeee2;
+    background: #fff4ea;
     border: 2px solid #f0a8c0;
     border-bottom: none;
     border-radius: 22px 22px 0 0;
@@ -305,7 +305,7 @@ body {
     width: 230px;
     margin: 0 auto;
     filter: drop-shadow(0 3px 6px rgba(179, 74, 102, 0.18));
-    background: #fff6ec;
+    background: #fffbf7;
     border-left: 2px dashed #f0a8c0;
     border-right: 2px dashed #f0a8c0;
     background-image: radial-gradient(rgba(179, 74, 102, 0.05) 1px, transparent 1.4px);
@@ -316,7 +316,7 @@ body {
     width: 230px;
     margin: 0 auto;
     height: 10px;
-    background: #fff6ec;
+    background: #fffbf7;
     -webkit-mask: linear-gradient(#000 0 0) top / 100% 4px no-repeat,
       conic-gradient(from 135deg at 50% 0, #000 90deg, transparent 90.5deg) top / 12px 100% repeat-x;
     mask: linear-gradient(#000 0 0) top / 100% 4px no-repeat,
