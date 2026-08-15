@@ -78,9 +78,9 @@ export function SignLine() {
               onKeyDown={(e) => {
                 if (e.key === "Enter") submit();
               }}
-              placeholder="✗ your initials"
+              placeholder="✗ initials"
               aria-label="Sign with your initials (2-3 letters)"
-              className="tkt-hand w-[86px] bg-transparent text-[13px] text-tkt-deep placeholder:text-tkt-faint/70 focus:outline-none"
+              className="tkt-hand w-[92px] bg-transparent text-[13px] text-tkt-deep placeholder:text-tkt-faint/70 focus:outline-none"
             />
             <button
               onClick={submit}
