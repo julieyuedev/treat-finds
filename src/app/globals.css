@@ -175,13 +175,13 @@ body {
      glyph, so it sits dead-center in the circle on every platform. */
   .tkt-stamp-x {
     position: absolute;
-    top: -9px;
-    right: -9px;
-    width: 18px;
-    height: 18px;
+    top: -7px;
+    right: -7px;
+    width: 14px;
+    height: 14px;
     border-radius: 9999px;
-    border: 1.5px solid rgba(227, 74, 111, 0.6);
-    background: #fff;
+    border: 1px solid rgba(227, 74, 111, 0.35);
+    background: rgba(255, 255, 255, 0.9);
   }
   .tkt-stamp-x::before,
   .tkt-stamp-x::after {
@@ -189,10 +189,10 @@ body {
     position: absolute;
     left: 50%;
     top: 50%;
-    width: 8px;
-    height: 1.5px;
+    width: 6px;
+    height: 1.2px;
     border-radius: 1px;
-    background: #e34a6f;
+    background: rgba(227, 74, 111, 0.55);
   }
   .tkt-stamp-x::before {
     transform: translate(-50%, -50%) rotate(45deg);
