@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 // the runner bearer token for testing.
 async function dispatch(): Promise<NextResponse> {
   const webhookUrl = process.env.DISCORD_WEBHOOK_URL;
-  const appBaseUrl = process.env.APP_BASE_URL ?? "https://treats.julzcreations.com";
+  const appBaseUrl = process.env.APP_BASE_URL ?? "https://treats-radar.treatswithjellie.com";
   if (!webhookUrl) {
     return NextResponse.json({ error: "discord_not_configured" }, { status: 500 });
   }

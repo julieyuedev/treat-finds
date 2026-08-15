@@ -17,7 +17,7 @@ from bs4 import BeautifulSoup
 GRAPH_BASE = "https://graph.facebook.com/v21.0"
 PLACES_NEARBY = "https://maps.googleapis.com/maps/api/place/nearbysearch/json"
 
-_UA = "Mozilla/5.0 (compatible; TreatRadar/0.1; +https://treats.julzcreations.com)"
+_UA = "Mozilla/5.0 (compatible; TreatsRadar/0.1; +https://treats-radar.treatswithjellie.com)"
 _MAX_TEXT = 12000
 
 
