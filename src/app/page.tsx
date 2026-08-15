@@ -61,8 +61,9 @@ export default async function Home() {
   const eatCounts = new Map(eatRows.map((r) => [r.n, Number(r.c)]));
 
   // The stub number counts order tickets, not treats. Julie reset it to 1 on
-  // 2026-08-12's digest, so only tickets from that date forward count.
-  const orderCount = await prisma.digest.count({ where: { runDate: { gte: new Date("2026-08-12") } } });
+  // 2026-08-15's digest (nothing filmed before then), so only tickets from
+  // that date forward count.
+  const orderCount = await prisma.digest.count({ where: { runDate: { gte: new Date("2026-08-15") } } });
 
   const runDate = digest?.runDate.toISOString().slice(0, 10) ?? "";
   const orderNo = runDate.replaceAll("-", "");
