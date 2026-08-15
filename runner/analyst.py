@@ -145,13 +145,19 @@ _DIGEST_TOOL = {
                         "why": {
                             "type": "string",
                             "description": (
-                                "3-5 sentences, written for the VIEWER, not for Julie. Say what "
-                                "the thing actually is, what's strange or interesting about it, "
-                                "and why it's worth a trip. Write like a friend who just found it "
-                                "and is telling you about it: specific, a little funny, no "
-                                "marketing voice. Never mention Julie, her ratings, verdicts, or past decisions. Never mention pillars, slots, weirdness scores, "
-                                "cooldowns, the Manila or travel test, or any other internal "
-                                "ranking machinery - the reader has no idea those exist."
+                                "A receipt-style fact block: 2-4 lines separated by newlines, each "
+                                "formatted 'Label: value'. Labels, in this order, exactly: "
+                                "'What' (one plain sentence saying what the thing is), "
+                                "'Spotted' (where the radar saw it: the account name, or '2 feeds "
+                                "this week'), 'Get it' (chain or store, plus rough price ONLY if a "
+                                "source post shows one), 'Ends' (ONLY when a real end date or "
+                                "limited window is stated; otherwise omit the line entirely). "
+                                "Values are flat and deadpan, claim nothing the source posts do not "
+                                "show, and skip any line that cannot be backed up. Never mention "
+                                "Julie, her ratings, verdicts, or past decisions. Never mention "
+                                "pillars, slots, weirdness scores, cooldowns, the travel test, or "
+                                "any other internal ranking machinery - the reader has no idea "
+                                "those exist."
                             ),
                         },
                     },

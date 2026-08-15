@@ -213,7 +213,29 @@ export function TicketItem({
 
       {open && (
         <div className="pt-2">
-          {why && <p className="font-sans text-[11.5px] leading-relaxed text-tkt-deep/80">{why}</p>}
+          {why &&
+            (() => {
+              const lines = why.split("\n").map((l) => l.trim()).filter(Boolean);
+              const facts = lines.map((l) => {
+                const m = l.match(/^(What|Spotted|Get it|Ends):\s*(.+)$/i);
+                return m ? { k: m[1].toLowerCase(), v: m[2] } : null;
+              });
+              if (facts.length > 0 && facts.every(Boolean)) {
+                return (
+                  <dl className="space-y-1">
+                    {(facts as { k: string; v: string }[]).map((f, i) => (
+                      <div key={i} className="flex gap-2">
+                        <dt className="w-14 shrink-0 pt-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-tkt-faint">
+                          {f.k}
+                        </dt>
+                        <dd className="min-w-0 font-sans text-[11.5px] leading-snug text-tkt-deep/80">{f.v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                );
+              }
+              return <p className="font-sans text-[11.5px] leading-relaxed text-tkt-deep/80">{why}</p>;
+            })()}
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
             <button
               onClick={() => {
