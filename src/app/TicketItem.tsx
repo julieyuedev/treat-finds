@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 export type TicketTag = "new" | "limited" | "season" | "consensus";
 
@@ -23,8 +24,9 @@ type Mark = "none" | "circled" | "crossed";
  * play. The server calls behind cross-off and rating only stick for Julie's
  * signed-in session — a visitor's cross-off never benches a venue, and a
  * visitor's rating lands in VisitorVote, not in her taste calibration.
- * "more" expands to the photo, the description, and the lameness rating, so
- * the ticket face stays a receipt.
+ * "more" opens a sticky-note memo overlay (bottom sheet on phones) with the
+ * fact block and ratings, so the ticket face stays a receipt and never
+ * changes size.
  */
 export function TicketItem({
   name,
@@ -73,6 +75,19 @@ export function TicketItem({
     }
     setAte(window.localStorage.getItem(`tkt-eat-${name}`) === "1");
   }, [name, produced, lameness]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [open]);
 
   useLayoutEffect(() => {
     if (mark === "none") {
@@ -203,17 +218,30 @@ export function TicketItem({
       <div className="mt-1 flex items-center justify-between">
         <span className="min-w-0 truncate font-mono text-[9px] uppercase tracking-[0.16em] text-tkt-faint">{source}</span>
         <button
-          onClick={() => setOpen((v) => !v)}
+          onClick={() => setOpen(true)}
           aria-expanded={open}
           className="font-mono text-[10px] text-tkt-faint underline decoration-dotted hover:text-tkt-deep"
         >
-          {open ? "less −" : "more +"}
+          more +
         </button>
       </div>
 
-      <div className={`tkt-drop ${open ? "tkt-drop--open" : ""}`}>
-        <div className="min-h-0 overflow-hidden">
-        <div className="pt-2">
+      {open &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className="tkt-memo-layer"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${name} details`}
+            onClick={() => setOpen(false)}
+          >
+            <div className="tkt-memo" onClick={(e) => e.stopPropagation()}>
+              <span className="tkt-memo-tape" aria-hidden="true" />
+              <button className="tkt-stamp-x" aria-label="Close" onClick={() => setOpen(false)} />
+              <p className="pr-4 font-slab text-[16px] leading-tight text-tkt-deep">{name}</p>
+              <p className="mt-1 font-mono text-[10.5px] leading-snug text-tkt-deep/75">{line}</p>
+              <div className="mt-3">
           {why &&
             (() => {
               const lines = why.split("\n").map((l) => l.trim()).filter(Boolean);
@@ -290,9 +318,11 @@ export function TicketItem({
               );
             })}
           </div>
-        </div>
-        </div>
-      </div>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }
