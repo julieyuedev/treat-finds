@@ -66,9 +66,10 @@ export function Printer({ picks }: { picks: Pick[] }) {
           <div className="mt-1 text-center font-mono text-[8.5px] uppercase tracking-[0.2em] text-tkt-deep/45">
             {printing ? "printing…" : current ? "order printed" : "ready"}
           </div>
-          <div className="relative mt-3">
-            <div className="prt-slot" />
-            {current && (
+          <div className="prt-mouth mt-3">
+            <div className="relative">
+              <div className="prt-slot" />
+              {current && (
           <div key={run} className={`prt-out ${printing || current ? "prt-out--feeding" : ""}`} aria-live="polite">
             <div className="prt-receipt font-mono">
               <div className="border-b border-dashed border-tkt-line pb-1.5 text-center text-[8.5px] uppercase tracking-[0.2em] text-tkt-faint">
@@ -90,9 +91,10 @@ export function Printer({ picks }: { picks: Pick[] }) {
               <div className="pb-1" />
             </div>
               </div>
-            )}
+              )}
+            </div>
           </div>
-          <div className="h-9" aria-hidden="true" />
+          <div className="h-6" aria-hidden="true" />
         </div>
       </div>
 
