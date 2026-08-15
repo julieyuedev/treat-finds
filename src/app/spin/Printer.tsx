@@ -97,18 +97,26 @@ export function Printer({ picks }: { picks: Pick[] }) {
         </div>
       </div>
 
-      {note && (
-        <button
-          type="button"
-          onClick={hideNote}
-          title="Hide note"
-          className="prt-note relative mt-2 max-w-xs rounded-lg bg-white/70 px-3 py-1.5 text-center text-xs text-tkt-deep/80"
-        >
-          Press the button on the machine. Prints one of the {picks.length} treats the radar has
-          found.
-          <span className="tkt-stamp-x" aria-hidden="true" />
-        </button>
-      )}
+      {/* The napkin stays on the counter either way; dismissing only wipes
+          the writing off it. */}
+      <div
+        onClick={note ? hideNote : undefined}
+        role={note ? "button" : undefined}
+        tabIndex={note ? 0 : undefined}
+        onKeyDown={note ? (e) => { if (e.key === "Enter" || e.key === " ") hideNote(); } : undefined}
+        title={note ? "Hide note" : undefined}
+        className={`relative mt-2 w-full max-w-xs rounded-lg bg-white/70 px-3 text-center text-xs text-tkt-deep/80 ${
+          note ? "prt-note cursor-pointer py-1.5" : "h-9"
+        }`}
+      >
+        {note && (
+          <>
+            Press the button on the machine. Prints one of the {picks.length} treats the radar has
+            found.
+            <span className="tkt-stamp-x" aria-hidden="true" />
+          </>
+        )}
+      </div>
     </div>
   );
 }
