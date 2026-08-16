@@ -90,6 +90,7 @@ export function Printer({ picks }: { picks: Pick[] }) {
           <div className="prt-mouth mt-3">
             <div className="relative">
               <div className="prt-slot" />
+              <div className="prt-slot-lip" aria-hidden="true" />
               {current && (
           <div key={run} className={`prt-out ${printing || current ? "prt-out--feeding" : ""}`} aria-live="polite">
             <div className="prt-curl">

@@ -269,7 +269,7 @@ export function TicketItem({
             <div className="tkt-memo" onClick={(e) => e.stopPropagation()}>
               <span className="tkt-memo-tape" aria-hidden="true" />
               <button className="tkt-stamp-x" aria-label="Close" onClick={() => setOpen(false)} />
-              <p className="tkt-hilite w-fit max-w-full pr-4 font-slab text-[16px] leading-tight text-tkt-deep">{name}</p>
+              <p className="pr-4 font-slab text-[16px] leading-tight text-tkt-deep">{name}</p>
               <p className="mt-1 font-mono text-[10.5px] leading-snug text-tkt-deep/75">{line}</p>
               <div className="mt-3">
           {why &&
@@ -284,7 +284,11 @@ export function TicketItem({
                   <dl className="space-y-1">
                     {(facts as { k: string; v: string }[]).map((f, i) => (
                       <div key={i} className="flex gap-2">
-                        <dt className="w-14 shrink-0 pt-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-tkt-faint">
+                        <dt
+                          className={`w-14 shrink-0 pt-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-tkt-faint ${
+                            f.k === "spotted" || f.k === "get it" ? "tkt-hilite w-fit min-w-[3.5rem] text-[#8a6a10]" : ""
+                          }`}
+                        >
                           {f.k}
                         </dt>
                         <dd className="min-w-0 font-sans text-[11.5px] leading-snug text-tkt-deep/80">{f.v}</dd>
