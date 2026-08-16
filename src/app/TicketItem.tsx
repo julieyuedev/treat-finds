@@ -269,7 +269,7 @@ export function TicketItem({
             <div className="tkt-memo" onClick={(e) => e.stopPropagation()}>
               <span className="tkt-memo-tape" aria-hidden="true" />
               <button className="tkt-stamp-x" aria-label="Close" onClick={() => setOpen(false)} />
-              <p className="pr-4 font-slab text-[16px] leading-tight text-tkt-deep">{name}</p>
+              <p className="tkt-hilite w-fit max-w-full pr-4 font-slab text-[16px] leading-tight text-tkt-deep">{name}</p>
               <p className="mt-1 font-mono text-[10.5px] leading-snug text-tkt-deep/75">{line}</p>
               <div className="mt-3">
           {why &&
