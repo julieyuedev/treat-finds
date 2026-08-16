@@ -185,13 +185,13 @@ export function TicketItem({
         title={
           mark === "crossed" ? "Tap to clear" : "Tap to circle, double-tap to cross off"
         }
-        className="relative block w-full text-left"
+        className="group relative block w-full text-left"
       >
         <span className="flex items-baseline justify-between gap-2">
           <span
             ref={nameRef}
             className={`relative font-slab text-[15px] leading-tight transition-colors ${
-              mark === "crossed" ? "text-tkt-faint" : "text-tkt-deep"
+              mark === "crossed" ? "text-tkt-faint" : "text-tkt-deep group-hover:text-berry"
             }`}
           >
             {name}

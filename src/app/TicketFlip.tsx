@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
 /**
@@ -26,19 +25,13 @@ export function TicketFlip({ children, back, count }: { children: ReactNode; bac
     >
       <span className="tkt-vertical text-[9px] uppercase text-tkt-deep">fresh finds ✦</span>
       <span className="tkt-hilite tkt-outline font-slab text-xl">{count}</span>
-      <Link
-        href="/spin"
-        aria-label="Scan the barcode: spin for a random treat"
-        title="scan me"
-        className="tkt-barcode-v block transition-opacity hover:opacity-100"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <svg viewBox="0 0 20 84" width="20" height="84" aria-hidden="true">
+      <span className="tkt-barcode-v block" title="Flip the ticket over" aria-hidden="true">
+        <svg viewBox="0 0 20 84" width="20" height="84">
           {[0, 5, 11, 17, 25, 30, 36, 44, 49, 57, 62, 68, 76, 81].map((y, i) => (
             <rect key={y} x="0" y={y} width="20" height={i % 3 === 1 ? 1.6 : i % 3 === 2 ? 2.4 : 3.2} fill="#4a1230" />
           ))}
         </svg>
-      </Link>
+      </span>
     </div>
   );
 
