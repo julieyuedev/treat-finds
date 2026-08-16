@@ -351,7 +351,7 @@ html {
   .prt-label {
     position: absolute;
     left: 12px;
-    top: 10px;
+    top: 15px;
     transform: rotate(-6deg);
     padding: 1.5px 5px;
     background: rgba(255, 201, 60, 0.55);

@@ -62,7 +62,7 @@ export function Printer({ picks }: { picks: Pick[] }) {
         <span className="prt-sparkle left-8 -top-5 text-[8px]" aria-hidden="true">✧</span>
         <div className="prt-top">
           <svg className="prt-vents" viewBox="0 0 60 17" aria-hidden="true">
-            {[0, 13.5, 27, 40.5, 54].map((bx) => {
+            {[16, 21.5, 27, 32.5, 38].map((bx) => {
               const cx = 27;
               const tx = cx + (bx - cx) * 0.87;
               return (
