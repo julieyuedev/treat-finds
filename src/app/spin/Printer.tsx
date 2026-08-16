@@ -64,17 +64,12 @@ export function Printer({ picks }: { picks: Pick[] }) {
           <svg className="prt-vents" viewBox="0 0 60 17" aria-hidden="true">
             {[0, 13.5, 27, 40.5, 54].map((bx) => {
               const cx = 27;
-              const tx = cx + (bx - cx) * 0.55;
+              const tx = cx + (bx - cx) * 0.87;
               return (
-                <line
+                <polygon
                   key={bx}
-                  x1={tx + 3}
-                  y1="1.5"
-                  x2={bx + 3}
-                  y2="15.5"
-                  stroke="rgba(214, 125, 142, 0.55)"
-                  strokeWidth="3"
-                  strokeLinecap="round"
+                  points={`${tx + 3 - 1.1},1.5 ${tx + 3 + 1.1},1.5 ${bx + 3 + 1.5},15.5 ${bx + 3 - 1.5},15.5`}
+                  fill="rgba(214, 125, 142, 0.55)"
                 />
               );
             })}
