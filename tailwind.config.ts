@@ -18,7 +18,7 @@ const config: Config = {
         // Counter-ticket palette, lifted from the kawaii admission-ticket
         // reference Julie picked: peach paper, pink line-work, deep rose text.
         tkt: {
-          paper: "#fff0e4",
+          paper: "#fff7ef",
           line: "#d67d8e",
           deep: "#4a1230",
           faint: "#c98b9b",
