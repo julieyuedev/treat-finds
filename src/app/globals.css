@@ -34,7 +34,7 @@ html {
 ::-webkit-scrollbar-thumb {
   background: #d67d8e;
   border-radius: 8px;
-  border: 3px solid #fbe3d8;
+  border: 3px solid #fdece2;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #e34a6f;
