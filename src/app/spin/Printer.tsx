@@ -61,15 +61,23 @@ export function Printer({ picks }: { picks: Pick[] }) {
         <span className="prt-sparkle -right-2 top-8 text-[9px]" aria-hidden="true">✦</span>
         <span className="prt-sparkle left-8 -top-5 text-[8px]" aria-hidden="true">✧</span>
         <div className="prt-top">
-          <svg className="prt-vents" viewBox="0 0 60 17" aria-hidden="true">
+          {/* The slits lean toward the MACHINE's vanishing axis, not their own
+              center: the group sits left of the centerline, so every back end
+              shifts right, the leftmost most, forming a soft parallelogram
+              embedded in the receding top plane. */}
+          <svg className="prt-vents" viewBox="0 0 60 18" aria-hidden="true">
             {[8, 17.5, 27, 36.5, 46].map((bx) => {
-              const cx = 27;
-              const tx = cx + (bx - cx) * 0.55;
+              const tx = bx + 5.8 - (bx - 8) * 0.055;
               return (
-                <polygon
+                <line
                   key={bx}
-                  points={`${tx + 3 - 1.1},1.5 ${tx + 3 + 1.1},1.5 ${bx + 3 + 1.5},15.5 ${bx + 3 - 1.5},15.5`}
-                  fill="rgba(214, 125, 142, 0.55)"
+                  x1={tx + 3}
+                  y1="2.2"
+                  x2={bx + 3}
+                  y2="15.8"
+                  stroke="rgba(214, 125, 142, 0.55)"
+                  strokeWidth="2.7"
+                  strokeLinecap="round"
                 />
               );
             })}
