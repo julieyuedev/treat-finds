@@ -57,6 +57,37 @@ export function Printer({ picks }: { picks: Pick[] }) {
         )}
         <span className="prt-foot left-8" aria-hidden="true" />
         <span className="prt-foot right-8" aria-hidden="true" />
+        <svg className="prt-flan" viewBox="0 0 40 36" aria-hidden="true">
+          <path
+            d="M7 32 q1 -20 13 -20 q12 0 13 20 q-3 3 -13 3 q-10 0 -13 -3 z"
+            fill="#ffc93c"
+            stroke="#e6b53a"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+          <path d="M10 20 q2 -6 10 -6 q8 0 10 6 q-1 3 -4 3 q-2 -2 -4 0 q-2 -2 -4 0 q-2 -2 -4 0 q-3 0 -4 -3 z" fill="#fff7ef" />
+          {printing ? (
+            <g stroke="#4a1230" strokeWidth="1.5" strokeLinecap="round" fill="none">
+              <path d="M13 24 l4 1.5 l-4 1.5" />
+              <path d="M27 24 l-4 1.5 l4 1.5" />
+              <path d="M17.5 30 l5 0" />
+            </g>
+          ) : current ? (
+            <g stroke="#4a1230" strokeWidth="1.6" strokeLinecap="round" fill="none">
+              <path d="M13.5 25.5 q2 -2.5 4 0" />
+              <path d="M22.5 25.5 q2 -2.5 4 0" />
+              <path d="M17 29 q3 3 6 0" />
+            </g>
+          ) : (
+            <g>
+              <circle cx="15.5" cy="25" r="1.7" fill="#4a1230" />
+              <circle cx="24.5" cy="25" r="1.7" fill="#4a1230" />
+              <path d="M18 28.5 q2 2 4 0" stroke="#4a1230" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+            </g>
+          )}
+          <circle cx="11.5" cy="28" r="1.7" fill="#f2b9b3" />
+          <circle cx="28.5" cy="28" r="1.7" fill="#f2b9b3" />
+        </svg>
         <span className="prt-sparkle -left-3 -top-3" aria-hidden="true">✦</span>
         <span className="prt-sparkle -right-2 top-8 text-[9px]" aria-hidden="true">✦</span>
         <span className="prt-sparkle left-8 -top-5 text-[8px]" aria-hidden="true">✧</span>
