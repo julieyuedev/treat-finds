@@ -61,26 +61,20 @@ export function Printer({ picks }: { picks: Pick[] }) {
         <span className="prt-sparkle -right-2 top-8 text-[9px]" aria-hidden="true">✦</span>
         <span className="prt-sparkle left-8 -top-5 text-[8px]" aria-hidden="true">✧</span>
         <div className="prt-top">
-          {/* The slits lean toward the MACHINE's vanishing axis, not their own
-              center: the group sits left of the centerline, so every back end
-              shifts right, the leftmost most, forming a soft parallelogram
-              embedded in the receding top plane. */}
+          {/* Vent slots: shallow rounded holes cut into the top plane. The
+              whole group skews as one parallelogram (a left-of-center patch
+              on a receding surface), each hole darker than the face with an
+              inner shadow at its back edge so it reads as a cutout. */}
           <svg className="prt-vents" viewBox="0 0 60 18" aria-hidden="true">
-            {[8, 17.5, 27, 36.5, 46].map((bx) => {
-              const tx = bx + 5.8 - (bx - 8) * 0.055;
-              return (
-                <line
-                  key={bx}
-                  x1={tx + 3}
-                  y1="2.2"
-                  x2={bx + 3}
-                  y2="15.8"
-                  stroke="rgba(214, 125, 142, 0.55)"
-                  strokeWidth="2.7"
-                  strokeLinecap="round"
-                />
-              );
-            })}
+            <g transform="translate(5 0) skewX(-16)">
+              {[8, 17.5, 27, 36.5, 46].map((x) => (
+                <g key={x}>
+                  <rect x={x} y="3" width="4" height="13" rx="2" fill="rgba(179, 74, 102, 0.38)" />
+                  <rect x={x} y="3" width="4" height="4.5" rx="2" fill="rgba(74, 18, 48, 0.22)" />
+                  <rect x={x + 0.6} y="14.6" width="2.8" height="1.2" rx="0.6" fill="rgba(255, 255, 255, 0.4)" />
+                </g>
+              ))}
+            </g>
           </svg>
           <span className={`prt-led ${printing ? "prt-led--on" : ""}`} aria-hidden="true" />
           <button onClick={print} disabled={printing} aria-label="Print a treat" title="Print a treat" className="prt-btn" />
