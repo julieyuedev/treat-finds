@@ -466,11 +466,11 @@ html {
      of the top face; rides the print chatter for free. */
   .prt-flan {
     position: absolute;
-    left: 37%;
-    top: -22px;
+    left: 36%;
+    top: -26px;
     z-index: 4;
-    width: 40px;
-    height: 36px;
+    width: 48px;
+    height: 44px;
     pointer-events: none;
   }
 
