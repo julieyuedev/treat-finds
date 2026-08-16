@@ -307,16 +307,13 @@ html {
     border-radius: 9px 9px 0 0;
     clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%);
   }
-  .prt-top::after {
-    content: "";
+  .prt-vents {
     position: absolute;
-    left: 30px;
-    top: 13px;
-    width: 44px;
-    height: 18px;
-    background: repeating-linear-gradient(90deg, rgba(214, 125, 142, 0.5) 0 3px, transparent 3px 9px);
-    border-radius: 2px;
-    transform: skewX(-14deg);
+    left: 28px;
+    top: 12px;
+    width: 60px;
+    height: 17px;
+    pointer-events: none;
   }
   /* The machine face carries the same stationery DNA as the ticket paper:
      the dot watermark and a faint custard bloom, so the two objects read

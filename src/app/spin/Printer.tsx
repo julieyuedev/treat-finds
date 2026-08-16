@@ -61,6 +61,24 @@ export function Printer({ picks }: { picks: Pick[] }) {
         <span className="prt-sparkle -right-2 top-8 text-[9px]" aria-hidden="true">✦</span>
         <span className="prt-sparkle left-8 -top-5 text-[8px]" aria-hidden="true">✧</span>
         <div className="prt-top">
+          <svg className="prt-vents" viewBox="0 0 60 17" aria-hidden="true">
+            {[0, 13.5, 27, 40.5, 54].map((bx) => {
+              const cx = 27;
+              const tx = cx + (bx - cx) * 0.55;
+              return (
+                <line
+                  key={bx}
+                  x1={tx + 3}
+                  y1="1.5"
+                  x2={bx + 3}
+                  y2="15.5"
+                  stroke="rgba(214, 125, 142, 0.55)"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+              );
+            })}
+          </svg>
           <span className={`prt-led ${printing ? "prt-led--on" : ""}`} aria-hidden="true" />
           <button onClick={print} disabled={printing} aria-label="Print a treat" title="Print a treat" className="prt-btn" />
         </div>
