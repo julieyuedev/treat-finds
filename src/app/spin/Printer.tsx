@@ -53,8 +53,10 @@ export function Printer({ picks }: { picks: Pick[] }) {
     <div className="flex flex-col items-center gap-5 py-2">
       <div className={`prt ${printing ? "prt--printing" : ""}`}>
         {printing && (
-          <span className="prt-bubble font-mono text-[10px] lowercase tracking-wide text-[#4a1230]">printing…</span>
+          <span className="prt-bubble font-mono text-[9px] lowercase tracking-wide text-[#4a1230]">printing…</span>
         )}
+        <span className="prt-foot left-8" aria-hidden="true" />
+        <span className="prt-foot right-8" aria-hidden="true" />
         <span className="prt-sparkle -left-3 -top-3" aria-hidden="true">✦</span>
         <span className="prt-sparkle -right-2 top-8 text-[9px]" aria-hidden="true">✦</span>
         <span className="prt-sparkle left-8 -top-5 text-[8px]" aria-hidden="true">✧</span>
@@ -63,8 +65,9 @@ export function Printer({ picks }: { picks: Pick[] }) {
           <button onClick={print} disabled={printing} aria-label="Print a treat" title="Print a treat" className="prt-btn" />
         </div>
         <div className="prt-front">
+          <span className="prt-label" aria-hidden="true">fresh treats ✦</span>
           <div className="text-center font-mono text-[10px] uppercase tracking-[0.24em] text-tkt-deep/60">
-            treats radar <span aria-hidden="true">✦</span>
+            treats radar <span className="text-[#eab625]" aria-hidden="true">✦</span>
           </div>
           <div className="mt-1 text-center font-mono text-[8.5px] uppercase tracking-[0.2em] text-tkt-deep/45">
             {printing ? "printing…" : current ? "order printed" : "ready"}
@@ -74,11 +77,12 @@ export function Printer({ picks }: { picks: Pick[] }) {
               <div className="prt-slot" />
               {current && (
           <div key={run} className={`prt-out ${printing || current ? "prt-out--feeding" : ""}`} aria-live="polite">
+            <div className="prt-curl">
             <div className="prt-receipt font-mono">
               <div className="border-b border-dashed border-tkt-line pb-1.5 text-center text-[8.5px] uppercase tracking-[0.2em] text-tkt-faint">
                 order up!
               </div>
-              <div className="mx-auto mt-2.5 grid h-12 w-12 place-items-center rounded-full bg-tkt-line/40 text-2xl">
+              <div className="mx-auto mt-2.5 grid h-12 w-12 place-items-center rounded-full bg-custard/60 text-2xl">
                 <span aria-hidden="true">{current.emoji}</span>
               </div>
               <p className="mt-2 text-center font-slab text-[16px] leading-tight text-tkt-deep">{current.name}</p>
@@ -93,11 +97,15 @@ export function Printer({ picks }: { picks: Pick[] }) {
               />
               <div className="pb-1" />
             </div>
+            </div>
               </div>
               )}
             </div>
           </div>
-          <div className="h-6" aria-hidden="true" />
+          <div className="mt-2.5 flex items-center justify-between font-mono text-[7.5px] uppercase tracking-[0.18em] text-tkt-faint/80">
+            <span>model tr-01 · austin, tx</span>
+            <span className="prt-serial" aria-hidden="true" />
+          </div>
         </div>
       </div>
 

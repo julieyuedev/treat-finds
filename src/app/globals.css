@@ -288,19 +288,63 @@ html {
   .prt-top::before {
     content: "";
     position: absolute;
-    inset: 2px 4px 0;
+    inset: 1.5px 2.5px 0;
     z-index: -1;
     background: #f2b9b3;
     border-radius: 9px 9px 0 0;
     clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%);
   }
+  .prt-top::after {
+    content: "";
+    position: absolute;
+    left: 30px;
+    top: 13px;
+    width: 44px;
+    height: 18px;
+    background: repeating-linear-gradient(90deg, rgba(214, 125, 142, 0.5) 0 3px, transparent 3px 9px);
+    border-radius: 2px;
+  }
+  /* The machine face carries the same stationery DNA as the ticket paper:
+     the dot watermark and a faint custard bloom, so the two objects read
+     as one universe. */
   .prt-front {
     position: relative;
-    padding: 14px 18px 18px;
+    padding: 14px 18px 14px;
     background: #fff0e4;
+    background-image: radial-gradient(circle at 84% 22%, rgba(255, 201, 60, 0.07), transparent 30%),
+      radial-gradient(rgba(74, 18, 48, 0.05) 1px, transparent 1.4px);
+    background-size: auto, 14px 14px;
     border: 2.5px solid #d67d8e;
     border-top: 3.5px solid #d67d8e;
     border-radius: 0 0 20px 20px;
+  }
+  .prt-foot {
+    position: absolute;
+    bottom: -5px;
+    z-index: -1;
+    width: 26px;
+    height: 8px;
+    border-radius: 0 0 6px 6px;
+    background: #d67d8e;
+  }
+  .prt-label {
+    position: absolute;
+    left: 12px;
+    top: 10px;
+    transform: rotate(-6deg);
+    padding: 2px 7px;
+    background: rgba(255, 201, 60, 0.85);
+    border-radius: 6px;
+    font-size: 7.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #6b4e0a;
+  }
+  .prt-serial {
+    width: 34px;
+    height: 9px;
+    opacity: 0.7;
+    background: repeating-linear-gradient(90deg, #4a1230 0 1.5px, transparent 1.5px 4px, #4a1230 4px 6px, transparent 6px 8px);
   }
   /* The mouth plate: a pink pad around the slot with a taller chin below
      it, like the raised lip on Julie's reference printer. The receipt
@@ -386,26 +430,26 @@ html {
      the machine without being cut off. Custard note per Julie's mock. */
   .prt-bubble {
     position: absolute;
-    top: -34px;
-    right: 22px;
+    top: -30px;
+    right: 24px;
     z-index: 6;
-    padding: 4px 11px;
+    padding: 3px 8px;
     background: #ffc93c;
-    border: 2px solid #e0ab1f;
-    border-radius: 12px;
+    border: 1.5px solid #e0ab1f;
+    border-radius: 10px;
     animation: prt-pop 0.18s ease-out;
     transform-origin: bottom right;
   }
   .prt-bubble::after {
     content: "";
     position: absolute;
-    bottom: -6px;
-    right: 16px;
-    width: 9px;
-    height: 9px;
+    bottom: -5px;
+    right: 14px;
+    width: 7px;
+    height: 7px;
     background: #ffc93c;
-    border-right: 2px solid #e0ab1f;
-    border-bottom: 2px solid #e0ab1f;
+    border-right: 1.5px solid #e0ab1f;
+    border-bottom: 1.5px solid #e0ab1f;
     transform: rotate(45deg);
   }
   .prt-sparkle {
@@ -441,7 +485,14 @@ html {
     overflow: hidden;
     max-height: 0;
     pointer-events: none;
-    transform: perspective(900px) rotateX(6deg);
+    transform: perspective(900px) rotateX(4deg);
+    transform-origin: top center;
+  }
+  /* The curl: an extra fold at the mouth so the sheet arcs out of the slot
+     instead of lying flat. Combined with the outlet's own tilt, the top of
+     the paper leans back and the hanging body straightens into an arc. */
+  .prt-curl {
+    transform: perspective(600px) rotateX(10deg);
     transform-origin: top center;
   }
   /* The slot lip casts a shadow onto the paper as it exits: a soft band
@@ -454,9 +505,9 @@ html {
     left: 50%;
     transform: translateX(-50%);
     width: 205px;
-    height: 15px;
+    height: 20px;
     z-index: 5;
-    background: linear-gradient(rgba(179, 74, 102, 0.32), rgba(179, 74, 102, 0));
+    background: linear-gradient(rgba(179, 74, 102, 0.38), rgba(179, 74, 102, 0));
   }
   .prt-out--feeding {
     animation: prt-window 1.56s steps(13, end) both;
