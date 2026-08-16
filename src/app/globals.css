@@ -161,11 +161,23 @@ html {
     padding: 14px 0;
     border-left: 2px dashed #d67d8e;
   }
+  /* Barcode-style glow: no ring outline, the custard bar itself deepens
+     and softly halos. */
   .tkt-stub .tkt-hilite::before {
-    transition: box-shadow 0.15s;
+    transition: filter 0.15s, background 0.15s;
   }
   .tkt-stub:hover .tkt-hilite::before {
-    box-shadow: 0 0 0 2px rgba(227, 74, 111, 0.12), 0 1px 4px rgba(227, 74, 111, 0.2);
+    background: rgba(255, 189, 30, 0.65);
+    filter: drop-shadow(0 0 3px rgba(227, 74, 111, 0.45));
+  }
+  .tkt-sign {
+    transition: filter 0.15s;
+  }
+  .tkt-sign:hover {
+    filter: drop-shadow(0 0 2.5px rgba(227, 74, 111, 0.4));
+  }
+  .tkt-sign:hover input::placeholder {
+    color: #b5566e;
   }
   .tkt-barcode-v {
     transition: filter 0.15s;

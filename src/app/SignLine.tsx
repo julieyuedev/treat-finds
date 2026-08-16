@@ -71,7 +71,7 @@ export function SignLine() {
           </span>
         ))}
         {!signed && (
-          <span className="ml-auto flex items-baseline gap-1 rounded-md px-1 transition hover:shadow-[0_0_0_2px_rgba(227,74,111,0.10),0_1px_4px_rgba(227,74,111,0.18)]">
+          <span className="tkt-sign ml-auto flex items-baseline gap-1 px-1">
             <input
               value={val}
               onChange={(e) => setVal(e.target.value.replace(/[^a-zA-Z]/g, "").slice(0, 3))}
