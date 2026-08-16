@@ -3,12 +3,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-export type TicketTag = "new" | "limited" | "season" | "consensus";
+export type TicketTag = "limited" | "season" | "consensus";
 
 // Soft pastel tints so the pills sit inside the ticket's palette instead of
 // shouting over it; text is a darker cut of each pill's own hue for contrast.
 const TAG_STYLE: Record<TicketTag, string> = {
-  new: "bg-orchid/15 text-orchid",
   limited: "bg-custard/35 text-[#8a6a10]",
   season: "bg-mint/20 text-[#1d7d63]",
   consensus: "bg-[#a53860]/15 text-[#a53860]",

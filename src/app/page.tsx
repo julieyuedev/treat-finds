@@ -17,8 +17,9 @@ function clamp(s: string | undefined, max = 96): string {
 }
 
 // Factual release tags only; whether a treat is weird is the viewer's call.
+// No "new" tag: it described how new the item was to the radar's database,
+// not the treat itself, and true release recency isn't reliably knowable.
 function tagFor(c: Candidate): { tag: TicketTag; label: string } | null {
-  if (c.is_new) return { tag: "new", label: "new" };
   if (c.is_limited) return { tag: "limited", label: "limited" };
   if (c.is_seasonal) return { tag: "season", label: "seasonal" };
   if ((c.consensus_count ?? 0) >= 2) return { tag: "consensus", label: `${c.consensus_count}×` };
