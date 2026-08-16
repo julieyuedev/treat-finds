@@ -456,8 +456,8 @@ html {
     right: 24px;
     z-index: 6;
     padding: 3px 8px;
-    background: #ffc93c;
-    border: 1.5px solid #e0ab1f;
+    background: #ffe093;
+    border: 1.5px solid #e6b53a;
     border-radius: 10px;
     animation: prt-pop 0.18s ease-out;
     transform-origin: bottom right;
@@ -465,13 +465,13 @@ html {
   .prt-bubble::after {
     content: "";
     position: absolute;
-    bottom: -5px;
+    bottom: -4px;
     right: 14px;
-    width: 7px;
-    height: 7px;
-    background: #ffc93c;
-    border-right: 1.5px solid #e0ab1f;
-    border-bottom: 1.5px solid #e0ab1f;
+    width: 8px;
+    height: 8px;
+    background: #ffe093;
+    border-right: 1.5px solid #e6b53a;
+    border-bottom: 1.5px solid #e6b53a;
     transform: rotate(45deg);
   }
   .prt-sparkle {
