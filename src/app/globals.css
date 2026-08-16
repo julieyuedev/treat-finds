@@ -316,6 +316,7 @@ html {
     height: 18px;
     background: repeating-linear-gradient(90deg, rgba(214, 125, 142, 0.5) 0 3px, transparent 3px 9px);
     border-radius: 2px;
+    transform: skewX(-14deg);
   }
   /* The machine face carries the same stationery DNA as the ticket paper:
      the dot watermark and a faint custard bloom, so the two objects read
@@ -345,8 +346,8 @@ html {
     left: 12px;
     top: 10px;
     transform: rotate(-6deg);
-    padding: 2px 7px;
-    background: rgba(255, 201, 60, 0.85);
+    padding: 1.5px 5px;
+    background: rgba(255, 201, 60, 0.55);
     border-radius: 6px;
     font-size: 7.5px;
     letter-spacing: 0.14em;
