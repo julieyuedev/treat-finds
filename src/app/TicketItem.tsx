@@ -180,18 +180,18 @@ export function TicketItem({
 
   return (
     <div className="border-b border-dotted border-tkt-line/60 py-2.5">
-      <button
-        onClick={tap}
-        title={
-          mark === "crossed" ? "Tap to clear" : "Tap to circle, double-tap to cross off"
-        }
-        className="group relative block w-full text-left"
-      >
-        <span className="flex items-baseline justify-between gap-2">
+      <div className="flex items-baseline justify-between gap-2">
+        <button
+          onClick={tap}
+          title={
+            mark === "crossed" ? "Tap to clear" : "Tap to circle, double-tap to cross off"
+          }
+          className="min-w-0 text-left"
+        >
           <span
             ref={nameRef}
             className={`relative font-slab text-[15px] leading-tight transition-colors ${
-              mark === "crossed" ? "text-tkt-faint" : "text-tkt-deep group-hover:text-berry"
+              mark === "crossed" ? "text-tkt-faint" : "text-tkt-deep hover:text-berry"
             }`}
           >
             {name}
@@ -228,22 +228,22 @@ export function TicketItem({
                 </svg>
               ))}
           </span>
-          {tag && tagLabel && (
-            <span
-              className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[8.5px] uppercase tracking-wider ${TAG_STYLE[tag]}`}
-            >
-              {tagLabel}
-            </span>
-          )}
-        </span>
-        <span
-          className={`mt-0.5 block font-mono text-[11px] leading-snug ${
-            mark === "crossed" ? "text-tkt-faint/70" : "text-tkt-deep/75"
-          }`}
-        >
-          {line}
-        </span>
-      </button>
+        </button>
+        {tag && tagLabel && (
+          <span
+            className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[8.5px] uppercase tracking-wider ${TAG_STYLE[tag]}`}
+          >
+            {tagLabel}
+          </span>
+        )}
+      </div>
+      <span
+        className={`mt-0.5 block font-mono text-[11px] leading-snug ${
+          mark === "crossed" ? "text-tkt-faint/70" : "text-tkt-deep/75"
+        }`}
+      >
+        {line}
+      </span>
 
       <div className="mt-1 flex items-center justify-between">
         <span className="min-w-0 truncate font-mono text-[9px] uppercase tracking-[0.16em] text-tkt-faint">{source}</span>

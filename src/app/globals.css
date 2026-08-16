@@ -733,7 +733,7 @@ html {
   }
   .tkt-circle path {
     stroke: #e34a6f;
-    stroke-width: 1.5;
+    stroke-width: 1.35;
     stroke-linecap: round;
     fill: none;
     stroke-dasharray: 320;
@@ -755,7 +755,7 @@ html {
   }
   .tkt-strike path {
     stroke: #e34a6f;
-    stroke-width: 1.6;
+    stroke-width: 1.45;
     stroke-linecap: round;
     fill: none;
     stroke-dasharray: 100;
