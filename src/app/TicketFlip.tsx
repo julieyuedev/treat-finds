@@ -35,7 +35,7 @@ export function TicketFlip({ children, back, count }: { children: ReactNode; bac
       >
         <svg viewBox="0 0 20 84" width="20" height="84" aria-hidden="true">
           {[0, 5, 11, 17, 25, 30, 36, 44, 49, 57, 62, 68, 76, 81].map((y, i) => (
-            <rect key={y} x="0" y={y} width="20" height={i % 3 === 1 ? 1.6 : i % 3 === 2 ? 2.4 : 3.2} fill="#b34a66" />
+            <rect key={y} x="0" y={y} width="20" height={i % 3 === 1 ? 1.6 : i % 3 === 2 ? 2.4 : 3.2} fill="#4a1230" />
           ))}
         </svg>
       </Link>

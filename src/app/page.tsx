@@ -154,7 +154,7 @@ export default async function Home() {
                     fine print. The estimate is an honest guess ($4-9 per
                     treat) until the runner extracts real prices. */}
                 <div className="mt-2.5 text-[10px] uppercase tracking-widest">
-                  <div className="flex justify-between font-bold text-berry">
+                  <div className="flex justify-between font-bold text-[#a53860]">
                     <span>Total ({candidates.length} treats)</span>
                     <span>est. ${candidates.length * 4}-{candidates.length * 9}</span>
                   </div>
@@ -167,7 +167,7 @@ export default async function Home() {
 
                 {consensus.length > 0 && (
                   <div className="mt-4 border-t border-dashed border-tkt-line pt-3">
-                    <div className="mb-1 text-[9px] uppercase tracking-[0.2em] text-berry">
+                    <div className="mb-1 text-[9px] uppercase tracking-[0.2em] text-[#a53860]">
                       Everyone&apos;s ordering
                     </div>
                     {consensus.map((c, i) => (

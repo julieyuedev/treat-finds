@@ -84,7 +84,7 @@ export function Printer({ picks }: { picks: Pick[] }) {
                 className="mx-auto mb-0 mt-2.5 h-6 w-28 opacity-80"
                 style={{
                   background:
-                    "repeating-linear-gradient(90deg, #b34a66 0 2px, transparent 2px 5px, #b34a66 5px 6px, transparent 6px 10px)",
+                    "repeating-linear-gradient(90deg, #4a1230 0 2px, transparent 2px 5px, #4a1230 5px 6px, transparent 6px 10px)",
                 }}
                 aria-hidden="true"
               />

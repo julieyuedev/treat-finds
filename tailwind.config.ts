@@ -13,15 +13,15 @@ const config: Config = {
         mint: "#3fbf9a",
         berry: "#e34a6f",
         ink: { DEFAULT: "#2a1b3d", soft: "#6b5b82", faint: "#9a8cb0" },
-        sugar: "#fbf3f8",
+        sugar: "#fdf1ee",
 
         // Counter-ticket palette, lifted from the kawaii admission-ticket
         // reference Julie picked: peach paper, pink line-work, deep rose text.
         tkt: {
-          paper: "#fff4ea",
-          line: "#f0a8c0",
-          deep: "#b34a66",
-          faint: "#d69cae",
+          paper: "#fff0e4",
+          line: "#d67d8e",
+          deep: "#4a1230",
+          faint: "#c98b9b",
         },
 
         // Content pillars — keep in sync with src/lib/slots.ts

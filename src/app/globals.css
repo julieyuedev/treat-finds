@@ -23,7 +23,7 @@ body {
 html {
   scrollbar-gutter: stable;
   scrollbar-width: thin;
-  scrollbar-color: #f0a8c0 transparent;
+  scrollbar-color: #d67d8e transparent;
 }
 ::-webkit-scrollbar {
   width: 12px;
@@ -32,9 +32,9 @@ html {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #f0a8c0;
+  background: #d67d8e;
   border-radius: 8px;
-  border: 3px solid #fbf3f8;
+  border: 3px solid #fdf1ee;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #e34a6f;
@@ -56,8 +56,8 @@ html {
      for the ticket flip. */
   .tkt-stage {
     background:
-      repeating-linear-gradient(0deg, rgba(240, 168, 192, 0.32) 0 12px, transparent 12px 24px),
-      repeating-linear-gradient(90deg, rgba(240, 168, 192, 0.32) 0 12px, transparent 12px 24px),
+      repeating-linear-gradient(0deg, rgba(245, 169, 162, 0.45) 0 12px, transparent 12px 24px),
+      repeating-linear-gradient(90deg, rgba(245, 169, 162, 0.45) 0 12px, transparent 12px 24px),
       #fff;
     border-radius: 18px;
     padding: 26px 22px;
@@ -67,7 +67,7 @@ html {
     content: "";
     position: absolute;
     inset: 8px;
-    border: 1.5px dashed rgba(179, 74, 102, 0.3);
+    border: 1.5px dashed rgba(165, 56, 96, 0.3);
     border-radius: 12px;
     pointer-events: none;
   }
@@ -113,8 +113,8 @@ html {
      holes cut border + paper together and the stripes show through. */
   .tkt-body {
     display: flex;
-    background: #fff4ea;
-    border: 2px solid #f0a8c0;
+    background: #fff0e4;
+    border: 2px solid #d67d8e;
     -webkit-mask:
       radial-gradient(circle 11px at 0 0, transparent 11px, #000 11.6px) top left / 50.4% 50.4% no-repeat,
       radial-gradient(circle 11px at 100% 0, transparent 11px, #000 11.6px) top right / 50.4% 50.4% no-repeat,
@@ -158,7 +158,7 @@ html {
     gap: 10px;
     width: 46px;
     padding: 14px 0;
-    border-left: 2px dashed #f0a8c0;
+    border-left: 2px dashed #d67d8e;
   }
   .tkt-vertical {
     writing-mode: vertical-rl;
@@ -168,7 +168,7 @@ html {
 
   /* Outlined display type, like the reference's MOVIE NIGHT. */
   .tkt-outline {
-    color: #fff4ea;
+    color: #fff0e4;
     -webkit-text-stroke: 1.6px #e34a6f;
     paint-order: stroke fill;
   }
@@ -280,7 +280,7 @@ html {
     gap: 12px;
     height: 44px;
     padding: 0 30px;
-    background: #f0a8c0;
+    background: #d67d8e;
     border-radius: 10px 10px 0 0;
     clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%);
   }
@@ -289,23 +289,23 @@ html {
     position: absolute;
     inset: 2px 4px 0;
     z-index: -1;
-    background: #f7c9d9;
+    background: #f2b9b3;
     border-radius: 9px 9px 0 0;
     clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%);
   }
   .prt-front {
     position: relative;
     padding: 14px 18px 18px;
-    background: #fff4ea;
-    border: 2.5px solid #f0a8c0;
-    border-top: 3.5px solid #f0a8c0;
+    background: #fff0e4;
+    border: 2.5px solid #d67d8e;
+    border-top: 3.5px solid #d67d8e;
     border-radius: 0 0 20px 20px;
   }
   /* The mouth plate: a pink pad around the slot with a taller chin below
      it, like the raised lip on Julie's reference printer. The receipt
      drapes over the chin on its way out. */
   .prt-mouth {
-    background: #f7c9d9;
+    background: #f2b9b3;
     border-radius: 12px;
     padding: 7px 10px 18px;
   }
@@ -317,7 +317,7 @@ html {
     z-index: 4;
     height: 10px;
     border-radius: 6px;
-    background: #b34a66;
+    background: #4a1230;
     box-shadow: inset 0 2px 0 rgba(42, 27, 61, 0.25);
   }
   /* The button is a short cylinder seen at the same oblique angle as the
@@ -379,7 +379,7 @@ html {
     inset: 0 0 auto;
     height: 4px;
     border-radius: 3px 3px 4px 4px / 2px 2px 3px 3px;
-    background: #d69cae;
+    background: #c98b9b;
   }
   .prt-bubble {
     position: absolute;
@@ -388,7 +388,7 @@ html {
     z-index: 4;
     padding: 4px 11px;
     background: #fff;
-    border: 2px solid #f0a8c0;
+    border: 2px solid #d67d8e;
     border-radius: 12px;
     animation: prt-pop 0.18s ease-out;
     transform-origin: bottom right;
@@ -401,8 +401,8 @@ html {
     width: 9px;
     height: 9px;
     background: #fff;
-    border-right: 2px solid #f0a8c0;
-    border-bottom: 2px solid #f0a8c0;
+    border-right: 2px solid #d67d8e;
+    border-bottom: 2px solid #d67d8e;
     transform: rotate(45deg);
   }
   @keyframes prt-pop {
@@ -460,10 +460,10 @@ html {
     width: 205px;
     margin: 0 auto;
     filter: drop-shadow(0 3px 6px rgba(179, 74, 102, 0.18));
-    background: #fffbf7;
-    border-left: 2px dashed #f0a8c0;
-    border-right: 2px dashed #f0a8c0;
-    border-bottom: 2px dashed #f0a8c0;
+    background: #fff7ee;
+    border-left: 2px dashed #d67d8e;
+    border-right: 2px dashed #d67d8e;
+    border-bottom: 2px dashed #d67d8e;
     background-image: radial-gradient(rgba(179, 74, 102, 0.05) 1px, transparent 1.4px);
     background-size: 14px 14px;
     padding: 12px 14px 12px;
@@ -526,7 +526,7 @@ html {
     position: relative;
     width: 100%;
     max-width: 380px;
-    background: #fff4ea;
+    background: #fff0e4;
     background-image: radial-gradient(rgba(179, 74, 102, 0.05) 1px, transparent 1.4px);
     background-size: 14px 14px;
     padding: 20px 20px 16px;

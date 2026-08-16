@@ -11,7 +11,7 @@ const TAG_STYLE: Record<TicketTag, string> = {
   new: "bg-orchid/15 text-orchid",
   limited: "bg-custard/35 text-[#8a6a10]",
   season: "bg-mint/20 text-[#1d7d63]",
-  consensus: "bg-berry/15 text-berry",
+  consensus: "bg-[#a53860]/15 text-[#a53860]",
 };
 
 type Mark = "none" | "circled" | "crossed";
