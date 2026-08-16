@@ -141,7 +141,7 @@ html {
     flex: 1 1 auto;
     min-width: 0;
     background-image: radial-gradient(circle at 16% 12%, rgba(202, 71, 203, 0.05), transparent 26%),
-      radial-gradient(circle at 84% 48%, rgba(255, 201, 60, 0.10), transparent 24%),
+      radial-gradient(circle at 84% 18%, rgba(255, 201, 60, 0.06), transparent 22%),
       radial-gradient(circle at 28% 86%, rgba(63, 191, 154, 0.06), transparent 22%),
       radial-gradient(rgba(179, 74, 102, 0.06) 1px, transparent 1.4px);
     background-size: auto, auto, auto, 16px 16px;
