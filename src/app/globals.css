@@ -250,15 +250,12 @@ html {
   /* round button, slot at the bottom edge, receipt feeds out in steps  */
   /* like a real thermal print head.                                    */
   /* ------------------------------------------------------------------ */
+  /* The machine sits flat and casts no shadow: paper objects tilt, hardware
+     does not. */
   .prt {
     position: relative;
-    /* Above the note overlay: the printed ticket drapes over the napkin,
-       never under it. */
     z-index: 1;
     width: min(320px, 86vw);
-    transform: rotate(-0.6deg);
-    filter: drop-shadow(0 2px 0 rgba(179, 74, 102, 0.18))
-      drop-shadow(0 14px 26px rgba(179, 74, 102, 0.22));
   }
   .prt--printing {
     animation: prt-chatter 0.12s linear 13;
@@ -271,6 +268,10 @@ html {
      in layers: the element itself is the border-rose trapezoid, and an
      inset pseudo-element paints the pink face inside it, leaving a
      uniform edge on the top AND the slanted sides. */
+  /* Perspective line weight: the back edge is thin (far), the slanted
+     sides thicker (nearer), and the seam against the front face thickest.
+     The pink face is inset asymmetrically to carve those weights out of
+     the rose under-layer. */
   .prt-top {
     position: relative;
     display: flex;
@@ -278,28 +279,26 @@ html {
     justify-content: flex-end;
     gap: 12px;
     height: 44px;
-    margin-bottom: -2px;
     padding: 0 30px;
     background: #f0a8c0;
-    border-radius: 12px 12px 0 0;
+    border-radius: 10px 10px 0 0;
     clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%);
   }
   .prt-top::before {
     content: "";
     position: absolute;
-    inset: 2.5px 2.5px 0;
+    inset: 2px 4px 0;
     z-index: -1;
     background: #f7c9d9;
-    border-radius: 10px 10px 0 0;
+    border-radius: 9px 9px 0 0;
     clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%);
-    box-shadow: inset 0 -3px 0 rgba(227, 74, 111, 0.2);
   }
   .prt-front {
     position: relative;
     padding: 14px 18px 18px;
     background: #fff4ea;
-    border: 2px solid #f0a8c0;
-    border-top: none;
+    border: 2.5px solid #f0a8c0;
+    border-top: 3.5px solid #f0a8c0;
     border-radius: 0 0 20px 20px;
   }
   /* The mouth plate: a pink pad around the slot with a taller chin below
@@ -487,10 +486,10 @@ html {
   }
   @keyframes prt-chatter {
     0%, 100% {
-      transform: rotate(-0.6deg) translateY(0);
+      transform: translateY(0);
     }
     50% {
-      transform: rotate(-0.6deg) translateY(1.2px);
+      transform: translateY(1.2px);
     }
   }
   @keyframes prt-blink {
