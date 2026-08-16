@@ -62,9 +62,9 @@ export function Printer({ picks }: { picks: Pick[] }) {
         <span className="prt-sparkle left-8 -top-5 text-[8px]" aria-hidden="true">✧</span>
         <div className="prt-top">
           <svg className="prt-vents" viewBox="0 0 60 17" aria-hidden="true">
-            {[16, 21.5, 27, 32.5, 38].map((bx) => {
+            {[8, 17.5, 27, 36.5, 46].map((bx) => {
               const cx = 27;
-              const tx = cx + (bx - cx) * 0.87;
+              const tx = cx + (bx - cx) * 0.55;
               return (
                 <polygon
                   key={bx}
@@ -90,7 +90,6 @@ export function Printer({ picks }: { picks: Pick[] }) {
           <div className="prt-mouth mt-3">
             <div className="relative">
               <div className="prt-slot" />
-              <div className="prt-slot-lip" aria-hidden="true" />
               {current && (
           <div key={run} className={`prt-out ${printing || current ? "prt-out--feeding" : ""}`} aria-live="polite">
             <div className="prt-curl">
