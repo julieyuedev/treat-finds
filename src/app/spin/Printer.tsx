@@ -61,17 +61,18 @@ export function Printer({ picks }: { picks: Pick[] }) {
         <span className="prt-sparkle -right-2 top-8 text-[9px]" aria-hidden="true">✦</span>
         <span className="prt-sparkle left-8 -top-5 text-[8px]" aria-hidden="true">✧</span>
         <div className="prt-top">
-          {/* Vent slots: shallow rounded holes cut into the top plane. The
-              whole group skews as one parallelogram (a left-of-center patch
-              on a receding surface), each hole darker than the face with an
-              inner shadow at its back edge so it reads as a cutout. */}
+          {/* Five shallow slots cut into the top plane: one parallelogram
+              group (skewed toward the machine's center, since it sits left of
+              it), short edges horizontal like the panel's front/back edges,
+              long edges tilted like the nearby receding side edge. Just a
+              soft dark-pink hole and a whisper of inner shadow at the back
+              end; no highlights, nothing pasted on. */}
           <svg className="prt-vents" viewBox="0 0 60 18" aria-hidden="true">
-            <g transform="translate(5 0) skewX(-16)">
-              {[8, 17.5, 27, 36.5, 46].map((x) => (
+            <g transform="translate(4 0) skewX(-14)">
+              {[7, 16.5, 26, 35.5, 45].map((x) => (
                 <g key={x}>
-                  <rect x={x} y="3" width="4" height="13" rx="2" fill="rgba(179, 74, 102, 0.38)" />
-                  <rect x={x} y="3" width="4" height="4.5" rx="2" fill="rgba(74, 18, 48, 0.22)" />
-                  <rect x={x + 0.6} y="14.6" width="2.8" height="1.2" rx="0.6" fill="rgba(255, 255, 255, 0.4)" />
+                  <rect x={x} y="3" width="4.5" height="12.5" rx="2.25" fill="rgba(179, 74, 102, 0.3)" />
+                  <rect x={x} y="3" width="4.5" height="3.5" rx="1.75" fill="rgba(74, 18, 48, 0.14)" />
                 </g>
               ))}
             </g>
