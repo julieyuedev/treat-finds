@@ -52,6 +52,9 @@ export function TicketItem({
   eatCount: number;
 }) {
   const [mark, setMark] = useState<Mark>(produced ? "crossed" : "none");
+  // Mirror of mark for the tap-timing logic (state is stale inside timers).
+  const markRef = useRef<Mark>(produced ? "crossed" : "none");
+  const tapTimer = useRef<number | null>(null);
   // Real geometry of the rendered title, measured with the Range API so pen
   // marks fit the text exactly: one strike per wrapped line, one circle
   // around the whole block. Remeasured on resize.
@@ -67,7 +70,10 @@ export function TicketItem({
   useEffect(() => {
     if (!produced) {
       const m = window.localStorage.getItem(`tkt-mark-${name}`);
-      if (m === "circled" || m === "crossed") setMark(m);
+      if (m === "circled" || m === "crossed") {
+        setMark(m);
+        markRef.current = m;
+      }
     }
     if (lameness === null) {
       const v = Number(window.localStorage.getItem(`tkt-vote-${name}`));
@@ -133,12 +139,37 @@ export function TicketItem({
     }).catch(() => {});
   }
 
-  function tap() {
-    const next: Mark = mark === "none" ? "circled" : mark === "circled" ? "crossed" : "none";
+  function applyMark(next: Mark) {
     setMark(next);
     window.localStorage.setItem(`tkt-mark-${name}`, next);
     if (next === "crossed") post("/api/items/produced", { name, produced: true });
-    if (next === "none") post("/api/items/produced", { name, produced: false });
+    if (next === "none" && markRef.current === "crossed") post("/api/items/produced", { name, produced: false });
+    markRef.current = next;
+  }
+
+  // Single tap toggles the circle; a quick double tap goes straight to the
+  // cross-out (it never passes through the circle). Tapping a crossed item
+  // clears it immediately, no double-tap logic in the way.
+  function tap() {
+    const current = markRef.current;
+    if (current === "crossed") {
+      if (tapTimer.current) {
+        window.clearTimeout(tapTimer.current);
+        tapTimer.current = null;
+      }
+      applyMark("none");
+      return;
+    }
+    if (tapTimer.current) {
+      window.clearTimeout(tapTimer.current);
+      tapTimer.current = null;
+      applyMark("crossed");
+      return;
+    }
+    tapTimer.current = window.setTimeout(() => {
+      tapTimer.current = null;
+      applyMark(current === "circled" ? "none" : "circled");
+    }, 280);
   }
 
   function rate(next: number | null) {
@@ -153,7 +184,7 @@ export function TicketItem({
       <button
         onClick={tap}
         title={
-          mark === "none" ? "Tap to circle it" : mark === "circled" ? "Tap again to cross it out" : "Tap to clear"
+          mark === "crossed" ? "Tap to clear" : "Tap to circle, double-tap to cross off"
         }
         className="relative block w-full text-left"
       >
