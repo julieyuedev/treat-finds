@@ -154,7 +154,7 @@ export default async function Home() {
                     fine print. The estimate is an honest guess ($4-9 per
                     treat) until the runner extracts real prices. */}
                 <div className="mt-2.5 text-[10px] uppercase tracking-widest">
-                  <div className="flex justify-between font-bold text-[#a53860]">
+                  <div className="tkt-hilite flex justify-between font-bold text-[#a53860]">
                     <span>Total ({candidates.length} treats)</span>
                     <span>est. ${candidates.length * 4}-{candidates.length * 9}</span>
                   </div>

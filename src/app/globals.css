@@ -34,7 +34,7 @@ html {
 ::-webkit-scrollbar-thumb {
   background: #d67d8e;
   border-radius: 8px;
-  border: 3px solid #fdf1ee;
+  border: 3px solid #fbe3d8;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #e34a6f;
@@ -381,14 +381,16 @@ html {
     border-radius: 3px 3px 4px 4px / 2px 2px 3px 3px;
     background: #c98b9b;
   }
+  /* Lives on .prt, not the clip-pathed top face, so it can float above
+     the machine without being cut off. Custard note per Julie's mock. */
   .prt-bubble {
     position: absolute;
-    top: -30px;
-    right: 12px;
-    z-index: 4;
+    top: -34px;
+    right: 22px;
+    z-index: 6;
     padding: 4px 11px;
-    background: #fff;
-    border: 2px solid #d67d8e;
+    background: #ffc93c;
+    border: 2px solid #e0ab1f;
     border-radius: 12px;
     animation: prt-pop 0.18s ease-out;
     transform-origin: bottom right;
@@ -400,10 +402,17 @@ html {
     right: 16px;
     width: 9px;
     height: 9px;
-    background: #fff;
-    border-right: 2px solid #d67d8e;
-    border-bottom: 2px solid #d67d8e;
+    background: #ffc93c;
+    border-right: 2px solid #e0ab1f;
+    border-bottom: 2px solid #e0ab1f;
     transform: rotate(45deg);
+  }
+  .prt-sparkle {
+    position: absolute;
+    z-index: 5;
+    color: #ffc93c;
+    font-size: 12px;
+    pointer-events: none;
   }
   @keyframes prt-pop {
     from {
@@ -597,10 +606,25 @@ html {
 
   .tkt-sparkle {
     position: absolute;
-    color: #e34a6f;
+    color: #ffc93c;
     font-size: 11px;
-    opacity: 0.65;
+    opacity: 0.9;
     pointer-events: none;
+  }
+
+  /* Highlighter swipe: a custard bar someone ran over the important line. */
+  .tkt-hilite {
+    position: relative;
+    z-index: 0;
+  }
+  .tkt-hilite::before {
+    content: "";
+    position: absolute;
+    inset: -2px -6px;
+    z-index: -1;
+    background: rgba(255, 201, 60, 0.45);
+    border-radius: 4px;
+    transform: rotate(-0.6deg);
   }
 
   /* Strikethrough for eaten items: clean straight line, drawn fast.

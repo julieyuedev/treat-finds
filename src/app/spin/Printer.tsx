@@ -52,10 +52,13 @@ export function Printer({ picks }: { picks: Pick[] }) {
   return (
     <div className="flex flex-col items-center gap-5 py-2">
       <div className={`prt ${printing ? "prt--printing" : ""}`}>
+        {printing && (
+          <span className="prt-bubble font-mono text-[10px] lowercase tracking-wide text-[#4a1230]">printing…</span>
+        )}
+        <span className="prt-sparkle -left-3 -top-3" aria-hidden="true">✦</span>
+        <span className="prt-sparkle -right-2 top-8 text-[9px]" aria-hidden="true">✦</span>
+        <span className="prt-sparkle left-8 -top-5 text-[8px]" aria-hidden="true">✧</span>
         <div className="prt-top">
-          {printing && (
-            <span className="prt-bubble font-mono text-[10px] lowercase tracking-wide text-tkt-deep">printing…</span>
-          )}
           <span className={`prt-led ${printing ? "prt-led--on" : ""}`} aria-hidden="true" />
           <button onClick={print} disabled={printing} aria-label="Print a treat" title="Print a treat" className="prt-btn" />
         </div>

@@ -25,7 +25,7 @@ export function TicketFlip({ children, back, count }: { children: ReactNode; bac
       }}
     >
       <span className="tkt-vertical text-[9px] uppercase text-tkt-deep">fresh finds ✦</span>
-      <span className="tkt-outline font-slab text-xl">{count}</span>
+      <span className="tkt-hilite tkt-outline font-slab text-xl">{count}</span>
       <Link
         href="/spin"
         aria-label="Scan the barcode: spin for a random treat"
