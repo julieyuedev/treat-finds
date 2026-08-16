@@ -60,7 +60,7 @@ export function SignLine() {
       <div className="flex items-baseline justify-between">
         <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-tkt-faint">guest signatures</span>
       </div>
-      <div className="-mx-1 mt-1 flex min-h-[22px] flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-md border-b border-dotted border-tkt-line/70 px-1 pb-1 transition hover:bg-white/60 hover:shadow-[0_0_0_2px_rgba(227,74,111,0.10),0_1px_4px_rgba(227,74,111,0.18)]">
+      <div className="mt-1 flex min-h-[22px] flex-wrap items-baseline gap-x-2 gap-y-0.5 border-b border-dotted border-tkt-line/70 pb-1">
         {week.map((s, i) => (
           <span
             key={`${s}-${i}`}
@@ -71,7 +71,7 @@ export function SignLine() {
           </span>
         ))}
         {!signed && (
-          <span className="ml-auto flex items-baseline gap-1">
+          <span className="ml-auto flex items-baseline gap-1 rounded-md px-1 transition hover:shadow-[0_0_0_2px_rgba(227,74,111,0.10),0_1px_4px_rgba(227,74,111,0.18)]">
             <input
               value={val}
               onChange={(e) => setVal(e.target.value.replace(/[^a-zA-Z]/g, "").slice(0, 3))}
