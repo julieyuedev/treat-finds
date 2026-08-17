@@ -751,8 +751,9 @@ html {
   /* Title variant: the marker only swipes part of the word, like a real
      highlighter that ran out of arm. */
   .tkt-hilite--part::before {
-    inset: 16% 3.5% 2% 12%;
-    transform: rotate(-1deg);
+    inset: 16% 2% 2% 12%;
+    transform: rotate(-1deg) skewX(-12deg);
+    border-radius: 5px 9px 9px 5px;
   }
 
   /* Strikethrough for eaten items: clean straight line, drawn fast.
