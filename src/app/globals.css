@@ -8,13 +8,13 @@
 
 /* Blush ground and aubergine ink from Julie's brand, not default dashboard
    grey. This is what makes the page read as hers on camera. */
-/* Pale maple counter: warm cream planks with faint seams every 150px, so
-   large desktops read as a cafe tabletop instead of a flat pink wall. */
+/* Pale maple counter: warm cream planks with faint seams and staggered
+   board-end joints (an SVG tile, since gradients can only draw endless
+   stripes), so large desktops read as a cafe tabletop. */
 body {
   @apply text-ink antialiased;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 148px, rgba(226, 204, 176, 0.55) 148px 150px),
-    #f8ecdd;
+  background-color: #f8ecdd;
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='420'><g stroke='%23e9d6be' stroke-width='1.5'><line x1='150' y1='0' x2='150' y2='420'/><line x1='300' y1='0' x2='300' y2='420'/><line x1='450' y1='0' x2='450' y2='420'/></g><g stroke='%23eddcc7' stroke-width='1.5'><line x1='0' y1='130' x2='150' y2='130'/><line x1='0' y1='390' x2='150' y2='390'/><line x1='150' y1='280' x2='300' y2='280'/><line x1='300' y1='80' x2='450' y2='80'/><line x1='300' y1='350' x2='450' y2='350'/><line x1='450' y1='200' x2='600' y2='200'/></g></svg>");
 }
 
 :focus-visible {
