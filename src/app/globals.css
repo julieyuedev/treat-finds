@@ -191,11 +191,10 @@ html {
     letter-spacing: 0.24em;
   }
 
-  /* Outlined display type, like the reference's MOVIE NIGHT. */
+  /* Display type: solid plum ink (the hollow outline retired with the
+     Bold Berry palette); pair with .tkt-hilite for the custard swipe. */
   .tkt-outline {
-    color: #fff7ef;
-    -webkit-text-stroke: 1.6px #e34a6f;
-    paint-order: stroke fill;
+    color: #4a1230;
   }
 
   .tkt-stamp {
