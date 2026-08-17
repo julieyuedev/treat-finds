@@ -107,8 +107,14 @@ export function Printer({ picks }: { picks: Pick[] }) {
             </g>
           ) : (
             <g>
-              <circle className="prt-eye" cx="18" cy="28" r="2.3" fill="#4a1230" />
-              <circle className="prt-eye" cx="30" cy="28" r="2.3" fill="#4a1230" />
+              <g className="prt-eye">
+                <circle cx="18" cy="28" r="2.3" fill="#4a1230" />
+                <circle cx="18.8" cy="27.2" r="0.75" fill="#fffdf7" />
+              </g>
+              <g className="prt-eye">
+                <circle cx="30" cy="28" r="2.3" fill="#4a1230" />
+                <circle cx="30.8" cy="27.2" r="0.75" fill="#fffdf7" />
+              </g>
               <path d="M22.5 31.5 q1.5 1.7 3 0" stroke="#4a1230" strokeWidth="1.4" strokeLinecap="round" fill="none" />
             </g>
           )}
