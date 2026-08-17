@@ -739,7 +739,7 @@ html {
   /* Title variant: the marker only swipes part of the word, like a real
      highlighter that ran out of arm. */
   .tkt-hilite--part::before {
-    inset: 16% 6% 2% 12%;
+    inset: 16% 3.5% 2% 12%;
     transform: rotate(-1deg);
   }
 
