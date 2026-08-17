@@ -731,6 +731,12 @@ html {
     border-radius: 4px;
     transform: rotate(-0.6deg);
   }
+  /* Title variant: the marker only swipes part of the word, like a real
+     highlighter that ran out of arm. */
+  .tkt-hilite--part::before {
+    inset: 16% -0.15em 2% 12%;
+    transform: rotate(-1deg);
+  }
 
   /* Strikethrough for eaten items: clean straight line, drawn fast.
      Anchored inside the title span at first-line height, so a wrapped
