@@ -146,7 +146,6 @@ export function Printer({ picks }: { picks: Pick[] }) {
           <button onClick={print} disabled={printing} aria-label="Print a treat" title="Print a treat" className="prt-btn" />
         </div>
         <div className="prt-front">
-          <span className="prt-label" aria-hidden="true">fresh treats</span>
           <span className="prt-sparkle right-9 top-2 text-[10px]" aria-hidden="true">✦</span>
           <span className="prt-sparkle right-5 top-6 text-[7px]" aria-hidden="true">✧</span>
           <div className="text-center font-mono text-[10px] uppercase tracking-[0.24em] text-tkt-deep/60">
@@ -185,8 +184,7 @@ export function Printer({ picks }: { picks: Pick[] }) {
               )}
             </div>
           </div>
-          <div className="mt-2.5 flex items-center justify-between font-mono text-[7.5px] uppercase tracking-[0.18em] text-tkt-faint/80">
-            <span>model tr-01</span>
+          <div className="mt-2.5 flex items-center justify-end font-mono text-[7.5px] uppercase tracking-[0.18em] text-tkt-faint/80">
             <span className="prt-serial" aria-hidden="true" />
           </div>
         </div>
