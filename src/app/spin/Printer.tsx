@@ -186,7 +186,7 @@ export function Printer({ picks }: { picks: Pick[] }) {
             </div>
           </div>
           <div className="mt-2.5 flex items-center justify-between font-mono text-[7.5px] uppercase tracking-[0.18em] text-tkt-faint/80">
-            <span>model tr-01 · austin, tx</span>
+            <span>model tr-01</span>
             <span className="prt-serial" aria-hidden="true" />
           </div>
         </div>
