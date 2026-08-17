@@ -26,6 +26,31 @@ function tagFor(c: Candidate): { tag: TicketTag; label: string } | null {
   return null;
 }
 
+// Phil's rotating remark on the ticket back, one per order. Written by
+// Julie; Phil speaks in third person and accepts no liability.
+const PHIL_QUOTES = [
+  "circle one. phil has places to be.",
+  "choose with confidence. or don't. phil will know.",
+  "the mango one made a strong case.",
+  "this list was prepared under mild dessert supervision.",
+  "phil recommends acting before common sense returns.",
+  "a flan reviewed these options. show some respect.",
+  "no pressure, but the snack clock is ticking.",
+  "read fast. cravings are perishable.",
+  "the list is objective. phil is not.",
+  "some treats are chosen. some treats choose violence.",
+  "phil saw the limited tag and became difficult.",
+  "one of these is correct. emotionally, at least.",
+  "the robot gathered the facts. phil brought judgment.",
+  "please do not question the dessert process.",
+  "printed fresh, judged immediately.",
+  "phil cannot legally call this destiny.",
+  "circle something before the vibe expires.",
+  "the kitchen is closed, but the opinions remain.",
+  "phil has reviewed the evidence and wants a snack.",
+  "if this changes your life, phil accepts no liability.",
+];
+
 export default async function Home() {
   const digest = await prisma.digest.findFirst({ orderBy: { runDate: "desc" } });
 
@@ -77,6 +102,7 @@ export default async function Home() {
 
   const runDate = digest?.runDate.toISOString().slice(0, 10) ?? "";
   const orderNo = runDate.replaceAll("-", "");
+  const philQuote = PHIL_QUOTES[(parseInt(orderNo || "0", 10) || 0) % PHIL_QUOTES.length];
   const prettyDate = digest
     ? digest.runDate.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })
     : "";
@@ -115,8 +141,8 @@ export default async function Home() {
                     <p className="mt-2">
                       {stats?.newCount ?? "some"} new treats since last time. wrote down {candidates.length}.
                     </p>
-                    <p className="mt-2">circle what looks good. cross out what&apos;s been served.</p>
-                    <p className="mt-4">- the robot</p>
+                    <p className="mt-2">{philQuote}</p>
+                    <p className="mt-4">- phil</p>
                   </div>
                   {/* Own flex child, so justify-between floats the tag up
                       and away from the flip hint pinned at the bottom. */}
