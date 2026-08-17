@@ -62,40 +62,40 @@ export function Printer({ picks }: { picks: Pick[] }) {
             d="M7 36 q-4 -4 3 -6 q0 -3 7 -3 h14 q8 0 9 3 q7 2 4 6 q2 4 -7 5 q-6 1 -13 1 q-8 0 -13 -1 q-7 -1 -4 -5 z"
             fill="#f2a93b"
             stroke="#4a1230"
-            strokeWidth="1.8"
+            strokeWidth="1.5"
             strokeLinejoin="round"
           />
           <path
             d="M11 33 q0 -22 13 -22 q13 0 13 22 q-4 3.5 -13 3.5 q-9 0 -13 -3.5 z"
             fill="#fff2d6"
             stroke="#4a1230"
-            strokeWidth="1.8"
+            strokeWidth="1.5"
             strokeLinejoin="round"
           />
           <path
-            d="M12.2 24 q1.3 -13 11.8 -13 q10.5 0 11.8 13 q-2.5 2.5 -5 0.8 q-2 2.8 -4.6 0.6 q-2.4 2.6 -4.6 0 q-2.4 2.4 -4.6 -0.6 q-2.7 1.7 -4.8 -0.8 z"
+            d="M12.8 21 q1.2 -10 11.2 -10 q10 0 11.2 10 q-2.4 2.2 -4.9 0.7 q-2 2.5 -4.5 0.5 q-2.3 2.3 -4.5 0 q-2.3 2.1 -4.5 -0.5 q-2.6 1.5 -4 -0.7 z"
             fill="#f2a93b"
             stroke="#4a1230"
-            strokeWidth="1.6"
+            strokeWidth="1.35"
             strokeLinejoin="round"
           />
-          <ellipse cx="24" cy="12.6" rx="8.2" ry="2.7" fill="#e79a2b" stroke="#4a1230" strokeWidth="1.5" />
+          <ellipse cx="24" cy="12.2" rx="8" ry="2.6" fill="#e79a2b" stroke="#4a1230" strokeWidth="1.3" />
           <path
-            d="M24 1.2 q5.6 1.8 4.8 6.4 q2.8 1 0.6 3.6 h-10.8 q-2.2 -2.6 0.6 -3.6 q-0.8 -4.6 4.8 -6.4 z"
+            d="M24 1.2 q5.6 1.8 4.8 6.2 q2.8 1 0.6 3.4 h-10.8 q-2.2 -2.4 0.6 -3.4 q-0.8 -4.4 4.8 -6.2 z"
             fill="#fffdf7"
             stroke="#4a1230"
-            strokeWidth="1.6"
+            strokeWidth="1.35"
             strokeLinejoin="round"
           />
-          <path d="M24 2.5 q2.5 2.5 0.8 5.5 M21.5 6 q1.5 1.6 4.8 1.4" fill="none" stroke="#4a1230" strokeWidth="1.1" strokeLinecap="round" />
+          <path d="M24 2.4 q2.4 2.4 0.8 5.2 M21.6 5.8 q1.4 1.5 4.6 1.3" fill="none" stroke="#4a1230" strokeWidth="1" strokeLinecap="round" />
           {printing ? (
-            <g stroke="#4a1230" strokeWidth="1.7" strokeLinecap="round" fill="none">
+            <g stroke="#4a1230" strokeWidth="1.5" strokeLinecap="round" fill="none">
               <path d="M15.5 26.5 l4.5 1.6 l-4.5 1.6" />
               <path d="M32.5 26.5 l-4.5 1.6 l4.5 1.6" />
               <path d="M21.5 32.5 l5 0" />
             </g>
           ) : current ? (
-            <g stroke="#4a1230" strokeWidth="1.8" strokeLinecap="round" fill="none">
+            <g stroke="#4a1230" strokeWidth="1.6" strokeLinecap="round" fill="none">
               <path d="M16 28.5 q2.2 -2.8 4.4 0" />
               <path d="M27.6 28.5 q2.2 -2.8 4.4 0" />
               <path d="M21.5 31.5 q2.5 2.6 5 0" />
@@ -104,7 +104,7 @@ export function Printer({ picks }: { picks: Pick[] }) {
             <g>
               <circle cx="18" cy="28" r="2.3" fill="#4a1230" />
               <circle cx="30" cy="28" r="2.3" fill="#4a1230" />
-              <path d="M22.5 31.5 q1.5 1.7 3 0" stroke="#4a1230" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+              <path d="M22.5 31.5 q1.5 1.7 3 0" stroke="#4a1230" strokeWidth="1.4" strokeLinecap="round" fill="none" />
             </g>
           )}
           <circle cx="13.8" cy="30.5" r="1.7" fill="#f2b9b3" />
