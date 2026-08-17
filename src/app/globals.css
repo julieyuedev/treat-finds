@@ -580,7 +580,7 @@ html {
       max-height: 0;
     }
     to {
-      max-height: 420px;
+      max-height: 480px;
     }
   }
   @keyframes prt-slide {
