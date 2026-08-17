@@ -56,9 +56,6 @@ export function Printer({ picks }: { picks: Pick[] }) {
   return (
     <div className="flex flex-col items-center gap-5 py-2">
       <div className={`prt ${printing ? "prt--printing" : ""}`}>
-        {printing && (
-          <span className="prt-bubble font-mono text-[9px] lowercase tracking-wide text-[#4a1230]">printing…</span>
-        )}
         <span className="prt-foot left-8" aria-hidden="true" />
         <span className="prt-foot right-8" aria-hidden="true" />
         {/* Secretly pattable: clicking calms her back to round eyes, but
