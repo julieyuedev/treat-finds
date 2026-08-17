@@ -186,7 +186,7 @@ export function Printer({ picks }: { picks: Pick[] }) {
           </div>
           {/* Spacer where the model line and serial used to sit, so the
               front face keeps its proportions below the mouth. */}
-          <div className="h-[9px]" aria-hidden="true" />
+          <div className="mt-2.5 h-[9px]" aria-hidden="true" />
         </div>
       </div>
 
