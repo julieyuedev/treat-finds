@@ -184,9 +184,9 @@ export function Printer({ picks }: { picks: Pick[] }) {
               )}
             </div>
           </div>
-          <div className="mt-2.5 flex items-center justify-end font-mono text-[7.5px] uppercase tracking-[0.18em] text-tkt-faint/80">
-            <span className="prt-serial" aria-hidden="true" />
-          </div>
+          {/* Spacer where the model line and serial used to sit, so the
+              front face keeps its proportions below the mouth. */}
+          <div className="h-[9px]" aria-hidden="true" />
         </div>
       </div>
 
