@@ -67,7 +67,7 @@ const ICONS: Record<TreatKind, JSX.Element> = {
   cake: (
     <g>
       <path d="M5 19 l3.5 -13 q7 2 10 8 l-4 8 q-5 1 -9.5 -3 z" fill="#fff2d6" stroke={S} strokeWidth={W} strokeLinejoin="round" transform="rotate(-8 12 12)" />
-      <path d="M8 11 q4 1.5 7.5 4.5" fill="none" stroke="#f2b9b3" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M8.8 11.2 q3.4 1.3 6.2 3.8" fill="none" stroke="#f2b9b3" strokeWidth="1.6" strokeLinecap="round" transform="rotate(-8 12 12)" />
       <circle cx="9.5" cy="6" r="2" fill="#e34a6f" stroke={S} strokeWidth="1.1" />
     </g>
   ),
@@ -83,7 +83,7 @@ const ICONS: Record<TreatKind, JSX.Element> = {
       <path d="M8 12 h8 l-4 10 z" fill="#f2a93b" stroke={S} strokeWidth={W} strokeLinejoin="round" />
       <path d="M9.5 14.5 l5 0 M10.8 17.5 l2.4 0" stroke={S} strokeWidth="0.9" strokeLinecap="round" />
       <path d="M7.5 12 q-1.5 -8 4.5 -9 q6 1 4.5 9 z" fill="#f2b9b3" stroke={S} strokeWidth={W} strokeLinejoin="round" />
-      <path d="M9 6.5 q3 1.5 6 0" fill="none" stroke="#fff7ef" strokeWidth="1.4" strokeLinecap="round" />
+      <path d="M9.8 6.6 q2.2 1.2 4.4 0" fill="none" stroke="#fff7ef" strokeWidth="1.4" strokeLinecap="round" />
     </g>
   ),
   mochi: (
@@ -110,14 +110,14 @@ const ICONS: Record<TreatKind, JSX.Element> = {
     <g>
       <path d="M6 8 h10 l-1.5 12 h-7 z" fill="#fff2d6" stroke={S} strokeWidth={W} strokeLinejoin="round" />
       <path d="M16 10 q3 0 2.5 3 q-0.5 2.5 -3 2.5" fill="none" stroke={S} strokeWidth="1.2" strokeLinecap="round" />
-      <path d="M7 11 h8.5" stroke="#e0aa5a" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M8.2 11 h6.6" stroke="#e0aa5a" strokeWidth="2.2" strokeLinecap="round" />
       <path d="M10 5.5 q0.5 -1.5 0 -2.5 M13 5.5 q0.5 -1.5 0 -2.5" fill="none" stroke={S} strokeWidth="1" strokeLinecap="round" opacity="0.6" />
     </g>
   ),
   boba: (
     <g>
       <path d="M7 8 h10 l-1.5 13 h-7 z" fill="#f7ddc2" stroke={S} strokeWidth={W} strokeLinejoin="round" />
-      <path d="M13.5 2.5 l-3.5 6" stroke="#e34a6f" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M13.3 3 l-2.9 5" stroke="#e34a6f" strokeWidth="1.8" strokeLinecap="round" />
       <circle cx="9.5" cy="18" r="1" fill={S} /><circle cx="12" cy="18.6" r="1" fill={S} /><circle cx="14.4" cy="18" r="1" fill={S} />
       <circle cx="10.5" cy="15.6" r="1" fill={S} /><circle cx="13.4" cy="15.8" r="1" fill={S} />
     </g>
@@ -146,7 +146,7 @@ const ICONS: Record<TreatKind, JSX.Element> = {
   popcorn: (
     <g>
       <path d="M6.5 10 l1.5 11 h8 l1.5 -11 z" fill="#fff7ef" stroke={S} strokeWidth={W} strokeLinejoin="round" />
-      <path d="M9 10.5 l1 10 M12 10.5 l0 10 M15 10.5 l-1 10" stroke="#e34a6f" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M9.2 11.3 l0.85 8.6 M12 11.3 l0 8.6 M14.8 11.3 l-0.85 8.6" stroke="#e34a6f" strokeWidth="1.6" strokeLinecap="round" />
       <circle cx="9" cy="8" r="2.2" fill="#fff2d6" stroke={S} strokeWidth="1.1" />
       <circle cx="15" cy="8" r="2.2" fill="#fff2d6" stroke={S} strokeWidth="1.1" />
       <circle cx="12" cy="6.5" r="2.4" fill="#fff7ef" stroke={S} strokeWidth="1.1" />
@@ -164,7 +164,7 @@ const ICONS: Record<TreatKind, JSX.Element> = {
     <g>
       <path d="M4.5 12 h15 l-2 8 q-5.5 2 -11 0 z" fill="#fff2d6" stroke={S} strokeWidth={W} strokeLinejoin="round" />
       <path d="M7 12 q0.5 -5 2 -7 M11 12 q0 -5.5 1 -8 M15.5 12 q0 -5 -1 -7.5" fill="none" stroke="#f2a93b" strokeWidth="1.7" strokeLinecap="round" />
-      <path d="M5.5 15.5 q6.5 1.6 13 0" fill="none" stroke="#e34a6f" strokeWidth="1.2" strokeLinecap="round" />
+      <path d="M6.4 15.5 q5.6 1.4 11.2 0" fill="none" stroke="#e34a6f" strokeWidth="1.2" strokeLinecap="round" />
     </g>
   ),
   swirl: (

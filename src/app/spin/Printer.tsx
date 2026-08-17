@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from "react";
 
+import { TreatIcon, type TreatKind } from "./TreatIcon";
+
 export type Pick = {
   name: string;
   source: string;
   blurb: string;
-  emoji: string;
+  icon: TreatKind;
 };
 
 /**
@@ -163,8 +165,8 @@ export function Printer({ picks }: { picks: Pick[] }) {
               <div className="border-b border-dashed border-tkt-line pb-1.5 text-center text-[8.5px] uppercase tracking-[0.2em] text-tkt-faint">
                 order up!
               </div>
-              <div className="mx-auto mt-2 grid h-10 w-10 place-items-center rounded-full bg-custard/60 text-xl">
-                <span aria-hidden="true">{current.emoji}</span>
+              <div className="mx-auto mt-2 grid h-10 w-10 place-items-center rounded-full bg-custard/60">
+                <TreatIcon kind={current.icon} className="h-7 w-7" />
               </div>
               <p className="mt-1.5 text-center font-slab text-[14px] leading-tight text-tkt-deep">{current.name}</p>
               <p className="mt-1.5 text-center text-[9px] uppercase tracking-[0.16em] text-tkt-faint">{current.source}</p>

@@ -2,24 +2,24 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import type { Candidate } from "@/lib/types";
 import { Printer, type Pick } from "./Printer";
+import type { TreatKind } from "./TreatIcon";
 
 export const dynamic = "force-dynamic";
 
-// Same emoji mapping as the digest cards. Kept here rather than shared because
-// the two views will drift: the public deck is getting its own categories.
-function artFor(name: string, hook: string): string {
+// Keyword-matched treat kind for the custom icon set (TreatIcon.tsx).
+function artFor(name: string, hook: string): TreatKind {
   const t = `${name} ${hook}`.toLowerCase();
-  const map: [RegExp, string][] = [
-    [/dumpling|bao|bun/, "🥟"], [/corn ?dog|hot ?dog|sausage/, "🌭"],
-    [/mooncake|moon cake/, "🥮"], [/donut|doughnut/, "🍩"], [/croissant|pastry|danish/, "🥐"],
-    [/cheesecake|cake|tiramisu/, "🍰"], [/cookie|biscuit/, "🍪"], [/ice ?cream|gelato|soft serve/, "🍦"],
-    [/mochi|daifuku/, "🍡"], [/bread|toast|loaf/, "🍞"], [/chip|cracker|snack/, "🥨"],
-    [/milk|latte|coffee|americano/, "☕"], [/tea|slush|boba|lemonade|drink/, "🧋"],
-    [/choco/, "🍫"], [/peach|mango|berry|strawberry|fruit/, "🍑"], [/pie|tart/, "🥧"],
-    [/popcorn|bucket/, "🍿"], [/candy|gummy|sweet/, "🍬"], [/noodle|ramen|buldak/, "🍜"],
+  const map: [RegExp, TreatKind][] = [
+    [/dumpling|bao|bun/, "dumpling"], [/corn ?dog|hot ?dog|sausage/, "corndog"],
+    [/mooncake|moon cake/, "mooncake"], [/donut|doughnut/, "donut"], [/croissant|pastry|danish/, "croissant"],
+    [/cheesecake|cake|tiramisu|roll/, "cake"], [/cookie|biscuit/, "cookie"], [/ice ?cream|gelato|soft serve/, "icecream"],
+    [/mochi|daifuku|dango/, "mochi"], [/bread|toast|loaf/, "bread"], [/chip|cracker|snack|pretzel/, "pretzel"],
+    [/milk tea|boba|slush|lemonade|soda|drink|juice/, "boba"], [/latte|coffee|americano|espresso|milk/, "coffee"],
+    [/choco/, "chocolate"], [/peach|mango|berry|strawberry|fruit|melon/, "fruit"], [/pie|tart/, "pie"],
+    [/popcorn|bucket/, "popcorn"], [/candy|gummy|sweet/, "candy"], [/noodle|ramen|buldak|rice/, "noodles"],
   ];
-  for (const [re, e] of map) if (re.test(t)) return e;
-  return "🍥";
+  for (const [re, k] of map) if (re.test(t)) return k;
+  return "swirl";
 }
 
 export default async function SpinPage() {
@@ -48,7 +48,7 @@ export default async function SpinPage() {
       name: c.name,
       source: (c.sources?.[0] ?? "unknown").replace(/\s*\(ig\)\s*$/i, ""),
       blurb: c.blurb || c.hook,
-      emoji: artFor(c.name, c.hook),
+      icon: artFor(c.name, c.hook),
     }));
 
   return (
