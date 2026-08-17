@@ -61,6 +61,15 @@ export default async function Home() {
     .catch(() => [] as { n: string; c: bigint }[]);
   const eatCounts = new Map(eatRows.map((r) => [r.n, Number(r.c)]));
 
+  // Guest signatures are fetched server-side so the ticket's height never
+  // changes after first paint (the old client fetch nudged the paper).
+  const sigRows = await prisma
+    .$queryRawUnsafe<{ initials: string }[]>(
+      `SELECT initials FROM "Signature" WHERE "createdAt" >= date_trunc('week', now()) ORDER BY id ASC LIMIT 60`,
+    )
+    .catch(() => [] as { initials: string }[]);
+  const signatures = sigRows.map((r) => r.initials);
+
   // The stub number counts order tickets, not treats. Julie reset it to 1 on
   // 2026-08-15's digest (nothing filmed before then), so only tickets from
   // that date forward count.
@@ -180,7 +189,7 @@ export default async function Home() {
                   </div>
                 )}
 
-                <SignLine />
+                <SignLine initial={signatures} />
 
                 <div className="mt-3 pt-1 text-center">
                   <p className="text-[9px] uppercase tracking-[0.18em] text-tkt-faint">

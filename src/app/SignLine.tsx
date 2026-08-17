@@ -17,20 +17,14 @@ function weekStamp(): string {
  * (the server filters by week, so it empties itself every Monday) plus an
  * all-time count. One signature per browser per week.
  */
-export function SignLine() {
-  const [week, setWeek] = useState<string[]>([]);
+export function SignLine({ initial }: { initial: string[] }) {
+  const [week, setWeek] = useState<string[]>(initial);
   const [signed, setSigned] = useState(false);
   const [val, setVal] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     setSigned(window.localStorage.getItem(`tkt-signed-${weekStamp()}`) === "1");
-    fetch("/api/sign")
-      .then((r) => r.json())
-      .then((j) => {
-        setWeek(Array.isArray(j.week) ? j.week : []);
-      })
-      .catch(() => {});
   }, []);
 
   async function submit() {

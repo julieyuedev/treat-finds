@@ -102,8 +102,12 @@ const ICONS: Record<TreatKind, JSX.Element> = {
   ),
   pretzel: (
     <g>
-      <path d="M12 5 q6 0 6 5 q0 6 -5 9 M12 5 q-6 0 -6 5 q0 6 5 9 M8 9 q4 8 8 10 M16 9 q-4 8 -8 10" fill="none" stroke="#e0aa5a" strokeWidth="2.4" strokeLinecap="round" />
-      <path d="M12 5 q6 0 6 5 q0 6 -5 9 M12 5 q-6 0 -6 5 q0 6 5 9" fill="none" stroke={S} strokeWidth="0.9" strokeLinecap="round" opacity="0.5" />
+      {/* Ribbon drawn twice: plum underlay, tan overlay = outlined dough. */}
+      <g fill="none" strokeLinecap="round">
+        <path d="M5.5 17.5 q-2.8 -9.5 6.5 -11.5 q9.3 2 6.5 11.5 M8.5 10.5 q3 6 9.5 7 M15.5 10.5 q-3 6 -9.5 7" stroke={S} strokeWidth="4.6" />
+        <path d="M5.5 17.5 q-2.8 -9.5 6.5 -11.5 q9.3 2 6.5 11.5 M8.5 10.5 q3 6 9.5 7 M15.5 10.5 q-3 6 -9.5 7" stroke="#e0aa5a" strokeWidth="2.6" />
+      </g>
+      <circle cx="9.5" cy="7.6" r="0.6" fill="#fff7ef" /><circle cx="14.8" cy="8.2" r="0.6" fill="#fff7ef" /><circle cx="12.2" cy="14" r="0.6" fill="#fff7ef" />
     </g>
   ),
   coffee: (
