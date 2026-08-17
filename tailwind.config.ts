@@ -34,7 +34,7 @@ const config: Config = {
       fontFamily: {
         // Arbutus Slab, self-hosted via next/font in the root layout. The
         // fallbacks only matter for the swap moment before it loads.
-        slab: ["var(--font-slab)", "Rockwell", "Georgia", "serif"],
+        slab: ["Arbutus Slab", "Rockwell", "Georgia", "serif"],
       },
     },
   },

@@ -2,6 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Self-hosted display face. size-adjust shrinks the glyphs relative to the
+   em box, so Arbutus Slab occupies the same visual size as the Georgia and
+   Rockwell fallbacks it replaced. Tune this one number, never the type
+   scale in the components. */
+@font-face {
+  font-family: "Arbutus Slab";
+  src: url("/fonts/arbutus-slab-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 92%;
+}
+
 :root {
   color-scheme: light;
 }
