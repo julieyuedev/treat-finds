@@ -110,7 +110,7 @@ export default async function Home() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6">
       <header className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h1 className="tkt-outline tkt-hilite tkt-hilite--part w-fit font-slab text-3xl tracking-[0.06em] sm:text-4xl">TREATS RADAR</h1>
+        <h1 className="tkt-outline tkt-hilite tkt-hilite--part w-fit font-slab text-[26px] tracking-[0.06em] sm:text-3xl">TREATS RADAR</h1>
         <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-widest text-tkt-deep/60">
           <span>
             {digest ? `${candidates.length} finds · ${runDate}` : "No digest yet — run the radar to populate."}
