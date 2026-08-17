@@ -460,7 +460,25 @@ html {
     z-index: 4;
     width: 48px;
     height: 44px;
-    pointer-events: none;
+    cursor: pointer;
+  }
+  .prt-eye {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: prt-eye-blink 4.4s infinite;
+  }
+  @keyframes prt-eye-blink {
+    0%, 91%, 100% {
+      transform: scaleY(1);
+    }
+    94%, 96% {
+      transform: scaleY(0.12);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .prt-eye {
+      animation: none;
+    }
   }
 
   .prt-bubble {

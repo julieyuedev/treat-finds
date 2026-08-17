@@ -23,6 +23,7 @@ export function Printer({ picks }: { picks: Pick[] }) {
   const [printing, setPrinting] = useState(false);
   const [run, setRun] = useState(0);
   const [note, setNote] = useState(true);
+  const [calmed, setCalmed] = useState(false);
 
   useEffect(() => {
     if (window.localStorage.getItem("prt-note-hidden") === "1") setNote(false);
@@ -37,6 +38,7 @@ export function Printer({ picks }: { picks: Pick[] }) {
     if (printing || picks.length === 0) return;
     setCurrent(picks[Math.floor(Math.random() * picks.length)]);
     setRun((n) => n + 1);
+    setCalmed(false);
     setPrinting(true);
     window.setTimeout(() => setPrinting(false), 1620);
   }
@@ -57,7 +59,17 @@ export function Printer({ picks }: { picks: Pick[] }) {
         )}
         <span className="prt-foot left-8" aria-hidden="true" />
         <span className="prt-foot right-8" aria-hidden="true" />
-        <svg className="prt-flan" viewBox="0 0 48 44" aria-hidden="true">
+        <svg
+          className="prt-flan"
+          viewBox="0 0 48 44"
+          role="button"
+          tabIndex={0}
+          aria-label="Pat the flan"
+          onClick={() => setCalmed(true)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") setCalmed(true);
+          }}
+        >
           <path
             d="M7 36 q-4 -4 3 -6 q0 -3 7 -3 h14 q8 0 9 3 q7 2 4 6 q2 4 -7 5 q-6 1 -13 1 q-8 0 -13 -1 q-7 -1 -4 -5 z"
             fill="#f2a93b"
@@ -94,7 +106,7 @@ export function Printer({ picks }: { picks: Pick[] }) {
               <path d="M32.5 26.5 l-4.5 1.6 l4.5 1.6" />
               <path d="M21.5 32.5 l5 0" />
             </g>
-          ) : current ? (
+          ) : current && !calmed ? (
             <g stroke="#4a1230" strokeWidth="1.6" strokeLinecap="round" fill="none">
               <path d="M16 28.5 q2.2 -2.8 4.4 0" />
               <path d="M27.6 28.5 q2.2 -2.8 4.4 0" />
@@ -102,8 +114,8 @@ export function Printer({ picks }: { picks: Pick[] }) {
             </g>
           ) : (
             <g>
-              <circle cx="18" cy="28" r="2.3" fill="#4a1230" />
-              <circle cx="30" cy="28" r="2.3" fill="#4a1230" />
+              <circle className="prt-eye" cx="18" cy="28" r="2.3" fill="#4a1230" />
+              <circle className="prt-eye" cx="30" cy="28" r="2.3" fill="#4a1230" />
               <path d="M22.5 31.5 q1.5 1.7 3 0" stroke="#4a1230" strokeWidth="1.4" strokeLinecap="round" fill="none" />
             </g>
           )}
@@ -121,8 +133,8 @@ export function Printer({ picks }: { picks: Pick[] }) {
               sheared caps read as foreshortening. Inset shading only. */}
           <svg className="prt-vents" viewBox="0 0 60 18" aria-hidden="true">
             <g transform="translate(8 0) skewX(-26.5)">
-              {[7, 16.5, 26, 35.5, 45].map((x) => (
-                <g key={x}>
+              {[7, 16.5, 26, 35.5, 45].map((x, i) => (
+                <g key={x} transform={`rotate(${(i - 2) * -1.6} ${x + 2.5} 9.5)`}>
                   <rect x={x} y="3.5" width="5" height="11.5" rx="1.6" fill="rgba(179, 74, 102, 0.3)" />
                   <rect x={x} y="3.5" width="5" height="3" rx="1.5" fill="rgba(74, 18, 48, 0.16)" />
                 </g>
