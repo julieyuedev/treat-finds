@@ -15,9 +15,9 @@ function artFor(name: string, hook: string): TreatKind {
     [/cinnamon ?roll|cinnamon ?bun/, "cinnamonroll"],
     [/cheesecake|cake|tiramisu|roll/, "cake"], [/cookie|biscuit/, "cookie"], [/ice ?cream|gelato|soft serve/, "icecream"],
     [/mochi|daifuku|dango/, "mochi"], [/bread|toast|loaf/, "bread"], [/chip|cracker|snack|pretzel/, "pretzel"],
-    [/milk tea|boba|slush|lemonade|soda|drink|juice/, "boba"], [/latte|coffee|americano|espresso|milk/, "coffee"],
+    [/soda|cola|sparkling|fizz/, "soda"], [/milk tea|boba|slush|lemonade|drink|juice/, "boba"], [/latte|coffee|americano|espresso|milk/, "coffee"],
     [/choco/, "chocolate"], [/peach|mango|berry|strawberry|fruit|melon/, "fruit"], [/pie|tart/, "pie"],
-    [/popcorn|bucket/, "popcorn"], [/candy|gummy|sweet/, "candy"], [/noodle|ramen|buldak|rice/, "noodles"],
+    [/popcorn|bucket/, "popcorn"], [/candy|gummy|sweet/, "candy"], [/sticky rice|rice/, "rice"], [/noodle|ramen|buldak/, "noodles"],
   ];
   for (const [re, k] of map) if (re.test(t)) return k;
   return "swirl";

@@ -14,7 +14,7 @@
 body {
   @apply text-ink antialiased;
   background-color: #f8ecdd;
-  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='420'><g stroke='%23e9d6be' stroke-width='1.5'><line x1='150' y1='0' x2='150' y2='420'/><line x1='300' y1='0' x2='300' y2='420'/><line x1='450' y1='0' x2='450' y2='420'/></g><g stroke='%23eddcc7' stroke-width='1.5'><line x1='0' y1='130' x2='150' y2='130'/><line x1='0' y1='390' x2='150' y2='390'/><line x1='150' y1='280' x2='300' y2='280'/><line x1='300' y1='80' x2='450' y2='80'/><line x1='300' y1='350' x2='450' y2='350'/><line x1='450' y1='200' x2='600' y2='200'/></g></svg>");
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='760'><g stroke='%23e9d6be' stroke-width='1.5'><line x1='150' y1='0' x2='150' y2='760'/><line x1='300' y1='0' x2='300' y2='760'/><line x1='450' y1='0' x2='450' y2='760'/></g><g stroke='%23eddcc7' stroke-width='1.5'><line x1='0' y1='210' x2='150' y2='210'/><line x1='150' y1='520' x2='300' y2='520'/><line x1='300' y1='120' x2='450' y2='120'/><line x1='450' y1='390' x2='600' y2='390'/></g><g fill='none' stroke='%23f0e3d0' stroke-width='1.3' stroke-linecap='round'><path d='M40 60 q22 7 44 0 q-22 -7 -44 0 z'/><path d='M55 450 q18 6 36 0'/><path d='M30 640 q25 8 50 0 q-25 -8 -50 0 z'/><path d='M190 90 q20 6 40 0'/><path d='M200 330 q24 8 48 0 q-24 -8 -48 0 z'/><path d='M185 660 q18 6 36 0'/><path d='M340 250 q22 7 44 0 q-22 -7 -44 0 z'/><path d='M355 560 q18 6 36 0'/><path d='M490 60 q20 6 40 0'/><path d='M495 300 q24 8 48 0 q-24 -8 -48 0 z'/><path d='M500 620 q18 6 36 0'/></g></svg>");
 }
 
 :focus-visible {
