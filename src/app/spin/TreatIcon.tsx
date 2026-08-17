@@ -10,6 +10,7 @@ export type TreatKind =
   | "mooncake"
   | "donut"
   | "croissant"
+  | "cinnamonroll"
   | "cake"
   | "cookie"
   | "icecream"
@@ -69,6 +70,20 @@ const ICONS: Record<TreatKind, JSX.Element> = {
       <path d="M5 19 l3.5 -13 q7 2 10 8 l-4 8 q-5 1 -9.5 -3 z" fill="#fff2d6" stroke={S} strokeWidth={W} strokeLinejoin="round" transform="rotate(-8 12 12)" />
       <path d="M8.8 11.2 q3.4 1.3 6.2 3.8" fill="none" stroke="#f2b9b3" strokeWidth="1.6" strokeLinecap="round" transform="rotate(-8 12 12)" />
       <circle cx="9.5" cy="6" r="2" fill="#e34a6f" stroke={S} strokeWidth="1.1" />
+    </g>
+  ),
+  cinnamonroll: (
+    <g>
+      <rect x="4.5" y="8.5" width="15" height="11" rx="4" fill="#e0aa5a" stroke={S} strokeWidth={W} />
+      <path d="M7.5 16.2 q4.5 2 9 0" fill="none" stroke={S} strokeWidth="1" strokeLinecap="round" opacity="0.5" />
+      <path
+        d="M5 11.5 q0 -6 7 -6 q7 0 7 6 q-1.4 1.8 -3 0.7 q-1.4 1.7 -3.6 0.5 q-1.9 1.5 -3.6 -0.4 q-1.9 1.1 -3.8 -0.8 z"
+        fill="#fff7ef"
+        stroke={S}
+        strokeWidth="1.3"
+        strokeLinejoin="round"
+      />
+      <path d="M9.5 8.6 q2.5 1.4 5 0" fill="none" stroke={S} strokeWidth="0.9" strokeLinecap="round" opacity="0.45" />
     </g>
   ),
   cookie: (

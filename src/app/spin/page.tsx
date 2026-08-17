@@ -12,6 +12,7 @@ function artFor(name: string, hook: string): TreatKind {
   const map: [RegExp, TreatKind][] = [
     [/dumpling|bao|bun/, "dumpling"], [/corn ?dog|hot ?dog|sausage/, "corndog"],
     [/mooncake|moon cake/, "mooncake"], [/donut|doughnut/, "donut"], [/croissant|pastry|danish/, "croissant"],
+    [/cinnamon ?roll|cinnamon ?bun/, "cinnamonroll"],
     [/cheesecake|cake|tiramisu|roll/, "cake"], [/cookie|biscuit/, "cookie"], [/ice ?cream|gelato|soft serve/, "icecream"],
     [/mochi|daifuku|dango/, "mochi"], [/bread|toast|loaf/, "bread"], [/chip|cracker|snack|pretzel/, "pretzel"],
     [/milk tea|boba|slush|lemonade|soda|drink|juice/, "boba"], [/latte|coffee|americano|espresso|milk/, "coffee"],
