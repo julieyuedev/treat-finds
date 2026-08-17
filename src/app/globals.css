@@ -218,11 +218,9 @@ html {
   /* Site-wide soft-opening notice: a little stamp taped to the bottom-left
      corner of the viewport on every screen. Decorative, never interactive. */
   .tkt-wip {
-    position: fixed;
-    bottom: 14px;
-    left: 12px;
-    z-index: 60;
-    transform: rotate(-4deg);
+    width: fit-content;
+    margin: 10px 14px -2px auto;
+    transform: rotate(4deg);
     pointer-events: none;
     border: 2px dashed rgba(227, 74, 111, 0.5);
     border-radius: 7px;

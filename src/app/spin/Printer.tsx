@@ -24,11 +24,14 @@ export function Printer({ picks }: { picks: Pick[] }) {
   const [current, setCurrent] = useState<Pick | null>(null);
   const [printing, setPrinting] = useState(false);
   const [run, setRun] = useState(0);
-  const [note, setNote] = useState(true);
+  const [note, setNote] = useState(false);
   const [calmed, setCalmed] = useState(false);
 
+  // Start hidden and reveal only for visitors who have not dismissed it.
+  // Starting visible meant returning visitors watched it paint and then
+  // vanish once localStorage was read.
   useEffect(() => {
-    if (window.localStorage.getItem("prt-note-hidden") === "1") setNote(false);
+    if (window.localStorage.getItem("prt-note-hidden") !== "1") setNote(true);
   }, []);
 
   function hideNote() {
