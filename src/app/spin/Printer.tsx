@@ -24,6 +24,7 @@ export function Printer({ picks }: { picks: Pick[] }) {
   const [current, setCurrent] = useState<Pick | null>(null);
   const [printing, setPrinting] = useState(false);
   const [run, setRun] = useState(0);
+  const [stamped, setStamped] = useState(false);
   const [note, setNote] = useState(false);
   const [calmed, setCalmed] = useState(false);
 
@@ -44,6 +45,7 @@ export function Printer({ picks }: { picks: Pick[] }) {
     setCurrent(picks[Math.floor(Math.random() * picks.length)]);
     setRun((n) => n + 1);
     setCalmed(false);
+    setStamped(false);
     setPrinting(true);
     window.setTimeout(() => setPrinting(false), 1620);
   }
@@ -160,7 +162,15 @@ export function Printer({ picks }: { picks: Pick[] }) {
               {current && (
           <div key={run} className={`prt-out ${printing || current ? "prt-out--feeding" : ""}`} aria-live="polite">
             <div className="prt-curl">
-            <div className="prt-receipt font-mono">
+            <div
+              className="prt-receipt font-mono"
+              onClick={() => setStamped((s) => !s)}
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setStamped((s) => !s); }}
+              role="button"
+              tabIndex={0}
+              aria-pressed={stamped}
+              title={stamped ? "Clear the stamp" : "Mark it eaten"}
+            >
               <div className="border-b border-dashed border-tkt-line pb-1.5 text-center text-[8.5px] uppercase tracking-[0.2em] text-tkt-faint">
                 order up!
               </div>
@@ -178,6 +188,7 @@ export function Printer({ picks }: { picks: Pick[] }) {
                 aria-hidden="true"
               />
               <div className="pb-1" />
+              {stamped && <span className="prt-stamp">eaten</span>}
             </div>
             </div>
               </div>

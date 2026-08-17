@@ -661,11 +661,56 @@ html {
   .prt-out--feeding .prt-receipt {
     animation: prt-slide 1.56s steps(13, end) both;
   }
+
+  /* The eaten stamp: same dashed-box language as the ticket's ORDER UP
+     stamp, thunked down across the middle of the receipt. Tap the receipt
+     to stamp it, tap again to clear it for the next take. */
+  .prt-stamp {
+    position: absolute;
+    top: 44%;
+    left: 50%;
+    z-index: 2;
+    transform: translate(-50%, -50%) rotate(-11deg);
+    border: 2.5px dashed rgba(227, 74, 111, 0.75);
+    border-radius: 7px;
+    padding: 4px 14px;
+    font-size: 14px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(227, 74, 111, 0.85);
+    background: rgba(255, 255, 255, 0.55);
+    pointer-events: none;
+    animation: prt-thunk 0.34s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+  @keyframes prt-thunk {
+    0% {
+      transform: translate(-50%, -50%) rotate(-16deg) scale(1.7);
+      opacity: 0;
+    }
+    55% {
+      transform: translate(-50%, -50%) rotate(-10deg) scale(0.93);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(-50%, -50%) rotate(-11deg) scale(1);
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .prt-stamp {
+      animation: none;
+    }
+  }
   /* Bottom tear is the same dashed rose line as the order ticket's tear
      edges — the two paper props should read as coming from one world. */
   .prt-receipt {
+    position: relative;
     width: 205px;
     margin: 0 auto;
+    /* .prt-out ignores pointer events so the paper never blocks the
+       machine; the receipt itself takes them back so it can be stamped. */
+    pointer-events: auto;
+    cursor: pointer;
     filter: drop-shadow(0 3px 6px rgba(179, 74, 102, 0.18));
     background: #fffdfa;
     border-left: 2px dashed #d67d8e;
