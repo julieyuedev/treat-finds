@@ -13,7 +13,7 @@ const config: Config = {
         mint: "#3fbf9a",
         berry: "#e34a6f",
         ink: { DEFAULT: "#2a1b3d", soft: "#6b5b82", faint: "#9a8cb0" },
-        sugar: "#fdece2",
+        sugar: "#fdeae8",
 
         // Counter-ticket palette, lifted from the kawaii admission-ticket
         // reference Julie picked: peach paper, pink line-work, deep rose text.
