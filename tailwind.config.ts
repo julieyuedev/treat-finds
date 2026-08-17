@@ -32,9 +32,9 @@ const config: Config = {
         seasonal: "#f59e0b",
       },
       fontFamily: {
-        // Rokkitt, self-hosted (see the @font-face in globals.css). Rockwell
-        // is listed next for the machines that have it during the swap.
-        slab: ["Rokkitt", "Rockwell", "Georgia", "serif"],
+        // Arbutus Slab is the display face; self-hosted via next/font would be
+        // the upgrade. Falls back to a slab-ish serif until then.
+        slab: ["Arbutus Slab", "Rockwell", "Georgia", "serif"],
       },
     },
   },

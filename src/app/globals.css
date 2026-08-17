@@ -2,19 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Self-hosted display face: Rokkitt, the free face modeled on Rockwell.
-   Variable, so bold is a real weight rather than a synthesized one. Adjust
-   size-adjust to tune the optical size, never the type scale in the
-   components. */
-@font-face {
-  font-family: "Rokkitt";
-  src: url("/fonts/rokkitt-latin.woff2") format("woff2");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-  size-adjust: 100%;
-}
-
 :root {
   color-scheme: light;
 }
