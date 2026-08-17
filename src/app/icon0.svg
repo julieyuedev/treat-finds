@@ -1,28 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 88">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 96">
   <style>
-    .paper { fill: #fff7ef; stroke: #e34a6f; }
+    .paper { fill: #fff7ef; stroke: #d67d8e; }
+    .tear { stroke: #d67d8e; }
     .r1 { fill: #4a1230; }
     .r2 { fill: #d67d8e; }
-    .r3 { fill: #d67d8e; }
-    .tear { stroke: #e34a6f; }
+    .r3 { fill: #e34a6f; }
     .bar { fill: #4a1230; }
     @media (prefers-color-scheme: dark) {
       .paper { fill: #e34a6f; stroke: #e34a6f; }
+      .tear { stroke: #fff7ef; }
       .r1 { fill: #fff7ef; }
       .r2 { fill: #ffc93c; }
       .r3 { fill: #fff7ef; }
-      .tear { stroke: #fff7ef; }
       .bar { fill: #fff7ef; }
     }
   </style>
-  <path class="paper" d="M12 4 h28 a8 8 0 0 1 8 8 v36 a6 6 0 0 0 0 12 v16 a8 8 0 0 1 -8 8 h-28 a8 8 0 0 1 -8 -8 v-16 a6 6 0 0 0 0 -12 v-36 a8 8 0 0 1 8 -8 z" stroke-width="5" stroke-linejoin="round"/>
-  <rect class="r1" x="13" y="15" width="26" height="6" rx="3"/>
-  <rect class="r2" x="13" y="27" width="20" height="6" rx="3"/>
-  <rect class="r3" x="13" y="39" width="24" height="6" rx="3"/>
-  <line class="tear" x1="6" y1="56" x2="46" y2="56" stroke-width="4" stroke-dasharray="6 5"/>
-  <rect class="bar" x="13" y="64" width="4" height="13"/>
-  <rect class="bar" x="20" y="64" width="3" height="13"/>
-  <rect class="bar" x="26" y="64" width="4" height="13"/>
-  <rect class="bar" x="33" y="64" width="3" height="13"/>
-  <rect class="bar" x="38" y="64" width="4" height="13"/>
+  <rect class="paper" x="4" y="4" width="64" height="88" rx="9" stroke-width="5"/>
+  <line class="tear" x1="48" y1="7" x2="48" y2="89" stroke-width="4" stroke-dasharray="6 5"/>
+  <rect class="r1" x="12" y="18" width="28" height="7" rx="3.5"/>
+  <rect class="r2" x="12" y="38" width="22" height="7" rx="3.5"/>
+  <rect class="r3" x="12" y="58" width="26" height="7" rx="3.5"/>
+  <rect class="bar" x="53" y="58" width="11" height="3"/>
+  <rect class="bar" x="53" y="65" width="11" height="2.2"/>
+  <rect class="bar" x="53" y="71" width="11" height="3"/>
+  <rect class="bar" x="53" y="78" width="11" height="2.2"/>
+  <rect class="bar" x="53" y="84" width="11" height="3"/>
 </svg>
