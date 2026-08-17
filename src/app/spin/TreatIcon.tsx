@@ -25,6 +25,8 @@ export type TreatKind =
   | "popcorn"
   | "candy"
   | "noodles"
+  | "rice"
+  | "soda"
   | "swirl";
 
 const S = "#4a1230";
@@ -184,6 +186,31 @@ const ICONS: Record<TreatKind, JSX.Element> = {
       <path d="M4.5 12 h15 l-2 8 q-5.5 2 -11 0 z" fill="#fff2d6" stroke={S} strokeWidth={W} strokeLinejoin="round" />
       <path d="M7 12 q0.5 -5 2 -7 M11 12 q0 -5.5 1 -8 M15.5 12 q0 -5 -1 -7.5" fill="none" stroke="#f2a93b" strokeWidth="1.7" strokeLinecap="round" />
       <path d="M6.4 15.5 q5.6 1.4 11.2 0" fill="none" stroke="#e34a6f" strokeWidth="1.2" strokeLinecap="round" />
+    </g>
+  ),
+  rice: (
+    <g>
+      <ellipse cx="12" cy="17.5" rx="9" ry="3" fill="#fff7ef" stroke={S} strokeWidth={W} />
+      <path
+        d="M6 16.5 q-0.5 -3 2 -4 q0 -3 3 -3 q0.5 -2.5 3.5 -2 q3 0.5 3 3 q2.5 1 2 3.5 q1 1.5 0.5 2.5 q-7 2 -14 0 z"
+        fill="#fffdf7"
+        stroke={S}
+        strokeWidth={W}
+        strokeLinejoin="round"
+      />
+      <path d="M9 12.5 l1.2 0.5 M13 10.5 l1.2 0.5 M11 15 l1.2 0.4 M15.5 13.5 l1.1 0.5" stroke={S} strokeWidth="0.8" strokeLinecap="round" opacity="0.4" />
+      <path d="M3.8 15.5 q1.6 -2.2 3.6 -0.4 q-1.4 2.4 -3.6 0.4 z" fill="#f2a93b" stroke={S} strokeWidth="1" strokeLinejoin="round" />
+      <path d="M17 16.8 q1.4 -2.4 3.4 -0.8 q-1 2.6 -3.4 0.8 z" fill="#f2a93b" stroke={S} strokeWidth="1" strokeLinejoin="round" />
+    </g>
+  ),
+  soda: (
+    <g>
+      <rect x="7.5" y="6" width="9" height="13.5" rx="2" fill="#3fbf9a" stroke={S} strokeWidth={W} />
+      <path d="M8 7.8 q4 1.2 8 0" fill="none" stroke={S} strokeWidth="0.9" opacity="0.5" />
+      <rect x="7.5" y="11" width="9" height="4.2" fill="#fff7ef" stroke={S} strokeWidth="0.9" />
+      <circle cx="12" cy="13.1" r="1" fill="#e34a6f" />
+      <path d="M10.8 4.2 q1.2 -1 2.4 0" fill="none" stroke={S} strokeWidth="1.2" strokeLinecap="round" />
+      <circle cx="17.8" cy="4" r="0.8" fill="#ffc93c" /><circle cx="19.4" cy="6.4" r="0.6" fill="#ffc93c" /><circle cx="16.6" cy="2" r="0.5" fill="#ffc93c" />
     </g>
   ),
   swirl: (
