@@ -63,7 +63,7 @@ export default async function SpinPage() {
       {/* On phones the cloth floats in the middle of the viewport; on wider
           screens it sits under the header as usual. */}
       <div className="flex flex-1 items-center pb-10 sm:block sm:pb-0">
-        <div className="tkt-stage w-full">
+        <div className="tkt-stage tkt-stage--table w-full">
           <Printer picks={picks} />
         </div>
       </div>
