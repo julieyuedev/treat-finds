@@ -13,8 +13,21 @@
    stripes), so large desktops read as a cafe tabletop. */
 body {
   @apply text-ink antialiased;
-  background-color: #f9e5de;
-  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='680' height='430'><defs><pattern id='p' width='520' height='144' patternUnits='userSpaceOnUse' patternTransform='rotate(-20)'><rect width='520' height='144' fill='%23eecfc7'/><rect x='4' y='4' width='252' height='64' rx='10' fill='%23f7dcd4'/><rect x='264' y='4' width='252' height='64' rx='10' fill='%23faeae2'/><rect x='-126' y='76' width='252' height='64' rx='10' fill='%23fbf0e9'/><rect x='134' y='76' width='252' height='64' rx='10' fill='%23f5d6cf'/><rect x='394' y='76' width='252' height='64' rx='10' fill='%23fbf0e9'/><g fill='%23e7bcb2'><circle cx='18' cy='36' r='2.2'/><circle cx='242' cy='36' r='2.2'/><circle cx='278' cy='36' r='2.2'/><circle cx='502' cy='36' r='2.2'/><circle cx='-112' cy='108' r='2.2'/><circle cx='112' cy='108' r='2.2'/><circle cx='148' cy='108' r='2.2'/><circle cx='372' cy='108' r='2.2'/><circle cx='408' cy='108' r='2.2'/><circle cx='632' cy='108' r='2.2'/></g><g fill='none' stroke-linecap='round' stroke-width='1.3'><path d='M70 30 q60 8 120 0' stroke='%23f0cdc4'/><path d='M320 44 q55 -7 110 0' stroke='%23f2ded5'/><path d='M-70 100 q55 7 110 0' stroke='%23f3e3db'/><path d='M190 116 q55 -7 110 0' stroke='%23eec9c0'/><path d='M450 100 q55 7 110 0' stroke='%23f3e3db'/></g></pattern></defs><rect width='680' height='430' fill='url(%23p)'/></svg>");
+  position: relative;
+  z-index: 0;
+  background-color: #f5dcd5;
+}
+
+/* The parquet floor: a straight seamless plank tile on a fixed layer,
+   rotated once as a whole. Rotating inside the image itself made its
+   edges slice the pattern into mismatched wallpaper. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -60%;
+  z-index: -1;
+  transform: rotate(-20deg);
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='880' height='208'><rect width='880' height='208' fill='%23f5dcd5'/><rect x='5' y='5' width='430' height='94' rx='12' fill='%23f9e4dd'/><rect x='445' y='5' width='430' height='94' rx='12' fill='%23fbece6'/><rect x='-215' y='109' width='430' height='94' rx='12' fill='%23faf0ea'/><rect x='225' y='109' width='430' height='94' rx='12' fill='%23f8e0d9'/><rect x='665' y='109' width='430' height='94' rx='12' fill='%23faf0ea'/><g fill='none' stroke-linecap='round' stroke-width='1.4'><g stroke='%23f4d8d0'><path d='M60 40 q90 10 180 0'/><path d='M120 68 q30 -8 60 0 q30 8 60 0'/><path d='M300 30 l60 3'/></g><g stroke='%23f6e2da'><path d='M500 62 q80 9 160 0'/><path d='M560 34 q25 7 50 0 q25 -7 50 0'/><path d='M740 74 l55 -3'/></g><g stroke='%23f2dcd4'><path d='M-160 145 q80 9 160 0'/><path d='M-100 175 q25 -7 50 0 q25 7 50 0'/><path d='M30 138 l55 3'/><path d='M720 145 q80 9 160 0'/><path d='M780 175 q25 -7 50 0 q25 7 50 0'/></g><g stroke='%23f1d3ca'><path d='M280 150 q85 10 170 0'/><path d='M340 178 q28 -8 56 0 q28 8 56 0'/><path d='M520 142 l58 4'/></g></g></svg>");
 }
 
 :focus-visible {
