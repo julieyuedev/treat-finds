@@ -9,7 +9,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <div className="tkt-wip" aria-label="work in progress notice">
+          work in progress · mistakes are expected
+        </div>
+        {children}
+      </body>
     </html>
   );
 }
