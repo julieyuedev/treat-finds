@@ -59,17 +59,10 @@ export function Printer({ picks }: { picks: Pick[] }) {
         )}
         <span className="prt-foot left-8" aria-hidden="true" />
         <span className="prt-foot right-8" aria-hidden="true" />
-        <svg
-          className="prt-flan"
-          viewBox="0 0 48 44"
-          role="button"
-          tabIndex={0}
-          aria-label="Pat the flan"
-          onClick={() => setCalmed(true)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") setCalmed(true);
-          }}
-        >
+        {/* Secretly pattable: clicking calms her back to round eyes, but
+            nothing advertises it. Decorative to assistive tech; the easter
+            egg is visual-only by design. */}
+        <svg className="prt-flan" viewBox="0 0 48 44" aria-hidden="true" onClick={() => setCalmed(true)}>
           <path
             d="M7 36 q-4 -4 3 -6 q0 -3 7 -3 h14 q8 0 9 3 q7 2 4 6 q2 4 -7 5 q-6 1 -13 1 q-8 0 -13 -1 q-7 -1 -4 -5 z"
             fill="#f2a93b"
