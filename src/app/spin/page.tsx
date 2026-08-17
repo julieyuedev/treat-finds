@@ -1,5 +1,4 @@
-// FILMING: restore with the "back to the ticket" link below.
-// import Link from "next/link";
+import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import type { Candidate } from "@/lib/types";
 import { Printer, type Pick } from "./Printer";
@@ -57,11 +56,9 @@ export default async function SpinPage() {
     <main className="mx-auto max-w-2xl px-4 py-7 sm:px-6">
       <header className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h1 className="tkt-outline w-fit font-slab text-[21px] leading-[1.11] tracking-[0.05em] sm:text-4xl"><span className="tkt-hilite tkt-hilite--part">WHAT SHOULD I GET</span>?</h1>
-        {/* FILMING: temporarily hidden. Restore when done shooting.
         <Link href="/" className="font-mono text-[11px] uppercase tracking-widest text-tkt-deep/60 underline decoration-dotted hover:text-tkt-deep">
           back to the ticket
         </Link>
-        */}
       </header>
       <div className="tkt-stage">
         <Printer picks={picks} />
