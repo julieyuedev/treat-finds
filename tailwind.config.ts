@@ -32,9 +32,9 @@ const config: Config = {
         seasonal: "#f59e0b",
       },
       fontFamily: {
-        // Arbutus Slab, self-hosted via next/font in the root layout. The
-        // fallbacks only matter for the swap moment before it loads.
-        slab: ["Arbutus Slab", "Rockwell", "Georgia", "serif"],
+        // Rokkitt, self-hosted (see the @font-face in globals.css). Rockwell
+        // is listed next for the machines that have it during the swap.
+        slab: ["Rokkitt", "Rockwell", "Georgia", "serif"],
       },
     },
   },

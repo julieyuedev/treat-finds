@@ -12,7 +12,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <link
           rel="preload"
-          href="/fonts/arbutus-slab-latin.woff2"
+          href="/fonts/rokkitt-latin.woff2"
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"

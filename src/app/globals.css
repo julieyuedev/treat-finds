@@ -2,17 +2,17 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Self-hosted display face. size-adjust shrinks the glyphs relative to the
-   em box, so Arbutus Slab occupies the same visual size as the Georgia and
-   Rockwell fallbacks it replaced. Tune this one number, never the type
-   scale in the components. */
+/* Self-hosted display face: Rokkitt, the free face modeled on Rockwell.
+   Variable, so bold is a real weight rather than a synthesized one. Adjust
+   size-adjust to tune the optical size, never the type scale in the
+   components. */
 @font-face {
-  font-family: "Arbutus Slab";
-  src: url("/fonts/arbutus-slab-latin.woff2") format("woff2");
-  font-weight: 400;
+  font-family: "Rokkitt";
+  src: url("/fonts/rokkitt-latin.woff2") format("woff2");
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
-  size-adjust: 92%;
+  size-adjust: 100%;
 }
 
 :root {
