@@ -102,15 +102,25 @@ html {
     position: relative;
     background: none;
     padding: 52px 22px 30px;
+    /* The base stage carries perspective: 1400px for the ticket flip. Left
+       on, it nests with the cloth's own perspective and flattens the
+       result, so this page opts out and lets the layer own its camera. */
+    perspective: none;
   }
   .tkt-stage--table::before,
   .tkt-stage--table::after {
     position: absolute;
-    inset: 0;
+    inset: -26% -5% 0;
     border: 0;
     border-radius: 20px;
     transform-origin: 50% 100%;
-    transform: perspective(900px) rotateX(19deg) scaleY(1.17);
+    /* Tilting the plane is what makes the checks converge for real. How
+       far we can tilt is capped by the machine: the cloth's back edge has
+       to stay wider than the printer or it hangs off the far end. On a
+       phone the printer is 320 of 375 available pixels, so the tilt stays
+       shallow and the cloth spills past the stage for extra room. The
+       layer is pre-extended upward by what the tilt foreshortens away. */
+    transform: perspective(700px) rotateX(16deg);
     pointer-events: none;
   }
   .tkt-stage--table::before {
@@ -122,10 +132,22 @@ html {
   }
   /* The stitched hem, riding the same plane so it reads as one object. */
   .tkt-stage--table::after {
-    inset: 9px;
+    inset: -25% calc(-5% + 9px) 9px;
     border: 1.5px dashed rgba(165, 56, 96, 0.3);
     border-radius: 13px;
     background: none;
+  }
+  /* Wider viewports leave the machine plenty of cloth on either side, so
+     the camera drops lower and the perspective gets to be emphatic. */
+  @media (min-width: 640px) {
+    .tkt-stage--table::before,
+    .tkt-stage--table::after {
+      inset: -70% 0 0;
+      transform: perspective(620px) rotateX(30deg);
+    }
+    .tkt-stage--table::after {
+      inset: -68% 9px 9px;
+    }
   }
 
   /* Card flip: front face is in normal flow (it sets the height), back face
@@ -368,11 +390,31 @@ html {
     transform: translateX(-50%);
     background: radial-gradient(
       ellipse at center,
-      rgba(140, 46, 82, 0.3) 0%,
-      rgba(140, 46, 82, 0.14) 42%,
+      rgba(140, 46, 82, 0.32) 0%,
+      rgba(140, 46, 82, 0.15) 42%,
       transparent 72%
     );
-    filter: blur(5px);
+    filter: blur(6px);
+    pointer-events: none;
+  }
+  /* Tight core of the shadow, hugging the front edge where the machine
+     actually meets the cloth. */
+  .prt::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 1px;
+    z-index: -1;
+    width: 62%;
+    height: 11px;
+    transform: translateX(-50%);
+    background: radial-gradient(
+      ellipse at center,
+      rgba(116, 34, 66, 0.45) 0%,
+      rgba(116, 34, 66, 0.2) 50%,
+      transparent 76%
+    );
+    filter: blur(3px);
     pointer-events: none;
   }
   .prt--printing {
