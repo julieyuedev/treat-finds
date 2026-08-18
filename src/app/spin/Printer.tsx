@@ -24,7 +24,8 @@ export function Printer({ picks }: { picks: Pick[] }) {
   const [current, setCurrent] = useState<Pick | null>(null);
   const [printing, setPrinting] = useState(false);
   const [run, setRun] = useState(0);
-  const [stamped, setStamped] = useState(false);
+  // 0 none, 1 good call, 2 bad call. Tapping the receipt cycles them.
+  const [verdict, setVerdict] = useState(0);
   const [note, setNote] = useState(false);
   const [calmed, setCalmed] = useState(false);
 
@@ -45,7 +46,7 @@ export function Printer({ picks }: { picks: Pick[] }) {
     setCurrent(picks[Math.floor(Math.random() * picks.length)]);
     setRun((n) => n + 1);
     setCalmed(false);
-    setStamped(false);
+    setVerdict(0);
     setPrinting(true);
     window.setTimeout(() => setPrinting(false), 880);
   }
@@ -164,12 +165,11 @@ export function Printer({ picks }: { picks: Pick[] }) {
             <div className="prt-curl">
             <div
               className="prt-receipt font-mono"
-              onClick={() => setStamped((s) => !s)}
-              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setStamped((s) => !s); }}
+              onClick={() => setVerdict((v) => (v + 1) % 3)}
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setVerdict((v) => (v + 1) % 3); }}
               role="button"
               tabIndex={0}
-              aria-pressed={stamped}
-              title={stamped ? "Clear the stamp" : "Mark it eaten"}
+              title={["Good call", "Bad call", "Clear the stamp"][verdict]}
             >
               <div className="border-b border-dashed border-tkt-line pb-1.5 text-center text-[8.5px] uppercase tracking-[0.2em] text-tkt-faint">
                 order up!
@@ -188,7 +188,11 @@ export function Printer({ picks }: { picks: Pick[] }) {
                 aria-hidden="true"
               />
               <div className="pb-1" />
-              {stamped && <span className="prt-stamp">eaten</span>}
+              {verdict > 0 && (
+                <span className={`prt-stamp ${verdict === 2 ? "prt-stamp--bad" : ""}`}>
+                  {verdict === 1 ? "good call" : "bad call"}
+                </span>
+              )}
             </div>
             </div>
               </div>

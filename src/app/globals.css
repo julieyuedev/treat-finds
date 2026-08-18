@@ -280,9 +280,11 @@ html {
 
   /* Site-wide soft-opening notice: a little stamp taped to the bottom-left
      corner of the viewport on every screen. Decorative, never interactive. */
-  /* FILMING: the work-in-progress stamp is hidden on the printer page.
-     Delete this rule when done shooting. */
-  body:has(.tkt-stage--table) .tkt-wip {
+  /* Film mode: double-tapping the printer page's header strips everything
+     that is not the machine. The hidden header leaves a corner hotspot to
+     bring it back. */
+  body.film [data-chrome],
+  body.film .tkt-wip {
     display: none;
   }
   .tkt-wip {
@@ -737,14 +739,36 @@ html {
     transform: translate(-50%, -50%) rotate(-11deg);
     border: 2.5px dashed rgba(227, 74, 111, 0.75);
     border-radius: 7px;
-    padding: 4px 14px;
-    font-size: 14px;
-    letter-spacing: 0.18em;
+    padding: 4px 12px;
+    font-size: 13px;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     color: rgba(227, 74, 111, 0.85);
     background: rgba(255, 255, 255, 0.55);
     pointer-events: none;
     animation: prt-thunk 0.34s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+  /* The verdict: did the machine choose well? The bad call leans the other
+     way in plum so the two are told apart at a glance on camera. */
+  .prt-stamp--bad {
+    transform: translate(-50%, -50%) rotate(9deg);
+    border-color: rgba(74, 18, 48, 0.6);
+    color: rgba(74, 18, 48, 0.72);
+    animation-name: prt-thunk-bad;
+  }
+  @keyframes prt-thunk-bad {
+    0% {
+      transform: translate(-50%, -50%) rotate(14deg) scale(1.7);
+      opacity: 0;
+    }
+    55% {
+      transform: translate(-50%, -50%) rotate(8deg) scale(0.93);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(-50%, -50%) rotate(9deg) scale(1);
+      opacity: 1;
+    }
   }
   @keyframes prt-thunk {
     0% {
