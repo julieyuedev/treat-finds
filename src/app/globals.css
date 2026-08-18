@@ -39,6 +39,8 @@ body::before {
    scrollbar-gutter keeps the layout from shifting when the memo overlay
    locks body scroll and the bar disappears. */
 html {
+  /* The printer page's cloth runs past both screen edges by design. */
+  overflow-x: clip;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
   scrollbar-color: #d67d8e transparent;
@@ -110,17 +112,18 @@ html {
   .tkt-stage--table::before,
   .tkt-stage--table::after {
     position: absolute;
-    inset: -26% -5% 0;
+    inset: -22% -18% 0;
     border: 0;
     border-radius: 20px;
     transform-origin: 50% 100%;
-    /* Tilting the plane is what makes the checks converge for real. How
-       far we can tilt is capped by the machine: the cloth's back edge has
-       to stay wider than the printer or it hangs off the far end. On a
-       phone the printer is 320 of 375 available pixels, so the tilt stays
-       shallow and the cloth spills past the stage for extra room. The
-       layer is pre-extended upward by what the tilt foreshortens away. */
-    transform: perspective(700px) rotateX(16deg);
+    /* On a phone the printer is 320 of 375 available pixels, so a cloth
+       that fits the screen has no room to narrow before the machine hangs
+       off it. The cloth is therefore laid wider than the viewport and its
+       near edge runs off both sides, the way a real tablecloth does. What
+       stays on screen is the part that matters: a back edge about a fifth
+       narrower than the front, sitting low with floor visible above it,
+       and the checks foreshortening between them. */
+    transform: perspective(580px) rotateX(32deg);
     pointer-events: none;
   }
   .tkt-stage--table::before {
@@ -132,7 +135,7 @@ html {
   }
   /* The stitched hem, riding the same plane so it reads as one object. */
   .tkt-stage--table::after {
-    inset: -25% calc(-5% + 9px) 9px;
+    inset: -21% calc(-18% + 9px) 9px;
     border: 1.5px dashed rgba(165, 56, 96, 0.3);
     border-radius: 13px;
     background: none;
