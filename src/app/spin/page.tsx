@@ -1,4 +1,5 @@
-import Link from "next/link";
+// FILMING: restore with the header below.
+// import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import type { Candidate } from "@/lib/types";
 import { Printer, type Pick } from "./Printer";
@@ -54,12 +55,14 @@ export default async function SpinPage() {
 
   return (
     <main className="mx-auto flex min-h-[100svh] max-w-2xl flex-col px-4 py-7 sm:block sm:min-h-0 sm:px-6">
+      {/* FILMING: header hidden. Restore when done shooting.
       <header className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h1 className="tkt-outline w-fit font-slab text-[21px] leading-[1.11] tracking-[0.05em] sm:text-3xl"><span className="tkt-hilite tkt-hilite--part">WHAT SHOULD I GET</span>?</h1>
         <Link href="/" className="font-mono text-[11px] uppercase tracking-widest text-tkt-deep/60 underline decoration-dotted hover:text-tkt-deep">
           back to the ticket
         </Link>
       </header>
+      */}
       {/* On phones the cloth floats in the middle of the viewport; on wider
           screens it sits under the header as usual. */}
       <div className="flex flex-1 items-center pb-10 sm:block sm:pb-0">

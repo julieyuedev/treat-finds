@@ -277,6 +277,11 @@ html {
 
   /* Site-wide soft-opening notice: a little stamp taped to the bottom-left
      corner of the viewport on every screen. Decorative, never interactive. */
+  /* FILMING: the work-in-progress stamp is hidden on the printer page.
+     Delete this rule when done shooting. */
+  body:has(.tkt-stage--table) .tkt-wip {
+    display: none;
+  }
   .tkt-wip {
     width: fit-content;
     margin: 10px 14px -2px auto;
