@@ -145,11 +145,11 @@ html {
   @media (min-width: 640px) {
     .tkt-stage--table::before,
     .tkt-stage--table::after {
-      inset: -70% 0 0;
+      inset: -48% -18% 0;
       transform: perspective(620px) rotateX(30deg);
     }
     .tkt-stage--table::after {
-      inset: -68% 9px 9px;
+      inset: -47% calc(-18% + 9px) 9px;
     }
   }
 
@@ -384,6 +384,20 @@ html {
     position: relative;
     z-index: 1;
     width: min(320px, 86vw);
+  }
+  /* The machine is drawn in fixed pixels down to the vent slots and the
+     receipt, so widening the shell alone would leave the guts small. zoom
+     scales the layout box as well, which means the cloth, the contact
+     shadow and the printed paper all grow with it. */
+  @media (min-width: 640px) {
+    .prt {
+      zoom: 1.2;
+    }
+  }
+  @media (min-width: 1024px) {
+    .prt {
+      zoom: 1.45;
+    }
   }
   /* Contact shadow: the machine's weight on the cloth. Wider and softer
      than the feet, pooled just under the front edge. */
