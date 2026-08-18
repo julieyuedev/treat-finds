@@ -47,7 +47,7 @@ export function Printer({ picks }: { picks: Pick[] }) {
     setCalmed(false);
     setStamped(false);
     setPrinting(true);
-    window.setTimeout(() => setPrinting(false), 1620);
+    window.setTimeout(() => setPrinting(false), 880);
   }
 
   if (picks.length === 0) {
