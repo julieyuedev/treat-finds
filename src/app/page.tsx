@@ -116,7 +116,7 @@ export default async function Home() {
             {digest ? `${candidates.length} finds · ${runDate}` : "No digest yet — run the radar to populate."}
           </span>
           <Link
-            href="/spin"
+            href="/treats-printer"
             className="rounded-full border-2 border-tkt-deep bg-berry px-3 py-1 font-semibold text-white no-underline shadow-[0_2px_0_rgba(179,74,102,.6)] transition hover:brightness-105 active:translate-y-0.5 active:shadow-none"
           >
             Pick for me
