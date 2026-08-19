@@ -9,6 +9,7 @@ demands it; it ~3x's the per-run cost.)
 from __future__ import annotations
 
 import json
+import re
 
 from anthropic import Anthropic
 
@@ -261,6 +262,28 @@ def extract_items(client: Anthropic, source: dict, raw_text: str) -> list[dict]:
     return (args or {}).get("items", [])
 
 
+def _one_per_venue(candidates: list[dict]) -> list[dict]:
+    """One candidate per venue, per ticket.
+
+    The model happily returns two flavours of the same thing from the same
+    store, which reads as a shelf rather than a radar. Ranking order is
+    preserved, so the strongest item from each venue survives and the
+    duplicates fall away. Enforced here rather than trusted to the prompt
+    because it has to hold every single run.
+    """
+    seen: set[str] = set()
+    kept: list[dict] = []
+    for c in candidates:
+        sources = c.get("sources") or []
+        raw = (sources[0] if sources else c.get("name", "")) or ""
+        key = re.sub(r"\s*\(ig\)\s*$", "", raw.strip().lower())
+        if key in seen:
+            continue
+        seen.add(key)
+        kept.append(c)
+    return kept
+
+
 def build_digest(
     client: Anthropic,
     aggregated: list[dict],
@@ -366,6 +389,12 @@ def build_digest(
                 "viewer anywhere can act on a chain or grocery item, and it needs no special trip. "
                 "Individual sellers are not banned, but one has to bring an exceptionally globally "
                 "legible item to outrank a chain. Prefer the item a stranger could buy today.\n\n"
+                "ONE ITEM PER VENUE, PER TICKET (added 2026-08-19, hard rule): every candidate "
+                "on a ticket must come from a DIFFERENT store, cafe, or feed. Two flavours of "
+                "the same product, or two items from one shop, is a shelf and not a radar; the "
+                "reader wants options that send her to different places. Pick the single "
+                "strongest item per venue and spend the other slots elsewhere. This is enforced "
+                "after you answer, so a duplicate venue costs a slot rather than gaining one.\n\n"
                 "STORE ROTATION (added 2026-08-10, hard rule): do NOT feature the same venue twice "
                 "within 30 days. Venues featured recently are listed in RECENTLY FEATURED below; "
                 "drop any candidate from those venues and pick a different one, even when the item "
@@ -495,6 +524,7 @@ def build_digest(
         )
     # A second pass is allowed to come back empty - "nothing else clears the
     # bar" is a valid answer there, not a failure.
+    args["candidates"] = _one_per_venue(args.get("candidates") or [])
     if not args.get("candidates") and not allow_empty:
         raise RuntimeError(
             f"build_digest: returned zero candidates (stop_reason={resp.stop_reason})"
