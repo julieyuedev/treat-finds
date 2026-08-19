@@ -178,6 +178,7 @@ export default async function Home() {
                       tag={t?.tag}
                       tagLabel={t?.label}
                       why={c.why}
+                      quote={c.quote}
                       permalink={c.permalink || undefined}
                       produced={producedNames.has(norm(c.name))}
                       lameness={ratings.get(norm(c.name)) ?? null}

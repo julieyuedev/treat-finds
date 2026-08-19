@@ -356,7 +356,7 @@ def main() -> int:
             print(
                 f"run cost: ${u['usd']:.2f} "
                 f"(haiku {u['haiku_in']/1000:.0f}k in/{u['haiku_out']/1000:.1f}k out, "
-                f"sonnet {u['sonnet_in']/1000:.0f}k in/{u['sonnet_out']/1000:.1f}k out, "
+                f"judge {u['judge_in']/1000:.0f}k in/{u['judge_out']/1000:.1f}k out, "
                 f"{u['calls']} calls)"
             )
 

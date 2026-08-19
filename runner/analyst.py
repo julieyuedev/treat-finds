@@ -14,18 +14,21 @@ import re
 from anthropic import Anthropic
 
 HAIKU = "claude-haiku-4-5-20251001"
-SONNET = "claude-sonnet-4-6"
+# The judge. Extraction stays on Haiku (68 cheap calls a run); ranking is a
+# single call, so the better model costs cents and decides everything about
+# what the ticket says.
+JUDGE = "claude-opus-5"
 
 # Per-run cost accounting. Julie asked what a digest actually costs, so the
 # runner totals real usage from every call and prints it - and the app shows it
 # as the receipt's TOTAL line. $/M tokens: (input, output); cache reads bill at
 # 0.1x input, cache writes at 1.25x.
-PRICES = {HAIKU: (1.00, 5.00), SONNET: (3.00, 15.00)}
-_usage = {"haiku_in": 0.0, "haiku_out": 0, "sonnet_in": 0.0, "sonnet_out": 0, "calls": 0}
+PRICES = {HAIKU: (1.00, 5.00), JUDGE: (5.00, 25.00)}
+_usage = {"haiku_in": 0.0, "haiku_out": 0, "judge_in": 0.0, "judge_out": 0, "calls": 0}
 
 
 def _track(model: str, usage) -> None:
-    key = "haiku" if model == HAIKU else "sonnet"
+    key = "haiku" if model == HAIKU else "judge"
     billable_in = (
         getattr(usage, "input_tokens", 0)
         + 1.25 * (getattr(usage, "cache_creation_input_tokens", 0) or 0)
@@ -38,12 +41,12 @@ def _track(model: str, usage) -> None:
 
 def run_cost() -> dict:
     hi, ho = PRICES[HAIKU]
-    si, so = PRICES[SONNET]
+    ji, jo = PRICES[JUDGE]
     usd = (
         _usage["haiku_in"] * hi
         + _usage["haiku_out"] * ho
-        + _usage["sonnet_in"] * si
-        + _usage["sonnet_out"] * so
+        + _usage["judge_in"] * ji
+        + _usage["judge_out"] * jo
     ) / 1_000_000
     return {**{k: int(v) for k, v in _usage.items()}, "usd": round(usd, 4)}
 
@@ -112,6 +115,19 @@ _DIGEST_TOOL = {
                         "slot": {"type": "string", "enum": ["skill", "mindset", "lifestyle", "passions"]},
                         "hook": {"type": "string", "description": "Scroll-stopping first on-screen line. Sentence case."},
                         "storyline": {"type": "string", "description": "ONE line, max ~12 words: reel format + angle only, e.g. 'ranking reel - slice all three, crown a winner'. NO production detail."},
+                        "quote": {
+                            "type": "string",
+                            "description": (
+                                "OPTIONAL and usually absent. One dry aside about the item, the "
+                                "kind a friend says out loud in the aisle. Include it ONLY when "
+                                "something about this specific item is genuinely funny or strange "
+                                "on its own; leave it out entirely otherwise. A forced joke is "
+                                "worse than no joke, and most items do not need one. Keep the "
+                                "blurb factual either way: the fun lives here, not there. Never a "
+                                "pun on the item name, never a rhetorical question, never an "
+                                "exclamation mark, and never a comment on the joke it just made."
+                            ),
+                        },
                         "sources": {"type": "array", "items": {"type": "string"}},
                         "is_new": {"type": "boolean"},
                         "is_seasonal": {"type": "boolean"},
@@ -121,14 +137,26 @@ _DIGEST_TOOL = {
                         "blurb": {
                             "type": "string",
                             "description": (
-                                "The line printed on the card. 4-12 words, one or two clipped "
-                                "sentences, stating the weird fact plainly. Julie picked these as "
-                                "the target voice: 'Nobody knows what's inside. That's the video.' "
-                                "/ 'Limited collab. Gone in weeks.' / 'A cone, inside a sheet "
-                                "cake.' / 'Pork floss on cake.' Flat, deadpan, specific. No "
-                                "adjectives doing sales work (no delicious, amazing, must-try, "
-                                "iconic), no exclamation marks, no rhetorical questions, and never "
-                                "the item's own name repeated back."
+                                "The line printed on the card. 4-14 words. Its job is to tell the "
+                                "reader something they do not already know from the name: what is "
+                                "actually in it, what it costs, where in the store it sits, how "
+                                "many of a thing it has. EVERY blurb must carry at least one "
+                                "concrete fact. If the line contains no fact, it is not finished.\n"
+                                "Good: 'Coconut sauce comes in its own packet.' / 'Vanilla, "
+                                "peanut butter swirl, cookie pieces, sprinkles, pretzels.' / "
+                                "'Limited collab. Gone in weeks.' / 'Pork floss on cake.'\n"
+                                "BANNED, because it is the tell that a machine wrote it: the tidy "
+                                "closing kicker. No 'that is the whole pitch', 'and that is the "
+                                "point', 'that is the video', 'no notes', 'somehow it works', "
+                                "'exactly what it sounds like'. A blurb ends when the fact ends. "
+                                "Also banned: personifying the food. It does not decide, know, "
+                                "want, try, or have opinions. 'Ice cream that cannot decide what "
+                                "it is' is the failure mode.\n"
+                                "Vary the shape across a ticket. Some are a fragment, some are two "
+                                "short sentences. If every blurb on the ticket has the same rhythm, "
+                                "rewrite half of them. No adjectives doing sales work (delicious, "
+                                "amazing, must-try, iconic), no exclamation marks, no rhetorical "
+                                "questions, and never the item's own name repeated back."
                             ),
                         },
                         "weirdness": {
@@ -288,7 +316,7 @@ def build_digest(
     client: Anthropic,
     aggregated: list[dict],
     seasonal_keywords: list[str],
-    model: str = SONNET,
+    model: str = JUDGE,
     recent_venues: list[str] | None = None,
     recent_posts: list[str] | None = None,
     rated: list[dict] | None = None,
@@ -413,6 +441,17 @@ def build_digest(
                 "Write like a person texting a friend about something strange they found: flat, "
                 "specific, deadpan, contractions, one concrete detail beating three vague ones. "
                 "If a line would sound normal read aloud in a grocery aisle, it passes.\n\n"
+                "SAY A FACT, NOT A FEELING (added 2026-08-19, hard rule): the ticket lines "
+                "were reading as AI-written even while obeying every rule above, and the tell "
+                "was structural rather than lexical. Two habits caused it. First, the tidy "
+                "closing kicker: a statement followed by a wry tag that tells the reader how "
+                "to feel ('that is the whole pitch', 'and that is the point'). Second, "
+                "personified food, characterised instead of described. Both substitute "
+                "commentary for information. Replace them with the specific: an ingredient, a "
+                "count, a price, a packaging detail, where on the shelf. A line only someone "
+                "holding the box could write is the target. Humour comes from the fact being "
+                "absurd, never from the sentence being clever about itself. If you want to be "
+                "funny, use the optional quote field and leave the blurb plain.\n\n"
                 "NO FIRST PERSON, EVER (added 2026-08-12): the ticket has no narrator, so 'I', "
                 "'me', 'my', and 'we' are banned in every hook, blurb, summary and description. "
                 "Opinions are fine when stated impersonally: 'looks like a fever dream' passes, "

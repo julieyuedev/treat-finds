@@ -20,6 +20,9 @@ export type Candidate = {
   weirdness?: number;
   // The one-line card body: 4-12 clipped words stating the weird fact.
   blurb?: string;
+  // A dry aside about the item, present only when there is genuinely
+  // something to say. The blurb stays factual; the fun lives here.
+  quote?: string;
 };
 
 export type ConsensusCluster = {

@@ -34,6 +34,7 @@ export function TicketItem({
   tag,
   tagLabel,
   why,
+  quote,
   permalink,
   produced,
   lameness,
@@ -45,6 +46,7 @@ export function TicketItem({
   tag?: TicketTag;
   tagLabel?: string;
   why?: string;
+  quote?: string;
   permalink?: string;
   produced: boolean;
   lameness: number | null;
@@ -301,6 +303,11 @@ export function TicketItem({
               }
               return <p className="font-sans text-[11.5px] leading-relaxed text-tkt-deep/80">{why}</p>;
             })()}
+          {quote && (
+            <p className="tkt-hand mt-3 border-t border-dashed border-tkt-line/60 pt-2 text-[12px] leading-snug text-tkt-deep/75">
+              {quote}
+            </p>
+          )}
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
             <button
               onClick={() => {
