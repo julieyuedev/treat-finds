@@ -167,25 +167,46 @@ export default async function Home() {
                   </div>
                 </div>
 
-                {candidates.map((c, i) => {
-                  const t = tagFor(c);
+                {(() => {
+                  // The wildcard leads. Lanes are Austin geography and mean
+                  // nothing to a viewer in another state, but a pop-up or a
+                  // night market reads anywhere, so the one find a stranger
+                  // can understand sits at the top of the ticket under its
+                  // own rule rather than buried in the list.
+                  const renderItem = (c: (typeof candidates)[number], i: number) => {
+                    const t = tagFor(c);
+                    return (
+                      <TicketItem
+                        key={i}
+                        name={c.name}
+                        line={clamp(c.blurb || c.hook)}
+                        source={(c.sources?.[0] ?? "unknown").replace(/\s*\(ig\)\s*$/i, "")}
+                        tag={t?.tag}
+                        tagLabel={t?.label}
+                        why={c.why}
+                        quote={c.quote}
+                        lane={c.lane}
+                        permalink={c.permalink || undefined}
+                        produced={producedNames.has(norm(c.name))}
+                        lameness={ratings.get(norm(c.name)) ?? null}
+                        eatCount={eatCounts.get(norm(c.name)) ?? 0}
+                      />
+                    );
+                  };
+                  const wild = candidates.filter((c) => c.lane === "wildcard");
+                  const rest = candidates.filter((c) => c.lane !== "wildcard");
                   return (
-                    <TicketItem
-                      key={i}
-                      name={c.name}
-                      line={clamp(c.blurb || c.hook)}
-                      source={(c.sources?.[0] ?? "unknown").replace(/\s*\(ig\)\s*$/i, "")}
-                      tag={t?.tag}
-                      tagLabel={t?.label}
-                      why={c.why}
-                      quote={c.quote}
-                      permalink={c.permalink || undefined}
-                      produced={producedNames.has(norm(c.name))}
-                      lameness={ratings.get(norm(c.name)) ?? null}
-                      eatCount={eatCounts.get(norm(c.name)) ?? 0}
-                    />
+                    <>
+                      {wild.length > 0 && (
+                        <div className="tkt-wild">
+                          <span className="tkt-wild-label">wildcard</span>
+                          {wild.map((c, i) => renderItem(c, i))}
+                        </div>
+                      )}
+                      {rest.map((c, i) => renderItem(c, wild.length + i))}
+                    </>
                   );
-                })}
+                })()}
 
                 {/* Receipt order: line items, then their total, then the
                     fine print. The estimate is an honest guess ($4-9 per

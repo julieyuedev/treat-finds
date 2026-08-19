@@ -177,6 +177,32 @@ html {
     }
   }
 
+  /* The wildcard block. Lanes are Austin geography and mean nothing to a
+     viewer in another state, but a pop-up or a night market reads anywhere,
+     so the one universally legible find leads the ticket inside its own
+     rule instead of sitting in the list. Dashed rules above and below, and
+     a small label riding the top rule like a section stamp. */
+  .tkt-wild {
+    position: relative;
+    margin-top: 10px;
+    padding: 14px 0 2px;
+    border-top: 1.5px dashed rgba(165, 56, 96, 0.45);
+    border-bottom: 1.5px dashed rgba(165, 56, 96, 0.45);
+  }
+  .tkt-wild-label {
+    position: absolute;
+    top: -7px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0 8px;
+    background: #fff7ef;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 8.5px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #a53860;
+  }
+
   /* Handwritten robot ink for the receipt's back and guest signatures. */
   .tkt-hand {
     font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;

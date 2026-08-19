@@ -35,6 +35,7 @@ export function TicketItem({
   tagLabel,
   why,
   quote,
+  lane,
   permalink,
   produced,
   lameness,
@@ -47,6 +48,7 @@ export function TicketItem({
   tagLabel?: string;
   why?: string;
   quote?: string;
+  lane?: string;
   permalink?: string;
   produced: boolean;
   lameness: number | null;
@@ -248,7 +250,14 @@ export function TicketItem({
       </span>
 
       <div className="mt-1 flex items-center justify-between">
-        <span className="min-w-0 truncate font-mono text-[9px] uppercase tracking-[0.16em] text-tkt-faint">{source}</span>
+        <span className="min-w-0 truncate font-mono text-[9px] uppercase tracking-[0.16em] text-tkt-faint">
+          {source}
+          {/* Aisle is the default, so only the trips get labelled. Naming
+              every lane would just add noise to an already dense line. */}
+          {lane && lane !== "aisle" && lane !== "wildcard" && (
+            <span className="text-tkt-line"> · {lane}</span>
+          )}
+        </span>
         <button
           onClick={() => setOpen(true)}
           aria-expanded={open}
