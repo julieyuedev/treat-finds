@@ -23,6 +23,9 @@ export type Candidate = {
   // A dry aside about the item, present only when there is genuinely
   // something to say. The blurb stays factual; the fun lives here.
   quote?: string;
+  // How far Julie has to travel for this find. Drives the ticket's grouping,
+  // with wildcard leading because it is the only lane a stranger can read.
+  lane?: "aisle" | "nearby" | "domain" | "downtown" | "wildcard";
 };
 
 export type ConsensusCluster = {

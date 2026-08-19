@@ -212,6 +212,10 @@ def main() -> int:
                             "name": it.get("name"),
                             "source": src["name"],
                             "kind": src.get("kind"),
+                            # Which ticket lane this find sits in. Null for
+                            # citywide feeds, where the ranker has to read the
+                            # venue out of the item itself.
+                            "lane": src.get("lane"),
                             "slot": src.get("slot"),
                             "category": it.get("category"),
                             "is_new": r.get("isNew"),

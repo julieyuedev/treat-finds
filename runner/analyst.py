@@ -71,6 +71,17 @@ SLOT_GUIDE = (
     "confection behind the Angel Hair bar is the template."
 )
 
+LANE_GUIDE = (
+    "aisle = grocery and big-box she passes anyway (Trader Joe's, H Mart, Costco, "
+    "Target, MT Supermarket). No special trip; "
+    "nearby = Cedar Park, Lakeline, Leander. Roughly ten minutes from home; "
+    "domain = the Domain and north Austin; "
+    "downtown = downtown, the east side, South Congress; "
+    "wildcard = pop-ups, night markets, food trucks, festivals, weekend markets. "
+    "Time-bound, and the one lane a viewer outside Austin can understand without "
+    "knowing the city."
+)
+
 _EXTRACT_TOOL = {
     "name": "submit_items",
     "description": "Return the distinct treat/bakery/grocery products found in this source's content.",
@@ -113,6 +124,16 @@ _DIGEST_TOOL = {
                     "properties": {
                         "name": {"type": "string"},
                         "slot": {"type": "string", "enum": ["skill", "mindset", "lifestyle", "passions"]},
+                        "lane": {
+                            "type": "string",
+                            "enum": ["aisle", "nearby", "domain", "downtown", "wildcard"],
+                            "description": (
+                                "How far Julie has to go for this. Each observed item carries "
+                                "its source's lane; use it. When the lane is null the find came "
+                                "from a citywide feed, so read the venue out of the item and "
+                                "place it yourself. Never leave this blank."
+                            ),
+                        },
                         "hook": {"type": "string", "description": "Scroll-stopping first on-screen line. Sentence case."},
                         "storyline": {"type": "string", "description": "ONE line, max ~12 words: reel format + angle only, e.g. 'ranking reel - slice all three, crown a winner'. NO production detail."},
                         "quote": {
@@ -190,7 +211,7 @@ _DIGEST_TOOL = {
                             ),
                         },
                     },
-                    "required": ["name", "slot", "hook", "storyline", "sources", "weirdness", "blurb"],
+                    "required": ["name", "slot", "lane", "hook", "storyline", "sources", "weirdness", "blurb"],
                 },
             },
             "consensus": {
@@ -310,6 +331,29 @@ def _one_per_venue(candidates: list[dict]) -> list[dict]:
         seen.add(key)
         kept.append(c)
     return kept
+
+
+def _fill_lanes(candidates: list[dict], aggregated: list[dict]) -> None:
+    """Backstop for a candidate the model left laneless.
+
+    Every observed item knows its source's lane, so a missing lane can be
+    recovered from the venue rather than guessed. Citywide feeds carry no lane
+    of their own, and those fall back to nearby: an unknown Austin venue is
+    still a trip, and calling it aisle would wrongly promise she can grab it on
+    a normal grocery run.
+    """
+    by_source: dict[str, str] = {}
+    for item in aggregated:
+        lane = item.get("lane")
+        src = (item.get("source") or "").strip().lower()
+        if lane and src and src not in by_source:
+            by_source[src] = lane
+    for c in candidates:
+        if c.get("lane"):
+            continue
+        sources = c.get("sources") or []
+        key = (sources[0] if sources else "").strip().lower()
+        c["lane"] = by_source.get(key, "nearby")
 
 
 def build_digest(
@@ -441,6 +485,15 @@ def build_digest(
                 "Write like a person texting a friend about something strange they found: flat, "
                 "specific, deadpan, contractions, one concrete detail beating three vague ones. "
                 "If a line would sound normal read aloud in a grocery aisle, it passes.\n\n"
+                "LANES, AND SPREAD ACROSS THEM (added 2026-08-19): every candidate carries a "
+                "lane saying how far Julie has to travel for it, because that is what decides "
+                "whether an episode gets filmed at all. A ticket where everything needs a "
+                "thirty minute drive is a ticket she skips on a weeknight, and a ticket that is "
+                "all grocery is a shelf. Aim for a spread: at most two aisle items, and include "
+                "a wildcard whenever the pool has one worth printing. Wildcard is the lane a "
+                "stranger can understand without knowing Austin, so it carries the ticket for "
+                "anyone outside the city and deserves the strongest item you have.\n"
+                f"LANES: {LANE_GUIDE}\n\n"
                 "SAY A FACT, NOT A FEELING (added 2026-08-19, hard rule): the ticket lines "
                 "were reading as AI-written even while obeying every rule above, and the tell "
                 "was structural rather than lexical. Two habits caused it. First, the tidy "
@@ -564,6 +617,7 @@ def build_digest(
     # A second pass is allowed to come back empty - "nothing else clears the
     # bar" is a valid answer there, not a failure.
     args["candidates"] = _one_per_venue(args.get("candidates") or [])
+    _fill_lanes(args["candidates"], aggregated)
     if not args.get("candidates") and not allow_empty:
         raise RuntimeError(
             f"build_digest: returned zero candidates (stop_reason={resp.stop_reason})"
