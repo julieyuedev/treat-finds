@@ -18,7 +18,7 @@ type InPlace = {
 export async function POST(req: NextRequest) {
   if (!checkRunnerAuth(req)) return unauthorized();
 
-  let body: { places: InPlace[] };
+  let body: { places: InPlace[]; lane?: string };
   try {
     body = await req.json();
   } catch {
@@ -42,6 +42,9 @@ export async function POST(req: NextRequest) {
         ref: p.place_id,
         kind: "local",
         area: p.vicinity ?? null,
+        // Which ticket lane this area feeds, so a downtown find is not filed
+        // next to the H Mart plaza.
+        lane: body.lane ?? null,
         enabled: false,
         discovered: true,
       },

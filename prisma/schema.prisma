@@ -45,6 +45,16 @@ model Source {
   // free-form locality note, e.g. "Cedar Park / Lakeline"
   area String?
 
+  // Which lane of the order ticket this source feeds. Drives how far Julie
+  // has to travel, which is what actually decides whether an episode gets
+  // filmed, so the ticket groups by this rather than by content angle.
+  // "aisle"    -> grocery and big-box she passes anyway
+  // "nearby"   -> Cedar Park / Lakeline / Leander, roughly ten minutes
+  // "domain"   -> the Domain and north Austin
+  // "downtown" -> downtown, east side, South Congress
+  // "wildcard" -> pop-ups, night markets, food trucks, festivals, markets
+  lane String?
+
   enabled Boolean @default(true)
 
   // Skip the 30-day venue cooldown. True for anywhere with deep enough rotating

@@ -110,24 +110,39 @@ def fetch_own_recent_posts(
         return []
 
 
+# What counts as a find. The first pass was bakeries and cafes only, which is
+# why nothing Japanese, Korean, or street-food shaped ever entered the pool.
+DISCOVERY_PASSES = (
+    ("bakery", "bakery dessert pastry treats"),
+    ("cafe", "cafe dessert boba matcha"),
+    ("restaurant", "japanese korean onigiri taiyaki sando sushi"),
+    ("restaurant", "food truck street food night market"),
+)
+
+
 def discover_places(
-    lat: str, lng: str, radius_m: str, key: str, timeout: float = 20.0
+    lat: str,
+    lng: str,
+    radius_m: str,
+    key: str,
+    timeout: float = 20.0,
+    passes: tuple[tuple[str, str], ...] = DISCOVERY_PASSES,
 ) -> list[dict]:
-    """Google Places Nearby Search for bakeries + cafes around a point.
+    """Google Places Nearby Search around a point.
 
     Returns [{name, place_id, rating, user_ratings_total, vicinity, website?}].
     Discovery only — these become candidate Source rows (disabled until Julie
     reviews), not items.
     """
     out: dict[str, dict] = {}
-    for place_type in ("bakery", "cafe"):
+    for place_type, keyword in passes:
         resp = requests.get(
             PLACES_NEARBY,
             params={
                 "location": f"{lat},{lng}",
                 "radius": radius_m,
                 "type": place_type,
-                "keyword": "bakery dessert pastry treats",
+                "keyword": keyword,
                 "key": key,
             },
             timeout=timeout,

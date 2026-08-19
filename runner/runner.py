@@ -123,22 +123,45 @@ def upsert_items(source_id: str, items: list[dict]) -> list[dict]:
     return res.json().get("results", payload["items"])
 
 
+# Where to look, and which lane of the order ticket each area feeds. Discovery
+# used to run from one point near home with a 16km radius, which is why the pool
+# was all Cedar Park bakeries: the Domain sat at the edge of it and downtown was
+# outside entirely. Each area now gets its own search so the far lanes actually
+# have somewhere to draw from.
+DISCOVERY_AREAS = (
+    ("nearby", PLACES_LAT, PLACES_LNG, PLACES_RADIUS_M),
+    ("domain", "30.4009", "-97.7256", "3200"),
+    ("downtown", "30.2672", "-97.7431", "4000"),
+)
+
+
 def discover_and_register() -> int:
-    if not (GOOGLE_PLACES_KEY and PLACES_LAT and PLACES_LNG):
+    if not GOOGLE_PLACES_KEY:
         return 0
-    try:
-        places = adapters.discover_places(PLACES_LAT, PLACES_LNG, PLACES_RADIUS_M, GOOGLE_PLACES_KEY)
-    except Exception as e:  # noqa: BLE001
-        print(f"  places discovery FAILED — {e}", file=sys.stderr)
-        return 0
-    if DRY_RUN:
-        print(f"  [dry-run] discovered {len(places)} nearby spots (not registered)")
-        return len(places)
-    res = requests.post(
-        f"{APP_URL}/api/sources/discover", json={"places": places}, headers=_HDRS, timeout=30
-    )
-    res.raise_for_status()
-    return res.json().get("added", 0)
+    added = 0
+    for lane, lat, lng, radius in DISCOVERY_AREAS:
+        if not (lat and lng):
+            continue
+        try:
+            places = adapters.discover_places(lat, lng, radius, GOOGLE_PLACES_KEY)
+        except Exception as e:  # noqa: BLE001
+            print(f"  places discovery FAILED for {lane} — {e}", file=sys.stderr)
+            continue
+        if DRY_RUN:
+            print(f"  [dry-run] {lane}: discovered {len(places)} spots (not registered)")
+            added += len(places)
+            continue
+        res = requests.post(
+            f"{APP_URL}/api/sources/discover",
+            json={"places": places, "lane": lane},
+            headers=_HDRS,
+            timeout=30,
+        )
+        res.raise_for_status()
+        n = res.json().get("added", 0)
+        print(f"  {lane}: {n} new candidate sources")
+        added += n
+    return added
 
 
 def post_digest(payload: dict) -> None:
