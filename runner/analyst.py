@@ -300,7 +300,13 @@ def extract_items(client: Anthropic, source: dict, raw_text: str) -> list[dict]:
     )
     resp = client.messages.create(
         model=HAIKU,
-        max_tokens=2000,
+        # 2000 silently starved the busiest accounts. A tool call that overruns
+        # the cap comes back truncated, _tool_input finds nothing usable, and
+        # the source reports zero items rather than an error: Trader Joe's fed
+        # the extractor 18k characters and contributed nothing for weeks, while
+        # a bakery posting 3.5k got through fine. The ceiling has to clear the
+        # busiest feed, not the average one.
+        max_tokens=8000,
         system=system,
         tools=[_EXTRACT_TOOL],
         tool_choice={"type": "tool", "name": "submit_items"},
@@ -308,7 +314,15 @@ def extract_items(client: Anthropic, source: dict, raw_text: str) -> list[dict]:
     )
     _track(HAIKU, resp.usage)
     args = _tool_input(resp, "submit_items")
-    return (args or {}).get("items", [])
+    items = (args or {}).get("items", [])
+    if resp.stop_reason == "max_tokens":
+        # Say so out loud. This failure mode is invisible otherwise: it looks
+        # exactly like a source that had nothing worth extracting.
+        print(
+            f"  {source.get('slug', '?')}: extraction hit max_tokens, "
+            f"kept {len(items)} partial item(s) - raise the cap"
+        )
+    return items
 
 
 def _one_per_venue(candidates: list[dict]) -> list[dict]:
