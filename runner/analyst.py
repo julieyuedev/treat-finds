@@ -616,7 +616,15 @@ def build_digest(
         )
     # A second pass is allowed to come back empty - "nothing else clears the
     # bar" is a valid answer there, not a failure.
-    args["candidates"] = _one_per_venue(args.get("candidates") or [])
+    # The model occasionally answers the second pass with bare name strings
+    # instead of candidate objects. The tool schema asks for objects but is not
+    # strict-validated, so drop anything malformed rather than crashing the
+    # whole run on it.
+    raw = args.get("candidates") or []
+    dropped_shape = [c for c in raw if not isinstance(c, dict)]
+    if dropped_shape:
+        print(f"  ranker returned {len(dropped_shape)} malformed candidate(s), dropped")
+    args["candidates"] = _one_per_venue([c for c in raw if isinstance(c, dict)])
     _fill_lanes(args["candidates"], aggregated)
     if not args.get("candidates") and not allow_empty:
         raise RuntimeError(
