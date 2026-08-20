@@ -226,7 +226,7 @@ html {
       radial-gradient(circle at 16% 82%, rgba(255, 201, 60, 0.06), transparent 22%),
       radial-gradient(circle at 28% 86%, rgba(63, 191, 154, 0.06), transparent 22%),
       radial-gradient(rgba(179, 74, 102, 0.06) 1px, transparent 1.4px);
-    background-size: auto, auto, auto, auto, 16px 16px;
+    background-size: auto, auto, auto, auto, 24px 24px;
     padding: 18px 14px 16px 18px;
   }
 
@@ -494,7 +494,7 @@ html {
     background: #fff7ef;
     background-image: radial-gradient(circle at 84% 22%, rgba(255, 201, 60, 0.07), transparent 30%),
       radial-gradient(rgba(74, 18, 48, 0.05) 1px, transparent 1.4px);
-    background-size: auto, 14px 14px;
+    background-size: auto, 21px 21px;
     border: 2.5px solid #d67d8e;
     border-radius: 0 0 20px 20px;
   }
@@ -805,7 +805,7 @@ html {
     border-right: 2px dashed #d67d8e;
     border-bottom: 2px dashed #d67d8e;
     background-image: radial-gradient(rgba(179, 74, 102, 0.05) 1px, transparent 1.4px);
-    background-size: 14px 14px;
+    background-size: 21px 21px;
     padding: 12px 14px 12px;
   }
   @keyframes prt-window {
@@ -868,7 +868,7 @@ html {
     max-width: 380px;
     background: #fff7ef;
     background-image: radial-gradient(rgba(179, 74, 102, 0.05) 1px, transparent 1.4px);
-    background-size: 14px 14px;
+    background-size: 21px 21px;
     padding: 20px 20px 16px;
     border-radius: 14px 14px 0 0;
     box-shadow: 0 -6px 24px rgba(179, 74, 102, 0.28);
