@@ -18,6 +18,7 @@ GH_RUN_URL, DRY_RUN.
 """
 from __future__ import annotations
 
+import hashlib
 import os
 import sys
 import traceback
@@ -53,6 +54,7 @@ DRY_RUN = os.environ.get("DRY_RUN", "0") == "1"
 # do not need all 43 sources re-extracted, and each source is a paid Haiku call,
 # so a full run to test a prompt tweak wastes most of its spend. Testing the
 # pillar/weirdness rules against ~6 sources costs roughly an eighth as much.
+FORCE_EXTRACT = os.environ.get("FORCE_EXTRACT", "") == "1"
 ONLY_SOURCES = [s.strip() for s in os.environ.get("ONLY_SOURCES", "").split(",") if s.strip()]
 
 _HDRS = {"Authorization": f"Bearer {RUNNER_SECRET}"}
@@ -109,7 +111,7 @@ def fetch_raw(source: dict) -> str:
     return ""
 
 
-def upsert_items(source_id: str, items: list[dict]) -> list[dict]:
+def upsert_items(source_id: str, items: list[dict], content_hash: str | None = None) -> list[dict]:
     """POST extracted items; app returns each with isNew + timesSeen. In dry-run,
     we skip the write and treat newness as unknown."""
     payload = {
@@ -118,6 +120,8 @@ def upsert_items(source_id: str, items: list[dict]) -> list[dict]:
     }
     if DRY_RUN:
         return [{**it, "isNew": None, "timesSeen": None} for it in payload["items"]]
+    if content_hash:
+        payload["contentHash"] = content_hash
     res = requests.post(f"{APP_URL}/api/items/upsert", json=payload, headers=_HDRS, timeout=30)
     res.raise_for_status()
     return res.json().get("results", payload["items"])
@@ -133,6 +137,30 @@ DISCOVERY_AREAS = (
     ("domain", "30.4009", "-97.7256", "3200"),
     ("downtown", "30.2672", "-97.7431", "4000"),
 )
+
+
+def content_hash(text: str) -> str:
+    """Fingerprint of what a source is currently showing."""
+    return hashlib.sha256(text.encode("utf-8", "ignore")).hexdigest()
+
+
+def get_cached_items(days: int = 45) -> dict[str, list[dict]]:
+    """Stored items per source id, for sources that have not changed.
+
+    Reading captions is roughly three quarters of a run's cost, and most
+    sources post nothing between a Sunday and a Wednesday. When a source's text
+    is byte-identical to last run there is nothing new to read, so its items are
+    rebuilt from history instead of being extracted again.
+    """
+    try:
+        res = requests.get(
+            f"{APP_URL}/api/items/cached?days={days}", headers=_HDRS, timeout=30
+        )
+        res.raise_for_status()
+        return res.json().get("bySource", {})
+    except Exception as e:  # noqa: BLE001
+        print(f"  cached-items lookup failed, extracting everything — {e}", file=sys.stderr)
+        return {}
 
 
 def discover_and_register() -> int:
@@ -191,11 +219,41 @@ def main() -> int:
             print(f"ONLY_SOURCES set — restricted to {len(sources)}: {[s['slug'] for s in sources]}")
         print(f"running {len(sources)} source(s); seasonal: {keywords}")
 
+        cached = get_cached_items()
+        reused_sources = 0
+
         for src in sources:
             try:
                 raw = fetch_raw(src)
                 if not raw.strip():
                     print(f"  {src['slug']}: no content")
+                    continue
+                digest_hash = content_hash(raw)
+                stored = cached.get(src["id"]) or []
+                # Nothing new posted and we already know what is there: reuse
+                # history rather than paying to read the same captions again.
+                if stored and digest_hash == (src.get("contentHash") or "") and not FORCE_EXTRACT:
+                    for it in stored:
+                        aggregated.append(
+                            {
+                                "name": it.get("name"),
+                                "source": src["name"],
+                                "kind": src.get("kind"),
+                                "lane": src.get("lane"),
+                                "slot": src.get("slot"),
+                                "category": it.get("category"),
+                                "is_new": False,
+                                "times_seen": it.get("times_seen"),
+                                "emphasis": it.get("emphasis", 0),
+                                "is_seasonal": it.get("is_seasonal", False),
+                                "seasonal_tag": it.get("seasonal_tag", ""),
+                                "image_url": it.get("image_url", ""),
+                                "permalink": it.get("permalink", ""),
+                            }
+                        )
+                    sources_run += 1
+                    reused_sources += 1
+                    print(f"  {src['slug']}: unchanged, reused {len(stored)} stored item(s)")
                     continue
                 items = analyst.extract_items(client, src, raw)
                 # Grounding guard: drop items the source text doesn't support.
@@ -203,7 +261,7 @@ def main() -> int:
                 if dropped:
                     grounding_drops[src["slug"]] = dropped
                     print(f"  {src['slug']}: dropped {len(dropped)} ungrounded -> {dropped}")
-                results = upsert_items(src["id"], items)
+                results = upsert_items(src["id"], items, digest_hash)
                 by_norm = {r.get("normalizedName") or _norm(r.get("name", "")): r for r in results}
                 for it in items:
                     r = by_norm.get(_norm(it.get("name", "")), {})
@@ -232,6 +290,8 @@ def main() -> int:
             except Exception as e:  # noqa: BLE001
                 print(f"  {src['slug']}: FAILED — {e}", file=sys.stderr)
 
+        if reused_sources:
+            print(f"  reused {reused_sources} unchanged source(s), skipping their extraction")
         added = discover_and_register()
         if added:
             print(f"  discovery: {added} new candidate spot(s)")

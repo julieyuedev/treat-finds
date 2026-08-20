@@ -22,7 +22,7 @@ type InItem = {
 export async function POST(req: NextRequest) {
   if (!checkRunnerAuth(req)) return unauthorized();
 
-  let body: { sourceId: string; items: InItem[] };
+  let body: { sourceId: string; items: InItem[]; contentHash?: string };
   try {
     body = await req.json();
   } catch {
@@ -30,6 +30,15 @@ export async function POST(req: NextRequest) {
   }
   if (!body.sourceId || !Array.isArray(body.items)) {
     return NextResponse.json({ error: "missing_required_fields" }, { status: 400 });
+  }
+
+  // Remember what this source's text looked like, so the next run can tell
+  // whether anything actually changed before paying to read it again.
+  if (body.contentHash) {
+    await prisma.source.update({
+      where: { id: body.sourceId },
+      data: { contentHash: body.contentHash },
+    });
   }
 
   const now = new Date();

@@ -10,7 +10,7 @@ export async function GET(req: NextRequest) {
   if (!checkRunnerAuth(req)) return unauthorized();
   const sources = await prisma.source.findMany({
     where: { enabled: true },
-    select: { id: true, slug: true, name: true, type: true, ref: true, url: true, slot: true, kind: true, area: true, lane: true },
+    select: { id: true, slug: true, name: true, type: true, ref: true, url: true, slot: true, kind: true, area: true, lane: true, contentHash: true },
     orderBy: { slug: "asc" },
   });
   // Items Julie actually filmed in the last 30 days, with the venue they came

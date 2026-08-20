@@ -55,6 +55,11 @@ model Source {
   // "wildcard" -> pop-ups, night markets, food trucks, festivals, markets
   lane String?
 
+  // Hash of the text last fetched from this source. When it has not changed,
+  // the extraction call is skipped and the stored items are reused: reading
+  // captions is 75% of a run's cost and most sources post nothing between runs.
+  contentHash String?
+
   enabled Boolean @default(true)
 
   // Skip the 30-day venue cooldown. True for anywhere with deep enough rotating

@@ -17,6 +17,10 @@ on:
         description: "Comma-separated slugs to restrict the run to (cheap prompt testing). Blank = all."
         required: false
         default: ""
+      force_extract:
+        description: "Re-read every source even if unchanged (1), or reuse stored items (0)"
+        required: false
+        default: "0"
 
 jobs:
   run:
@@ -61,6 +65,7 @@ jobs:
           GH_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           DRY_RUN: ${{ github.event.inputs.dry_run }}
           ONLY_SOURCES: ${{ github.event.inputs.only_sources }}
+          FORCE_EXTRACT: ${{ github.event.inputs.force_extract }}
 
       # Drain the Notification queue to Discord immediately after each run.
       # Previously this relied on Vercel's daily Hobby cron, which silently
