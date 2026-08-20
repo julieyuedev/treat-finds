@@ -305,8 +305,8 @@ def extract_items(client: Anthropic, source: dict, raw_text: str) -> list[dict]:
         # the source reports zero items rather than an error: Trader Joe's fed
         # the extractor 18k characters and contributed nothing for weeks, while
         # a bakery posting 3.5k got through fine. The ceiling has to clear the
-        # busiest feed, not the average one.
-        max_tokens=8000,
+        # busiest feed, not the average one. 8000 still starved Candy Hunting.
+        max_tokens=16000,
         system=system,
         tools=[_EXTRACT_TOOL],
         tool_choice={"type": "tool", "name": "submit_items"},
