@@ -256,6 +256,11 @@ def main() -> int:
                     print(f"  {src['slug']}: unchanged, reused {len(stored)} stored item(s)")
                     continue
                 items = analyst.extract_items(client, src, raw)
+                if not items:
+                    # Half the pool has never yielded an item. Print what the
+                    # extractor was actually given so a silent zero can be told
+                    # apart from an empty fetch.
+                    print(f"  {src['slug']}: 0 items from {len(raw)} chars of text")
                 # Grounding guard: drop items the source text doesn't support.
                 items, dropped = grounding.filter_grounded(items, raw)
                 if dropped:
