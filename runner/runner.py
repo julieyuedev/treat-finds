@@ -265,6 +265,10 @@ def main() -> int:
                 by_norm = {r.get("normalizedName") or _norm(r.get("name", "")): r for r in results}
                 for it in items:
                     r = by_norm.get(_norm(it.get("name", "")), {})
+                    # Julie ticked "don't regenerate" on this one. It was found
+                    # again, and it stays out of the ranker's sight.
+                    if r.get("dismissed"):
+                        continue
                     aggregated.append(
                         {
                             "name": it.get("name"),

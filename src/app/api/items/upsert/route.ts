@@ -42,7 +42,13 @@ export async function POST(req: NextRequest) {
   }
 
   const now = new Date();
-  const results: { name: string; normalizedName: string; isNew: boolean; timesSeen: number }[] = [];
+  const results: {
+    name: string;
+    normalizedName: string;
+    isNew: boolean;
+    timesSeen: number;
+    dismissed?: boolean;
+  }[] = [];
 
   for (const it of body.items) {
     const normalizedName = (it.normalizedName || it.name || "").trim().toLowerCase();
@@ -87,9 +93,15 @@ export async function POST(req: NextRequest) {
           isSeasonal: it.is_seasonal ?? undefined,
           seasonalTag: it.seasonal_tag || undefined,
         },
-        select: { timesSeen: true },
+        select: { timesSeen: true, dismissedAt: true },
       });
-      results.push({ name: it.name, normalizedName, isNew: false, timesSeen: updated.timesSeen });
+      results.push({
+        name: it.name,
+        normalizedName,
+        isNew: false,
+        timesSeen: updated.timesSeen,
+        dismissed: updated.dismissedAt !== null,
+      });
     }
   }
 

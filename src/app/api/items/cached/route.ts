@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
   const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
   const items = await prisma.item.findMany({
-    where: { lastSeenAt: { gte: since }, producedAt: null },
+    where: { lastSeenAt: { gte: since }, producedAt: null, dismissedAt: null },
     select: {
       sourceId: true,
       name: true,

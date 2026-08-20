@@ -3,6 +3,7 @@ import { auth, signIn, signOut } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { SourceToggles } from "../sources/SourceToggles";
 import { AdminControls } from "./AdminControls";
+import { DismissList, type DismissRow } from "./DismissList";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +37,7 @@ export default async function AdminPage() {
     );
   }
 
-  const [sources, discovered, latest, voteRows] = await Promise.all([
+  const [sources, discovered, latest, recentItems, voteRows] = await Promise.all([
     prisma.source.findMany({
       where: { discovered: false },
       select: { slug: true, name: true, ref: true, kind: true, area: true, enabled: true, cooldownExempt: true },
@@ -48,6 +49,15 @@ export default async function AdminPage() {
       take: 30,
     }),
     prisma.digest.findFirst({ orderBy: { runDate: "desc" } }),
+    // Everything the engine has proposed lately, so Julie can retire the
+    // ones that were bad or unavailable. Produced items are already
+    // retired and do not need a tick.
+    prisma.item.findMany({
+      where: { producedAt: null, lastSeenAt: { gte: new Date(Date.now() - 45 * 864e5) } },
+      select: { name: true, dismissedAt: true, source: { select: { name: true } } },
+      orderBy: [{ dismissedAt: "asc" }, { lastSeenAt: "desc" }],
+      take: 60,
+    }),
     // Raw: VisitorVote lives outside the Prisma schema, like Setting.
     prisma
       .$queryRawUnsafe<{ n: bigint }[]>(`SELECT count(*) AS n FROM "VisitorVote"`)
@@ -129,6 +139,22 @@ export default async function AdminPage() {
           monitored sources ({sources.filter((s) => s.enabled).length}/{sources.length})
         </h2>
         <SourceToggles sources={sources} />
+      </section>
+
+      <section className="mt-8">
+        <h2 className="mb-2 font-mono text-[11px] uppercase tracking-[0.18em] text-tkt-deep">
+          don&apos;t regenerate ({recentItems.filter((i) => i.dismissedAt).length}/{recentItems.length})
+        </h2>
+        <p className="mb-2 font-mono text-[10px] leading-snug text-tkt-faint">
+          tick a treat to retire it for good · anything left unticked stays in the pool
+        </p>
+        <DismissList
+          rows={recentItems.map<DismissRow>((i) => ({
+            name: i.name,
+            source: i.source.name,
+            dismissed: i.dismissedAt !== null,
+          }))}
+        />
       </section>
 
       {discovered.length > 0 && (

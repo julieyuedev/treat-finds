@@ -118,6 +118,12 @@ model Item {
   lameness Int?
   ratedAt  DateTime?
 
+  // Julie ticked "don't regenerate" on this one: it sounded bad, or it is not
+  // available anywhere near her. Dismissed items never reach the ranker again.
+  // Everything else stays in the pool by default, so a treat she simply has not
+  // got round to keeps its chance of coming back.
+  dismissedAt DateTime?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
