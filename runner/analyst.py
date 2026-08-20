@@ -356,6 +356,30 @@ def _fill_lanes(candidates: list[dict], aggregated: list[dict]) -> None:
         c["lane"] = by_source.get(key, "nearby")
 
 
+def _fill_media(candidates: list[dict], aggregated: list[dict]) -> None:
+    """Attach each candidate's permalink and image from the observed item.
+
+    Both are optional fields the ranker is asked to copy through verbatim, and
+    it quietly stopped doing so as the prompt grew: a run went from 7 of 7
+    candidates carrying a permalink to 0 of 6, which took the "source" link off
+    every card. The data was never missing, only dropped in transit, so it is
+    now recovered from the item pool instead of trusted to the model.
+    """
+    by_name: dict[str, dict] = {}
+    for item in aggregated:
+        key = (item.get("name") or "").strip().lower()
+        if key and key not in by_name:
+            by_name[key] = item
+    for c in candidates:
+        observed = by_name.get((c.get("name") or "").strip().lower())
+        if not observed:
+            continue
+        if not c.get("permalink"):
+            c["permalink"] = observed.get("permalink") or ""
+        if not c.get("image_url"):
+            c["image_url"] = observed.get("image_url") or ""
+
+
 def build_digest(
     client: Anthropic,
     aggregated: list[dict],
@@ -626,6 +650,7 @@ def build_digest(
         print(f"  ranker returned {len(dropped_shape)} malformed candidate(s), dropped")
     args["candidates"] = _one_per_venue([c for c in raw if isinstance(c, dict)])
     _fill_lanes(args["candidates"], aggregated)
+    _fill_media(args["candidates"], aggregated)
     if not args.get("candidates") and not allow_empty:
         raise RuntimeError(
             f"build_digest: returned zero candidates (stop_reason={resp.stop_reason})"
