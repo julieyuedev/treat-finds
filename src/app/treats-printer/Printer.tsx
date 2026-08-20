@@ -90,6 +90,10 @@ export function Printer({ picks }: { picks: Pick[] }) {
             strokeLinejoin="round"
           />
           <ellipse cx="24" cy="12.2" rx="8" ry="2.6" fill="#e79a2b" stroke="#4a1230" strokeWidth="1.3" />
+          {/* Phil's cream fluff ball is packed away for the summer. Put it
+              back when the weather turns: restore the two paths below, the
+              white tuft and the swirl drawn on it.
+
           <path
             d="M24 1.2 q5.6 1.8 4.8 6.2 q2.8 1 0.6 3.4 h-10.8 q-2.2 -2.4 0.6 -3.4 q-0.8 -4.4 4.8 -6.2 z"
             fill="#fffdf7"
@@ -98,6 +102,7 @@ export function Printer({ picks }: { picks: Pick[] }) {
             strokeLinejoin="round"
           />
           <path d="M24 2.4 q2.4 2.4 0.8 5.2 M21.6 5.8 q1.4 1.5 4.6 1.3" fill="none" stroke="#4a1230" strokeWidth="1" strokeLinecap="round" />
+          */}
           {printing ? (
             <g stroke="#4a1230" strokeWidth="1.5" strokeLinecap="round" fill="none">
               <path d="M15.5 26.5 l4.5 1.6 l-4.5 1.6" />
