@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Treats Radar title card generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arbutus+Slab&family=Courier+Prime:wght@400;700&display=swap">
+<style>
+  :root{
+    /* Lifted from treat-radar/tailwind.config.ts and globals.css.
+       Do not eyeball these, they are the real brand tokens. */
+    --paper:#fff7ef;
+    --line:#d67d8e;
+    --deep:#4a1230;
+    --faint:#c98b9b;
+    --custard:#ffc93c;
+    --berry:#e34a6f;
+    --sugar:#f9dfe7;
+
+    --ui-bg:#1b1618;
+    --ui-panel:#251f21;
+    --ui-edge:#3a3134;
+    --ui-text:#f2e9ea;
+    --ui-dim:#a29497;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--ui-bg);color:var(--ui-text);
+    font:14px/1.55 "Segoe UI",system-ui,sans-serif;
+  }
+  .app{display:grid;grid-template-columns:340px 1fr;min-height:100vh}
+  @media (max-width:900px){.app{grid-template-columns:1fr}}
+
+  /* ---------- controls ---------- */
+  aside{
+    background:var(--ui-panel);border-right:1px solid var(--ui-edge);
+    padding:22px 20px 40px;display:flex;flex-direction:column;gap:20px;
+    max-height:100vh;overflow-y:auto;
+  }
+  h1{font:600 15px/1.3 "Segoe UI",sans-serif;margin:0;letter-spacing:.02em}
+  .sub{color:var(--ui-dim);font-size:12.5px;margin:0}
+  fieldset{border:0;border-top:1px solid var(--ui-edge);margin:0;padding:14px 0 0;
+    display:flex;flex-direction:column;gap:11px}
+  legend{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);padding:0}
+  label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--ui-dim)}
+  input[type=text],textarea,select{
+    background:#161113;border:1px solid var(--ui-edge);color:var(--ui-text);
+    border-radius:3px;padding:7px 9px;font:13px/1.4 "Segoe UI",sans-serif;width:100%;
+  }
+  textarea{resize:vertical;min-height:52px}
+  input[type=range]{width:100%;accent-color:var(--line)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .val{font-family:"Courier Prime",monospace;font-size:11px;color:var(--faint);float:right}
+  .checks{display:flex;flex-wrap:wrap;gap:12px}
+  .chk{flex-direction:row;align-items:center;gap:6px;color:var(--ui-text);font-size:12.5px}
+  .chk input{accent-color:var(--line)}
+  button{
+    background:var(--line);color:#2a0d18;border:0;border-radius:3px;
+    padding:10px 12px;font:600 13px/1 "Segoe UI",sans-serif;cursor:pointer;
+  }
+  button:hover{background:#e28e9d}
+  button.ghost{background:transparent;border:1px solid var(--ui-edge);color:var(--ui-text);font-weight:500}
+  button.ghost:hover{background:#2f2729}
+  button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+    outline:2px solid var(--custard);outline-offset:2px}
+  .warn{background:#3a2418;border:1px solid #7a4a22;color:#f0c99a;
+    padding:9px 11px;border-radius:3px;font-size:12px;display:none}
+  .warn.show{display:block}
+  .note{margin:0;font-size:11.5px;line-height:1.5;color:var(--faint);display:none}
+  .note.show{display:block}
+  .chk.off{opacity:.45}
+
+  /* ---------- stage ---------- */
+  main{padding:26px 28px 60px;display:flex;flex-direction:column;gap:26px;min-width:0}
+  .stagewrap{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+  .checker{
+    /* transparency checkerboard so you can see what actually exports */
+    background:
+      conic-gradient(#2c2528 0 25%,#221c1e 0 50%,#2c2528 0 75%,#221c1e 0) 0 0/18px 18px;
+    border:1px solid var(--ui-edge);border-radius:4px;padding:0;line-height:0;
+    position:relative;overflow:hidden;
+  }
+  #stage{display:block;width:304px;height:auto}
+  .stagenote{color:var(--ui-dim);font-size:12.5px;max-width:44ch}
+  h2{font:600 11px/1 "Segoe UI",sans-serif;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--faint);margin:0 0 12px}
+  .faces{display:flex;gap:18px;flex-wrap:wrap}
+  .face{display:flex;flex-direction:column;gap:7px;align-items:center}
+  .face canvas{width:150px;height:auto;display:block;border:1px solid var(--ui-edge);border-radius:3px;
+    background:
+      conic-gradient(#2c2528 0 25%,#221c1e 0 50%,#2c2528 0 75%,#221c1e 0) 0 0/12px 12px;}
+  .face span{font-family:"Courier Prime",monospace;font-size:11px;color:var(--ui-dim)}
+  .face.active span{color:var(--custard)}
+  .thumbs{display:flex;gap:18px;align-items:flex-end}
+  .thumb{display:flex;flex-direction:column;gap:7px;align-items:center}
+  .thumb canvas{width:56px;height:auto;display:block;border-radius:2px;background:#000}
+  .thumb span{font-family:"Courier Prime",monospace;font-size:10px;color:var(--ui-dim)}
+  pre{
+    background:#141011;border:1px solid var(--ui-edge);border-radius:3px;
+    padding:12px 13px;overflow-x:auto;font:12px/1.6 "Courier Prime",monospace;
+    color:#d9cccf;margin:0;white-space:pre-wrap;word-break:break-all;
+  }
+  .cmdhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside>
+    <div>
+      <h1>Title card generator</h1>
+      <p class="sub">Exports a transparent 1080 by 1920 PNG. Drop it into CapCut as an overlay. Colors and the ticket geometry come from your own globals.css.</p>
+    </div>
+
+    <div class="warn" id="warn"></div>
+
+    <fieldset>
+      <legend>Words</legend>
+      <label>Title
+        <textarea id="title">AI picks my dessert</textarea>
+      </label>
+      <div class="row">
+        <label>Run
+          <input type="text" id="run" value="RUN 01">
+        </label>
+        <label>Date
+          <input type="text" id="date" value="AUG 20">
+        </label>
+      </div>
+      <label>Wordmark
+        <input type="text" id="mark" value="TREATS RADAR">
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Face</legend>
+      <label>Title font
+        <select id="face">
+          <option value="Arbutus Slab" selected>Arbutus Slab (your site face)</option>
+          <option value="Rockwell">Rockwell (installed with Office)</option>
+          <option value="Georgia">Georgia</option>
+        </select>
+      </label>
+      <div class="checks">
+        <label class="chk"><input type="checkbox" id="caps"> Title in caps</label>
+        <label class="chk"><input type="checkbox" id="bold" checked> Bold</label>
+      </div>
+      <p class="note" id="faceNote"></p>
+      <label>Title size <span class="val" id="vTitle"></span>
+        <input type="range" id="titleSize" min="46" max="140" value="78">
+      </label>
+      <label>Title tracking <span class="val" id="vTrack"></span>
+        <input type="range" id="track" min="-20" max="120" value="8">
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Card</legend>
+      <label>Edge
+        <select id="edge">
+          <option value="kerchief" selected>Handkerchief, gingham all round</option>
+          <option value="ticket">Ticket, corner punches only</option>
+          <option value="both">Ticket on a gingham cloth</option>
+        </select>
+      </label>
+      <label>Width <span class="val" id="vWidth"></span>
+        <input type="range" id="width" min="34" max="88" value="68">
+      </label>
+      <label>Gingham check <span class="val" id="vGing"></span>
+        <input type="range" id="gingham" min="8" max="30" value="16">
+      </label>
+      <label>Space above title <span class="val" id="vTop"></span>
+        <input type="range" id="topSpace" min="16" max="140" value="82">
+      </label>
+      <label>Vertical position <span class="val" id="vPos"></span>
+        <input type="range" id="pos" min="10" max="80" value="30">
+      </label>
+      <label>Rotation <span class="val" id="vRot"></span>
+        <input type="range" id="rot" min="-40" max="40" value="-6">
+      </label>
+      <div class="checks">
+        <label class="chk"><input type="checkbox" id="showMark"> Wordmark</label>
+        <label class="chk"><input type="checkbox" id="rule"> Hairline rule</label>
+        <label class="chk"><input type="checkbox" id="chip"> Custard run chip</label>
+        <label class="chk"><input type="checkbox" id="texture" checked> Paper texture</label>
+        <label class="chk"><input type="checkbox" id="shadow" checked> Drop shadow</label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Preview only</legend>
+      <div class="checks">
+        <label class="chk"><input type="checkbox" id="safe"> Show IG safe area</label>
+      </div>
+      <label>Still from your footage
+        <input type="file" id="still" accept="image/*">
+      </label>
+      <button class="ghost" id="clearStill" type="button">Clear still</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>Export</legend>
+      <button id="dl" type="button">Download transparent PNG</button>
+      <button class="ghost" id="copyCmd" type="button">Copy ffmpeg overlay command</button>
+    </fieldset>
+  </aside>
+
+  <main>
+    <section>
+      <div class="stagewrap">
+        <div class="checker">
+          <canvas id="stage" width="1080" height="1920"></canvas>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:22px;min-width:240px">
+          <div>
+            <h2>Thumbnail test</h2>
+            <div class="thumbs">
+              <div class="thumb"><canvas id="t1" width="1080" height="1920"></canvas><span>56px</span></div>
+            </div>
+            <p class="stagenote" style="margin-top:10px">If the title is not readable at 56px it will not be readable in the grid. Shorten the words before you enlarge the type.</p>
+          </div>
+          <p class="stagenote">The checkerboard is transparency. Only the card exports, so the footage shows through everywhere else.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Solve the face</h2>
+      <div class="faces" id="faces"></div>
+    </section>
+
+    <section>
+      <div class="cmdhead">
+        <h2 style="margin:0">Burn it onto a clip</h2>
+      </div>
+      <pre id="cmd"></pre>
+    </section>
+  </main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var W = 1080, H = 1920;
+
+  // Brand tokens, straight from globals.css / tailwind.config.ts
+  var C = {
+    paper:  "#fff7ef",
+    line:   "#d67d8e",
+    deep:   "#4a1230",
+    faint:  "#c98b9b",
+    custard:"#ffc93c",
+    berryA: "rgba(227,74,111,0.30)",   // inner outline
+    gingham:"rgba(245,169,162,0.45)",  // crossed stripes, darker where they overlap
+    ground: "#fff7ef",
+    dot:    "rgba(179,74,102,0.06)",
+    shadow1:"rgba(179,74,102,0.18)",
+    shadow2:"rgba(179,74,102,0.22)"
+  };
+
+  var el = function(id){ return document.getElementById(id); };
+  var stage = el("stage"), sctx = stage.getContext("2d");
+  var stillImg = null;
+
+  var FACES = ["Arbutus Slab","Rockwell","Georgia"];
+  // Faces that ship a single weight. Never ask these for bold.
+  var SINGLE_WEIGHT = ["Arbutus Slab"];
+  var faceCanvases = {};
+
+  // ---------- build the face comparison strip ----------
+  (function buildFaces(){
+    var host = el("faces");
+    FACES.forEach(function(f){
+      var wrap = document.createElement("div");
+      wrap.className = "face";
+      wrap.dataset.face = f;
+      var c = document.createElement("canvas");
+      c.width = W; c.height = H;
+      var s = document.createElement("span");
+      s.textContent = f;
+      wrap.appendChild(c); wrap.appendChild(s);
+      wrap.addEventListener("click", function(){
+        el("face").value = f;
+        render();
+      });
+      host.appendChild(wrap);
+      faceCanvases[f] = c;
+    });
+  })();
+
+  // ---------- is Rockwell actually installed? ----------
+  function fontInstalled(name){
+    var c = document.createElement("canvas").getContext("2d");
+    var probe = "MMMWWWiiillqq@#$%1234567890";
+    c.font = "72px monospace";
+    var base = c.measureText(probe).width;
+    c.font = '72px "' + name + '", monospace';
+    return c.measureText(probe).width !== base;
+  }
+
+  function checkFonts(){
+    var w = el("warn");
+    if (!fontInstalled("Rockwell")) {
+      w.textContent = "Rockwell was not found on this machine, so it is falling back to Georgia. It normally ships with Microsoft Office. Pick Arbutus Slab instead, or install Rockwell.";
+      w.classList.add("show");
+    } else {
+      w.classList.remove("show");
+    }
+  }
+
+  // ---------- helpers ----------
+  function roundRect(ctx,x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r);
+    ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);
+    ctx.arcTo(x,y,x+w,y,r);
+    ctx.closePath();
+  }
+
+  // Gingham the way you wrote it: a pale ground plus two sets of translucent
+  // stripes, one across and one down. The crossings darken on their own,
+  // which is what makes it read as woven rather than printed.
+  function gingham(ctx,x,y,w,h,unit){
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x,y,w,h); ctx.clip();
+    ctx.fillStyle = C.ground;
+    ctx.fillRect(x,y,w,h);
+    ctx.fillStyle = C.gingham;
+    var i;
+    for(i = 0; i < h; i += unit*2) ctx.fillRect(x, y+i, w, unit);
+    for(i = 0; i < w; i += unit*2) ctx.fillRect(x+i, y, unit, h);
+    ctx.restore();
+  }
+
+  function setFont(ctx, face, px, bold, trackEm){
+    var stack = '"' + face + '", Rockwell, Georgia, serif';
+    ctx.font = (bold ? "700 " : "400 ") + px + 'px ' + stack;
+    ctx.letterSpacing = (trackEm || 0) + "em";
+  }
+
+  function wrap(ctx, text, maxW){
+    var words = String(text).replace(/\s+/g," ").trim().split(" ");
+    var lines = [], cur = "";
+    for (var i=0;i<words.length;i++){
+      var test = cur ? cur + " " + words[i] : words[i];
+      if (ctx.measureText(test).width > maxW && cur) { lines.push(cur); cur = words[i]; }
+      else cur = test;
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  function opts(){
+    var titleRaw = el("title").value;
+    return {
+      title: el("caps").checked ? titleRaw.toUpperCase() : titleRaw,
+      run: el("run").value,
+      date: el("date").value,
+      mark: el("mark").value.toUpperCase(),
+      showMark: el("showMark").checked,
+      face: el("face").value,
+      bold: el("bold").checked,
+      titleSize: +el("titleSize").value,
+      track: +el("track").value / 1000,
+      edge: el("edge").value,
+      width: +el("width").value / 100,
+      gingham: +el("gingham").value,
+      topSpace: +el("topSpace").value,
+      pos: +el("pos").value / 100,
+      rot: +el("rot").value / 10,
+      rule: el("rule").checked,
+      chip: el("chip").checked,
+      texture: el("texture").checked,
+      shadow: el("shadow").checked
+    };
+  }
+
+  // ---------- the card ----------
+  function drawCard(ctx, o, faceOverride){
+    ctx.clearRect(0,0,W,H);
+
+    var face = faceOverride || o.face;
+
+    // Arbutus Slab ships one weight (400) and nothing else. Asking for bold
+    // makes the renderer synthesize it by smearing the outlines, which is
+    // exactly what wrecks a slab serif. This is why it looked wrong in CapCut.
+    var singleWeight = SINGLE_WEIGHT.indexOf(face) !== -1;
+    var bold = o.bold && !singleWeight;
+
+    var cardW = Math.round(W * o.width);
+    var S = cardW / 640;                 // your web ticket is about 640 wide
+    var kerchief = (o.edge === "kerchief" || o.edge === "both");
+    var punches  = (o.edge === "ticket"  || o.edge === "both");
+    // the border is a whole number of checks deep, so the weave never
+    // gets clipped mid square at the edge
+    var gUnit = Math.max(3, Math.round(o.gingham * S));
+    var band = kerchief ? gUnit * 3 : 0;
+    // padTop is the visible space above the title. Because the title block is
+    // optically corrected below, this value lands as real whitespace rather
+    // than as an em box that mostly contains air.
+    var padX = Math.round(34 * S), padY = Math.round(30 * S);
+    var padTop = Math.round(o.topSpace * S);
+
+    // measure the text block first so the card can grow with the title
+    var markPx  = Math.round(30 * S);
+    var titlePx = Math.round(o.titleSize * S);
+    var footPx  = Math.round(28 * S);
+    var gap     = Math.round(22 * S);
+    var innerW  = cardW - band*2 - padX*2;
+
+    setFont(ctx, face, titlePx, bold, o.track);
+    var lines = wrap(ctx, o.title, innerW);
+    var lineH = Math.round(titlePx * 1.16);
+
+    // With textBaseline "top" the browser parks the em box top at y, which
+    // leaves the font's internal leading as dead space above the caps. Measure
+    // the real ink top and pull the block up by that much, so the title sits
+    // optically at the padding rather than mathematically.
+    var m0 = ctx.measureText(lines[0] || "M");
+    var optical = (m0.fontBoundingBoxAscent && m0.actualBoundingBoxAscent)
+      ? Math.max(0, Math.round(m0.fontBoundingBoxAscent - m0.actualBoundingBoxAscent))
+      : Math.round(titlePx * 0.12);
+
+    var hasMark = o.showMark && o.mark.trim().length > 0;
+
+    var textH = (hasMark ? markPx + gap : 0)
+              + (o.rule ? Math.round(2*S) + gap : 0)
+              + lines.length * lineH - optical + gap + footPx;
+    var cardH = textH + padTop + padY + band*2;
+
+    var cx = W/2, cy = Math.round(H * o.pos + cardH/2);
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(o.rot * Math.PI / 180);
+    var x = -cardW/2, y = -cardH/2;
+
+    if (o.shadow){
+      ctx.shadowColor = C.shadow2;
+      ctx.shadowBlur = 26 * S;
+      ctx.shadowOffsetY = 14 * S;
+    }
+
+    // gingham cloth
+    if (kerchief){
+      gingham(ctx, x, y, cardW, cardH, gUnit);
+      ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    }
+
+    // paper
+    var px_ = x + band, py = y + band, pw = cardW - band*2, ph = cardH - band*2;
+    ctx.fillStyle = C.paper;
+    roundRect(ctx, px_, py, pw, ph, 2*S);
+    ctx.fill();
+    ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+
+    // 2px rose border, straight from .tkt-body
+    ctx.strokeStyle = C.line;
+    ctx.lineWidth = Math.max(1, 2*S);
+    roundRect(ctx, px_, py, pw, ph, 2*S);
+    ctx.stroke();
+
+    // the thin inner outline, .tkt-body::before
+    ctx.strokeStyle = C.berryA;
+    ctx.lineWidth = Math.max(1, 1.5*S);
+    roundRect(ctx, px_+6*S, py+6*S, pw-12*S, ph-12*S, 8*S);
+    ctx.stroke();
+
+    // paper texture, .tkt-paper dot grid
+    if (o.texture){
+      ctx.save();
+      roundRect(ctx, px_, py, pw, ph, 2*S); ctx.clip();
+      ctx.fillStyle = C.dot;
+      var step = 24 * S, r = 1.2 * S;
+      for (var gy = py; gy < py+ph; gy += step){
+        for (var gx = px_; gx < px_+pw; gx += step){
+          ctx.beginPath(); ctx.arc(gx, gy, r, 0, Math.PI*2); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    // ---- type ----
+    var tx = px_ + padX, tw = pw - padX*2, ty = py + padTop;
+
+    ctx.textBaseline = "top";
+
+    // wordmark, centered. Skipped entirely when off, so it reserves no height.
+    if (hasMark){
+      setFont(ctx, face, markPx, !singleWeight, 0.28);
+      ctx.fillStyle = C.line;
+      var mw = ctx.measureText(o.mark).width - markPx * 0.28;
+      ctx.fillText(o.mark, tx + (tw - mw)/2, ty);
+      ty += markPx + gap;
+    }
+
+    if (o.rule){
+      ctx.fillStyle = "rgba(74,18,48,0.22)";
+      ctx.fillRect(tx, ty, tw, Math.max(1, 2*S));
+      ty += Math.round(2*S) + gap;
+    }
+
+    // title
+    setFont(ctx, face, titlePx, bold, o.track);
+    ctx.fillStyle = C.deep;
+    for (var i=0;i<lines.length;i++){
+      ctx.fillText(lines[i], tx, ty - optical + i*lineH);
+    }
+    ty += lines.length * lineH - optical + gap;
+
+    // footer: run left, date right
+    ctx.font = '700 ' + footPx + 'px "Courier Prime","Courier New",monospace';
+    ctx.letterSpacing = "0.15em";
+    if (o.chip){
+      var chipW = ctx.measureText(o.run).width + 22*S;
+      ctx.fillStyle = C.custard;
+      roundRect(ctx, tx, ty - 6*S, chipW, footPx + 12*S, 3*S);
+      ctx.fill();
+      ctx.fillStyle = "#3a2410";
+      ctx.fillText(o.run, tx + 11*S, ty);
+    } else {
+      ctx.fillStyle = "rgba(74,18,48,0.70)";
+      ctx.fillText(o.run, tx, ty);
+    }
+    ctx.fillStyle = "rgba(74,18,48,0.55)";
+    var dw = ctx.measureText(o.date).width - footPx*0.15;
+    ctx.fillText(o.date, tx + tw - dw, ty);
+    ctx.letterSpacing = "0em";
+
+    // corner punches cut through border and cloth together, like your mask
+    if (punches){
+      ctx.globalCompositeOperation = "destination-out";
+      var pr = 11 * S;
+      var corners = [[x,y],[x+cardW,y],[x,y+cardH],[x+cardW,y+cardH]];
+      for (var k=0;k<corners.length;k++){
+        ctx.beginPath(); ctx.arc(corners[k][0], corners[k][1], pr, 0, Math.PI*2); ctx.fill();
+      }
+      ctx.globalCompositeOperation = "source-over";
+    }
+
+    ctx.restore();
+  }
+
+  // ---------- render ----------
+  function render(){
+    var o = opts();
+
+    el("vTitle").textContent = o.titleSize + "px";
+    el("vTrack").textContent = (o.track*1000) + "/1000em";
+    el("vWidth").textContent = Math.round(o.width*100) + "%";
+    el("vGing").textContent = o.gingham + "px";
+    el("vTop").textContent = o.topSpace + "u";
+
+    var single = SINGLE_WEIGHT.indexOf(o.face) !== -1;
+    var boldBox = el("bold"), note = el("faceNote");
+    boldBox.disabled = single;
+    boldBox.parentNode.classList.toggle("off", single);
+    note.classList.toggle("show", single);
+    if (single){
+      note.textContent = o.face + " ships one weight only. Bold is off, because there is no bold to load and the renderer would fake it by smearing the outlines. Size up instead of bolding.";
+    }
+    el("vPos").textContent = Math.round(o.pos*100) + "%";
+    el("vRot").textContent = o.rot.toFixed(1) + "deg";
+
+    // main stage: still behind, card on top, guides last
+    sctx.clearRect(0,0,W,H);
+    if (stillImg){
+      var s = Math.max(W/stillImg.width, H/stillImg.height);
+      var dw = stillImg.width*s, dh = stillImg.height*s;
+      sctx.drawImage(stillImg, (W-dw)/2, (H-dh)/2, dw, dh);
+    }
+
+    var layer = document.createElement("canvas");
+    layer.width = W; layer.height = H;
+    drawCard(layer.getContext("2d"), o);
+    sctx.drawImage(layer, 0, 0);
+
+    if (el("safe").checked){
+      sctx.save();
+      sctx.strokeStyle = "rgba(255,201,60,0.85)";
+      sctx.lineWidth = 4; sctx.setLineDash([16,12]);
+      sctx.strokeRect(60, 200, W-60-200, 1450-200);
+      sctx.setLineDash([]);
+      sctx.fillStyle = "rgba(255,201,60,0.9)";
+      sctx.font = '600 30px "Courier Prime",monospace';
+      sctx.fillText("SAFE", 72, 246);
+      sctx.restore();
+    }
+
+    // thumbnail test uses the same layer over a dark ground
+    var t1 = el("t1"), tc = t1.getContext("2d");
+    tc.clearRect(0,0,W,H);
+    tc.fillStyle = "#6B4A31"; tc.fillRect(0,0,W,H);
+    if (stillImg){
+      var s2 = Math.max(W/stillImg.width, H/stillImg.height);
+      tc.drawImage(stillImg, (W-stillImg.width*s2)/2, (H-stillImg.height*s2)/2,
+                   stillImg.width*s2, stillImg.height*s2);
+    }
+    tc.drawImage(layer, 0, 0);
+
+    // face comparison
+    FACES.forEach(function(f){
+      var c = faceCanvases[f];
+      drawCard(c.getContext("2d"), o, f);
+      c.parentNode.classList.toggle("active", f === o.face);
+    });
+
+    el("cmd").textContent = ffmpegCmd();
+  }
+
+  function ffmpegCmd(){
+    return [
+      'ffmpeg -i clip.mp4 -i title-card.png -filter_complex \\',
+      '  "[1:v]format=rgba,fade=in:st=0.4:d=0.25:alpha=1,fade=out:st=2.0:d=0.35:alpha=1[ov];\\',
+      '   [0:v][ov]overlay=0:0" \\',
+      '  -c:v libx264 -crf 18 -preset slow -pix_fmt yuv420p -c:a copy out.mp4'
+    ].join("\n");
+  }
+
+  // ---------- wiring ----------
+  var inputs = ["title","run","date","mark","showMark","face","caps","bold","titleSize","track",
+                "edge","width","gingham","topSpace","pos","rot","rule","chip","texture","shadow","safe"];
+  inputs.forEach(function(id){
+    var n = el(id);
+    n.addEventListener("input", render);
+    n.addEventListener("change", render);
+  });
+
+  el("still").addEventListener("change", function(e){
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var img = new Image();
+    img.onload = function(){ stillImg = img; render(); };
+    img.src = URL.createObjectURL(f);
+  });
+  el("clearStill").addEventListener("click", function(){
+    stillImg = null; el("still").value = ""; render();
+  });
+
+  el("dl").addEventListener("click", function(){
+    var o = opts();
+    var out = document.createElement("canvas");
+    out.width = W; out.height = H;
+    drawCard(out.getContext("2d"), o);
+    out.toBlob(function(blob){
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = (o.run || "title").toLowerCase().replace(/[^a-z0-9]+/g,"-") + "-card.png";
+      document.body.appendChild(a); a.click(); a.remove();
+    }, "image/png");
+  });
+
+  el("copyCmd").addEventListener("click", function(){
+    navigator.clipboard.writeText(ffmpegCmd()).then(function(){
+      var b = el("copyCmd"), t = b.textContent;
+      b.textContent = "Copied";
+      setTimeout(function(){ b.textContent = t; }, 1200);
+    });
+  });
+
+  // fonts must be ready or the first paint measures the fallback
+  var wait = document.fonts ? document.fonts.ready : Promise.resolve();
+  wait.then(function(){
+    return document.fonts ? Promise.all([
+      document.fonts.load('700 97px "Arbutus Slab"'),
+      document.fonts.load('700 28px "Courier Prime"')
+    ]).catch(function(){}) : null;
+  }).then(function(){
+    checkFonts();
+    render();
+  });
+})();
+</script>
+</body>
+</html>
