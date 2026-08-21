@@ -169,16 +169,22 @@
         <input type="range" id="width" min="34" max="88" value="68">
       </label>
       <label>Gingham check <span class="val" id="vGing"></span>
-        <input type="range" id="gingham" min="8" max="30" value="16">
+        <input type="range" id="gingham" min="5" max="30" value="10">
+      </label>
+      <label>Border width <span class="val" id="vBorder"></span>
+        <input type="range" id="borderW" min="0" max="70" value="30">
       </label>
       <label>Space above title <span class="val" id="vTop"></span>
         <input type="range" id="topSpace" min="16" max="140" value="82">
+      </label>
+      <label>Paper lightness <span class="val" id="vPaper"></span>
+        <input type="range" id="paper" min="0" max="100" value="45">
       </label>
       <label>Vertical position <span class="val" id="vPos"></span>
         <input type="range" id="pos" min="10" max="80" value="30">
       </label>
       <label>Rotation <span class="val" id="vRot"></span>
-        <input type="range" id="rot" min="-40" max="40" value="-6">
+        <input type="range" id="rot" min="-40" max="40" value="-25">
       </label>
       <div class="checks">
         <label class="chk"><input type="checkbox" id="showMark"> Wordmark</label>
@@ -204,6 +210,12 @@
       <legend>Export</legend>
       <button id="dl" type="button">Download transparent PNG</button>
       <button class="ghost" id="copyCmd" type="button">Copy ffmpeg overlay command</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>Settings</legend>
+      <p class="note show" id="storeNote"></p>
+      <button class="ghost" id="reset" type="button">Reset to shipped defaults</button>
     </fieldset>
   </aside>
 
@@ -256,7 +268,7 @@
     berryA: "rgba(227,74,111,0.30)",   // inner outline
     gingham:"rgba(245,169,162,0.45)",  // crossed stripes, darker where they overlap
     ground: "#fff7ef",
-    dot:    "rgba(179,74,102,0.06)",
+    dot:    "rgba(179,74,102,0.038)",
     shadow1:"rgba(179,74,102,0.18)",
     shadow2:"rgba(179,74,102,0.22)"
   };
@@ -325,10 +337,12 @@
   // Gingham the way you wrote it: a pale ground plus two sets of translucent
   // stripes, one across and one down. The crossings darken on their own,
   // which is what makes it read as woven rather than printed.
-  function gingham(ctx,x,y,w,h,unit){
+  // The pale squares of the check share the paper's ground, so lightening the
+  // paper without lightening these would split the card into two whites.
+  function gingham(ctx,x,y,w,h,unit,ground){
     ctx.save();
     ctx.beginPath(); ctx.rect(x,y,w,h); ctx.clip();
-    ctx.fillStyle = C.ground;
+    ctx.fillStyle = ground || C.ground;
     ctx.fillRect(x,y,w,h);
     ctx.fillStyle = C.gingham;
     var i;
@@ -370,7 +384,9 @@
       edge: el("edge").value,
       width: +el("width").value / 100,
       gingham: +el("gingham").value,
+      borderW: +el("borderW").value,
       topSpace: +el("topSpace").value,
+      paper: +el("paper").value / 100,
       pos: +el("pos").value / 100,
       rot: +el("rot").value / 10,
       rule: el("rule").checked,
@@ -392,14 +408,19 @@
     var singleWeight = SINGLE_WEIGHT.indexOf(face) !== -1;
     var bold = o.bold && !singleWeight;
 
+    // fff7ef lightened toward white. Only green and blue move, so the paper
+    // gets brighter without losing its warmth or drifting pink.
+    var paperCol = "rgb(255," + Math.round(247 + 8*o.paper) + "," + Math.round(239 + 16*o.paper) + ")";
+
     var cardW = Math.round(W * o.width);
     var S = cardW / 640;                 // your web ticket is about 640 wide
     var kerchief = (o.edge === "kerchief" || o.edge === "both");
     var punches  = (o.edge === "ticket"  || o.edge === "both");
     // the border is a whole number of checks deep, so the weave never
     // gets clipped mid square at the edge
-    var gUnit = Math.max(3, Math.round(o.gingham * S));
-    var band = kerchief ? gUnit * 3 : 0;
+    var gUnit = Math.max(2, Math.round(o.gingham * S));
+    var checksDeep = Math.max(1, Math.round((o.borderW * S) / gUnit));
+    var band = kerchief ? checksDeep * gUnit : 0;
     // padTop is the visible space above the title. Because the title block is
     // optically corrected below, this value lands as real whitespace rather
     // than as an em box that mostly contains air.
@@ -448,13 +469,13 @@
 
     // gingham cloth
     if (kerchief){
-      gingham(ctx, x, y, cardW, cardH, gUnit);
+      gingham(ctx, x, y, cardW, cardH, gUnit, paperCol);
       ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
     }
 
     // paper
     var px_ = x + band, py = y + band, pw = cardW - band*2, ph = cardH - band*2;
-    ctx.fillStyle = C.paper;
+    ctx.fillStyle = paperCol;
     roundRect(ctx, px_, py, pw, ph, 2*S);
     ctx.fill();
     ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
@@ -554,7 +575,9 @@
     el("vTrack").textContent = (o.track*1000) + "/1000em";
     el("vWidth").textContent = Math.round(o.width*100) + "%";
     el("vGing").textContent = o.gingham + "px";
+    el("vBorder").textContent = o.borderW + "u";
     el("vTop").textContent = o.topSpace + "u";
+    el("vPaper").textContent = Math.round(o.paper*100) + "%";
 
     var single = SINGLE_WEIGHT.indexOf(o.face) !== -1;
     var boldBox = el("bold"), note = el("faceNote");
@@ -624,11 +647,64 @@
 
   // ---------- wiring ----------
   var inputs = ["title","run","date","mark","showMark","face","caps","bold","titleSize","track",
-                "edge","width","gingham","topSpace","pos","rot","rule","chip","texture","shadow","safe"];
+                "edge","width","gingham","borderW","topSpace","paper","pos","rot","rule","chip","texture","shadow","safe"];
+  // ---------- persistence ----------
+  var STORE = "treats-radar-title-card-v1";
+
+  // snapshot what the markup ships with, before anything restores over it
+  var DEFAULTS = {};
   inputs.forEach(function(id){
     var n = el(id);
-    n.addEventListener("input", render);
-    n.addEventListener("change", render);
+    DEFAULTS[id] = (n.type === "checkbox") ? n.checked : n.value;
+  });
+
+  var canStore = (function(){
+    try { localStorage.setItem("__probe","1"); localStorage.removeItem("__probe"); return true; }
+    catch(e){ return false; }
+  })();
+
+  function readInputs(){
+    var s = {};
+    inputs.forEach(function(id){
+      var n = el(id);
+      s[id] = (n.type === "checkbox") ? n.checked : n.value;
+    });
+    return s;
+  }
+  function writeInputs(s){
+    inputs.forEach(function(id){
+      if (!(id in s)) return;
+      var n = el(id);
+      if (n.type === "checkbox") n.checked = !!s[id];
+      else n.value = s[id];
+    });
+  }
+  function save(){
+    if (!canStore) return;
+    try { localStorage.setItem(STORE, JSON.stringify(readInputs())); } catch(e){}
+  }
+  function restore(){
+    if (!canStore) return;
+    try {
+      var raw = localStorage.getItem(STORE);
+      if (raw) writeInputs(JSON.parse(raw));
+    } catch(e){}
+  }
+
+  el("storeNote").textContent = canStore
+    ? "Every control saves as you change it and comes back on reload. Nothing to press."
+    : "This browser is blocking local storage on file pages, so settings will not survive a reload. Tell me and I will bake your values into the file instead.";
+
+  el("reset").addEventListener("click", function(){
+    if (canStore) { try { localStorage.removeItem(STORE); } catch(e){} }
+    writeInputs(DEFAULTS);
+    render();
+  });
+
+  inputs.forEach(function(id){
+    var n = el(id);
+    n.addEventListener("input", function(){ save(); render(); });
+    n.addEventListener("change", function(){ save(); render(); });
   });
 
   el("still").addEventListener("change", function(e){
@@ -672,6 +748,7 @@
     ]).catch(function(){}) : null;
   }).then(function(){
     checkFonts();
+    restore();
     render();
   });
 })();
