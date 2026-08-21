@@ -32,9 +32,10 @@ const config: Config = {
         seasonal: "#f59e0b",
       },
       fontFamily: {
-        // Arbutus Slab is the display face; self-hosted via next/font would be
-        // the upgrade. Falls back to a slab-ish serif until then.
-        slab: ["Arbutus Slab", "Rockwell", "Georgia", "serif"],
+        // Arbutus Slab is the display face, self-hosted via next/font in
+        // layout.tsx and exposed as --font-slab. The rest of the stack is only
+        // a fallback for the swap window; it is no longer what visitors see.
+        slab: ["var(--font-slab)", "Rockwell", "Georgia", "serif"],
       },
     },
   },
