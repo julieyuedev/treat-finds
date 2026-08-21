@@ -189,7 +189,8 @@
       <div class="checks">
         <label class="chk"><input type="checkbox" id="showMark"> Wordmark</label>
         <label class="chk"><input type="checkbox" id="rule"> Hairline rule</label>
-        <label class="chk"><input type="checkbox" id="chip"> Custard run chip</label>
+        <label class="chk"><input type="checkbox" id="chip" checked> Custard run chip</label>
+        <label class="chk"><input type="checkbox" id="showDate"> Date</label>
         <label class="chk"><input type="checkbox" id="texture" checked> Paper texture</label>
         <label class="chk"><input type="checkbox" id="shadow" checked> Drop shadow</label>
       </div>
@@ -377,6 +378,7 @@
       date: el("date").value,
       mark: el("mark").value.toUpperCase(),
       showMark: el("showMark").checked,
+      showDate: el("showDate").checked,
       face: el("face").value,
       bold: el("bold").checked,
       titleSize: +el("titleSize").value,
@@ -556,21 +558,28 @@
       var chipW = inkW + padH * 2;
       var chipH = footPx + padV * 2;
       var chipY = ty - padV;
+      // With the date hidden there is nothing sitting opposite the run, so it
+      // centres instead of hugging the left edge and reading as abandoned.
+      var chipX = o.showDate ? tx : tx + (tw - chipW) / 2;
 
       ctx.fillStyle = C.custard;
-      roundRect(ctx, tx, chipY, chipW, chipH, 3*S);
+      roundRect(ctx, chipX, chipY, chipW, chipH, 3*S);
       ctx.fill();
 
       ctx.fillStyle = "#3a2410";
-      ctx.fillText(o.run, tx + padH, chipY + (chipH - (asc + desc)) / 2 + asc);
+      ctx.fillText(o.run, chipX + padH, chipY + (chipH - (asc + desc)) / 2 + asc);
       ctx.textBaseline = "top";
     } else {
+      var runW = ctx.measureText(o.run).width - footPx * 0.15;
       ctx.fillStyle = "rgba(74,18,48,0.70)";
-      ctx.fillText(o.run, tx, ty);
+      ctx.fillText(o.run, o.showDate ? tx : tx + (tw - runW) / 2, ty);
     }
-    ctx.fillStyle = "rgba(74,18,48,0.55)";
-    var dw = ctx.measureText(o.date).width - footPx*0.15;
-    ctx.fillText(o.date, tx + tw - dw, ty);
+
+    if (o.showDate){
+      ctx.fillStyle = "rgba(74,18,48,0.55)";
+      var dw = ctx.measureText(o.date).width - footPx*0.15;
+      ctx.fillText(o.date, tx + tw - dw, ty);
+    }
     ctx.letterSpacing = "0em";
 
     // corner punches cut through border and cloth together, like your mask
@@ -666,7 +675,7 @@
   }
 
   // ---------- wiring ----------
-  var inputs = ["title","run","date","mark","showMark","face","caps","bold","titleSize","track",
+  var inputs = ["title","run","date","mark","showMark","showDate","face","caps","bold","titleSize","track",
                 "edge","width","gingham","borderW","topSpace","paper","pos","rot","rule","chip","texture","shadow","safe"];
   // ---------- persistence ----------
   var STORE = "treats-radar-title-card-v1";
