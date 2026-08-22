@@ -761,7 +761,13 @@ html {
     text-transform: uppercase;
     white-space: nowrap;
     color: #d13c62;
-    background: #ffffff;
+    /* 80% rather than solid: the dot texture and the treat name read faintly
+       through the box, so it looks like ink went onto the paper instead of a
+       card being placed on it, while the letters keep enough white behind
+       them to survive video compression. No shadow, deliberately: a shadow
+       would make it an object sitting above the receipt rather than a mark
+       made on it. */
+    background: rgba(255, 255, 255, 0.8);
     pointer-events: none;
     animation: prt-thunk 0.34s cubic-bezier(0.2, 1.4, 0.4, 1) both;
   }
