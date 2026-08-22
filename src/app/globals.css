@@ -732,75 +732,73 @@ html {
      stamp, thunked down across the middle of the receipt. Tap the receipt
      to stamp it, tap again to clear it for the next take. */
   /* The verdict stamp, sized for camera. A small tidy stamp reads fine on a
-     desktop and disappears in a screen recording, so this one lands big and
-     diagonal across the paper the way a real one would.
+     desktop and vanishes in a screen recording, which is the only place this
+     really gets seen, so it lands big and diagonal across the paper.
 
-     mix-blend-mode: multiply is what keeps it from looking pasted on: the
-     ink darkens the paper underneath instead of covering it, so the dot
-     texture and the printed lines show through the letters exactly as they
-     would on a stamped receipt. It is also why there is no white backing
-     here, which a real rubber stamp would never have.
+     Solid white rather than blended ink: at phone size the paper texture
+     showing through the letters costs legibility and buys nothing, since
+     nobody reads it as ink soaking into paper at that scale. The dashed
+     border and the tilt carry the stamp feeling instead.
 
-     It does cross the treat name, which is the point of a stamp and is how
-     you can tell at a glance that this ticket has been dealt with. */
+     Both words stay on one line at every width. clamp() shrinks the type on
+     a narrow screen rather than letting it wrap, because a two-line stamp
+     reads as a label and stops looking stamped. */
   .prt-stamp {
     position: absolute;
     top: 52%;
     left: 50%;
     z-index: 3;
-    width: 92%;
-    transform: translate(-50%, -50%) rotate(-14deg);
-    border: 3px solid #e34a6f;
-    border-radius: 6px;
-    padding: 6px 4px;
-    font-size: 22px;
+    transform: translate(-50%, -50%) rotate(-13deg);
+    max-width: 96%;
+    border: 2.5px dashed #e34a6f;
+    border-radius: 7px;
+    padding: 5px 14px;
+    font-size: clamp(17px, 13cqw, 26px);
     font-weight: 700;
-    line-height: 1.05;
-    letter-spacing: 0.08em;
+    line-height: 1.1;
+    letter-spacing: 0.06em;
     text-align: center;
     text-transform: uppercase;
     white-space: nowrap;
-    color: #e34a6f;
-    background: transparent;
-    mix-blend-mode: multiply;
-    opacity: 0.88;
+    color: #d13c62;
+    background: #ffffff;
     pointer-events: none;
     animation: prt-thunk 0.34s cubic-bezier(0.2, 1.4, 0.4, 1) both;
   }
 
-  /* The verdict: did the machine choose well? The bad call leans the other
-     way in plum so the two are told apart at a glance on camera. */
+  /* The bad call mirrors it, leaning the other way in plum, so the two are
+     told apart in a single frame on camera. */
   .prt-stamp--bad {
-    transform: translate(-50%, -50%) rotate(11deg);
+    transform: translate(-50%, -50%) rotate(10deg);
     border-color: #4a1230;
     color: #4a1230;
     animation-name: prt-thunk-bad;
   }
   @keyframes prt-thunk-bad {
     0% {
-      transform: translate(-50%, -50%) rotate(17deg) scale(1.6);
+      transform: translate(-50%, -50%) rotate(16deg) scale(1.6);
       opacity: 0;
     }
     55% {
-      transform: translate(-50%, -50%) rotate(10deg) scale(0.94);
+      transform: translate(-50%, -50%) rotate(9deg) scale(0.94);
       opacity: 1;
     }
     100% {
-      transform: translate(-50%, -50%) rotate(11deg) scale(1);
+      transform: translate(-50%, -50%) rotate(10deg) scale(1);
       opacity: 1;
     }
   }
   @keyframes prt-thunk {
     0% {
-      transform: translate(-50%, -50%) rotate(-20deg) scale(1.6);
+      transform: translate(-50%, -50%) rotate(-19deg) scale(1.6);
       opacity: 0;
     }
     55% {
-      transform: translate(-50%, -50%) rotate(-13deg) scale(0.94);
+      transform: translate(-50%, -50%) rotate(-12deg) scale(0.94);
       opacity: 1;
     }
     100% {
-      transform: translate(-50%, -50%) rotate(-14deg) scale(1);
+      transform: translate(-50%, -50%) rotate(-13deg) scale(1);
       opacity: 1;
     }
   }
@@ -813,6 +811,9 @@ html {
      edges — the two paper props should read as coming from one world. */
   .prt-receipt {
     position: relative;
+    /* The stamp sizes itself against the paper's width, not the viewport, so
+       one line of it fits whether the printer is at phone scale or 1.45x. */
+    container-type: inline-size;
     width: 205px;
     margin: 0 auto;
     /* .prt-out ignores pointer events so the paper never blocks the
