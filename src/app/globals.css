@@ -731,56 +731,64 @@ html {
   /* The eaten stamp: same dashed-box language as the ticket's ORDER UP
      stamp, thunked down across the middle of the receipt. Tap the receipt
      to stamp it, tap again to clear it for the next take. */
+  /* The verdict stamp sits low on the receipt, across the barcode rather
+     than the treat name. Landing it mid-paper made two pieces of text
+     illegible at once, and the name is the one thing that has to stay
+     readable. Everything else here is legibility too: a solid backing
+     instead of a translucent one, full-strength ink, and one flat line of
+     text that fits inside the paper's width. */
   .prt-stamp {
     position: absolute;
-    top: 44%;
+    bottom: 18px;
     left: 50%;
     z-index: 2;
-    transform: translate(-50%, -50%) rotate(-11deg);
-    border: 2.5px dashed rgba(227, 74, 111, 0.75);
+    transform: translateX(-50%) rotate(-6deg);
+    border: 2.5px dashed #e34a6f;
     border-radius: 7px;
-    padding: 4px 12px;
-    font-size: 13px;
-    letter-spacing: 0.16em;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
     text-transform: uppercase;
-    color: rgba(227, 74, 111, 0.85);
-    background: rgba(255, 255, 255, 0.55);
+    color: #c0335a;
+    background: #fffdfa;
     pointer-events: none;
     animation: prt-thunk 0.34s cubic-bezier(0.2, 1.4, 0.4, 1) both;
   }
   /* The verdict: did the machine choose well? The bad call leans the other
      way in plum so the two are told apart at a glance on camera. */
   .prt-stamp--bad {
-    transform: translate(-50%, -50%) rotate(9deg);
-    border-color: rgba(74, 18, 48, 0.6);
-    color: rgba(74, 18, 48, 0.72);
+    transform: translateX(-50%) rotate(5deg);
+    border-color: #4a1230;
+    color: #4a1230;
     animation-name: prt-thunk-bad;
   }
   @keyframes prt-thunk-bad {
     0% {
-      transform: translate(-50%, -50%) rotate(14deg) scale(1.7);
+      transform: translateX(-50%) rotate(10deg) scale(1.7);
       opacity: 0;
     }
     55% {
-      transform: translate(-50%, -50%) rotate(8deg) scale(0.93);
+      transform: translateX(-50%) rotate(4deg) scale(0.93);
       opacity: 1;
     }
     100% {
-      transform: translate(-50%, -50%) rotate(9deg) scale(1);
+      transform: translateX(-50%) rotate(5deg) scale(1);
       opacity: 1;
     }
   }
   @keyframes prt-thunk {
     0% {
-      transform: translate(-50%, -50%) rotate(-16deg) scale(1.7);
+      transform: translateX(-50%) rotate(-11deg) scale(1.7);
       opacity: 0;
     }
     55% {
-      transform: translate(-50%, -50%) rotate(-10deg) scale(0.93);
+      transform: translateX(-50%) rotate(-5deg) scale(0.93);
       opacity: 1;
     }
     100% {
-      transform: translate(-50%, -50%) rotate(-11deg) scale(1);
+      transform: translateX(-50%) rotate(-6deg) scale(1);
       opacity: 1;
     }
   }
