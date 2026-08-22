@@ -731,64 +731,76 @@ html {
   /* The eaten stamp: same dashed-box language as the ticket's ORDER UP
      stamp, thunked down across the middle of the receipt. Tap the receipt
      to stamp it, tap again to clear it for the next take. */
-  /* The verdict stamp sits low on the receipt, across the barcode rather
-     than the treat name. Landing it mid-paper made two pieces of text
-     illegible at once, and the name is the one thing that has to stay
-     readable. Everything else here is legibility too: a solid backing
-     instead of a translucent one, full-strength ink, and one flat line of
-     text that fits inside the paper's width. */
+  /* The verdict stamp, sized for camera. A small tidy stamp reads fine on a
+     desktop and disappears in a screen recording, so this one lands big and
+     diagonal across the paper the way a real one would.
+
+     mix-blend-mode: multiply is what keeps it from looking pasted on: the
+     ink darkens the paper underneath instead of covering it, so the dot
+     texture and the printed lines show through the letters exactly as they
+     would on a stamped receipt. It is also why there is no white backing
+     here, which a real rubber stamp would never have.
+
+     It does cross the treat name, which is the point of a stamp and is how
+     you can tell at a glance that this ticket has been dealt with. */
   .prt-stamp {
     position: absolute;
-    bottom: 18px;
+    top: 52%;
     left: 50%;
-    z-index: 2;
-    transform: translateX(-50%) rotate(-6deg);
-    border: 2.5px dashed #e34a6f;
-    border-radius: 7px;
-    padding: 2px 8px;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    white-space: nowrap;
+    z-index: 3;
+    width: 92%;
+    transform: translate(-50%, -50%) rotate(-14deg);
+    border: 3px solid #e34a6f;
+    border-radius: 6px;
+    padding: 6px 4px;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: 0.08em;
+    text-align: center;
     text-transform: uppercase;
-    color: #c0335a;
-    background: #fffdfa;
+    white-space: nowrap;
+    color: #e34a6f;
+    background: transparent;
+    mix-blend-mode: multiply;
+    opacity: 0.88;
     pointer-events: none;
     animation: prt-thunk 0.34s cubic-bezier(0.2, 1.4, 0.4, 1) both;
   }
+
   /* The verdict: did the machine choose well? The bad call leans the other
      way in plum so the two are told apart at a glance on camera. */
   .prt-stamp--bad {
-    transform: translateX(-50%) rotate(5deg);
+    transform: translate(-50%, -50%) rotate(11deg);
     border-color: #4a1230;
     color: #4a1230;
     animation-name: prt-thunk-bad;
   }
   @keyframes prt-thunk-bad {
     0% {
-      transform: translateX(-50%) rotate(10deg) scale(1.7);
+      transform: translate(-50%, -50%) rotate(17deg) scale(1.6);
       opacity: 0;
     }
     55% {
-      transform: translateX(-50%) rotate(4deg) scale(0.93);
+      transform: translate(-50%, -50%) rotate(10deg) scale(0.94);
       opacity: 1;
     }
     100% {
-      transform: translateX(-50%) rotate(5deg) scale(1);
+      transform: translate(-50%, -50%) rotate(11deg) scale(1);
       opacity: 1;
     }
   }
   @keyframes prt-thunk {
     0% {
-      transform: translateX(-50%) rotate(-11deg) scale(1.7);
+      transform: translate(-50%, -50%) rotate(-20deg) scale(1.6);
       opacity: 0;
     }
     55% {
-      transform: translateX(-50%) rotate(-5deg) scale(0.93);
+      transform: translate(-50%, -50%) rotate(-13deg) scale(0.94);
       opacity: 1;
     }
     100% {
-      transform: translateX(-50%) rotate(-6deg) scale(1);
+      transform: translate(-50%, -50%) rotate(-14deg) scale(1);
       opacity: 1;
     }
   }
