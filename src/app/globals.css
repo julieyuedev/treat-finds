@@ -753,7 +753,7 @@ html {
     border: 2.5px dashed #e34a6f;
     border-radius: 7px;
     padding: 5px 14px;
-    font-size: clamp(17px, 13cqw, 26px);
+    font-size: clamp(15px, 11.5cqw, 24px);
     font-weight: 700;
     line-height: 1.1;
     letter-spacing: 0.06em;

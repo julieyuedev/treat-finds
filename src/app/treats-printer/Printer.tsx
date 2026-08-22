@@ -24,7 +24,10 @@ export function Printer({ picks }: { picks: Pick[] }) {
   const [current, setCurrent] = useState<Pick | null>(null);
   const [printing, setPrinting] = useState(false);
   const [run, setRun] = useState(0);
-  // 0 none, 1 good call, 2 bad call. Tapping the receipt cycles them.
+  // 0 none, 1 worth it, 2 not worth it. Tapping the receipt cycles them.
+  // The verdict is on the treat rather than on the machine's decision: a
+  // stamp on a receipt reads as a status, and "good call" left it unclear
+  // whose call was being praised.
   const [verdict, setVerdict] = useState(0);
   const [note, setNote] = useState(false);
   const [calmed, setCalmed] = useState(false);
@@ -174,7 +177,7 @@ export function Printer({ picks }: { picks: Pick[] }) {
               onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setVerdict((v) => (v + 1) % 3); }}
               role="button"
               tabIndex={0}
-              title={["Good call", "Bad call", "Clear the stamp"][verdict]}
+              title={["Worth it", "Not worth it", "Clear the stamp"][verdict]}
             >
               <div className="border-b border-dashed border-tkt-line pb-1.5 text-center text-[8.5px] uppercase tracking-[0.2em] text-tkt-faint">
                 order up!
@@ -195,7 +198,7 @@ export function Printer({ picks }: { picks: Pick[] }) {
               <div className="pb-1" />
               {verdict > 0 && (
                 <span className={`prt-stamp ${verdict === 2 ? "prt-stamp--bad" : ""}`}>
-                  {verdict === 1 ? "good call" : "bad call"}
+                  {verdict === 1 ? "worth it" : "not worth it"}
                 </span>
               )}
             </div>
