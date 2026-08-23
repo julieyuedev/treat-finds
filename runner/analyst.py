@@ -359,17 +359,23 @@ def _one_per_venue(candidates: list[dict]) -> list[dict]:
     duplicates fall away. Enforced here rather than trusted to the prompt
     because it has to hold every single run.
     """
+    # The house pick is chosen on interest alone and is the one candidate the
+    # ticket cannot replace, so it wins a venue collision even against a
+    # higher-ranked item. Without this it could be deduped away by whatever
+    # happened to outrank it at the same venue.
+    ordered = sorted(candidates, key=lambda c: not c.get("house_pick"))
     seen: set[str] = set()
-    kept: list[dict] = []
-    for c in candidates:
+    keep_ids: set[int] = set()
+    for c in ordered:
         sources = c.get("sources") or []
         raw = (sources[0] if sources else c.get("name", "")) or ""
         key = re.sub(r"\s*\(ig\)\s*$", "", raw.strip().lower())
         if key in seen:
             continue
         seen.add(key)
-        kept.append(c)
-    return kept
+        keep_ids.add(id(c))
+    # Rebuild in the ranker's original order; only membership was decided above.
+    return [c for c in candidates if id(c) in keep_ids]
 
 
 def _fill_lanes(candidates: list[dict], aggregated: list[dict]) -> None:
@@ -417,6 +423,24 @@ def _fill_media(candidates: list[dict], aggregated: list[dict]) -> None:
             c["permalink"] = observed.get("permalink") or ""
         if not c.get("image_url"):
             c["image_url"] = observed.get("image_url") or ""
+
+
+def _only_one_house_pick(candidates: list[dict]) -> None:
+    """At most one reserved slot, whatever the ranker says.
+
+    The prompt asks for exactly one; every other rule we have only asked for
+    has eventually been broken. Two house picks would quietly exempt two items
+    from legibility, venue type and traction at once, which is the difference
+    between a reserved slot and a loophole. The highest-ranked one keeps it.
+    """
+    found = False
+    for c in candidates:
+        if not c.get("house_pick"):
+            continue
+        if found:
+            c["house_pick"] = False
+        else:
+            found = True
 
 
 def build_digest(
@@ -731,6 +755,7 @@ def build_digest(
     if dropped_shape:
         print(f"  ranker returned {len(dropped_shape)} malformed candidate(s), dropped")
     args["candidates"] = _one_per_venue([c for c in raw if isinstance(c, dict)])
+    _only_one_house_pick(args["candidates"])
     _fill_lanes(args["candidates"], aggregated)
     _fill_media(args["candidates"], aggregated)
     if not args.get("candidates") and not allow_empty:
