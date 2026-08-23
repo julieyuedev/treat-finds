@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { TreatIcon, type TreatKind } from "./TreatIcon";
 
@@ -29,6 +29,8 @@ export function Printer({ picks }: { picks: Pick[] }) {
   // stamp on a receipt reads as a status, and "good call" left it unclear
   // whose call was being praised.
   const [verdict, setVerdict] = useState(0);
+  // The last two treats drawn, newest first, so a third repeat can be barred.
+  const lastPicks = useRef<[string | null, string | null]>([null, null]);
   const [note, setNote] = useState(false);
   const [calmed, setCalmed] = useState(false);
 
@@ -46,7 +48,18 @@ export function Printer({ picks }: { picks: Pick[] }) {
 
   function print() {
     if (printing || picks.length === 0) return;
-    setCurrent(picks[Math.floor(Math.random() * picks.length)]);
+    // A fair coin repeats, and on a short list it repeats often enough to look
+    // broken on camera. Two of the same in a row is chance; a third is a bug as
+    // far as a viewer is concerned, so the twice-drawn treat sits the next one
+    // out. Falls back to the full list when it is the only pick there is.
+    const [a, b] = lastPicks.current;
+    const banned = a && b && a === b ? a : null;
+    const pool = banned ? picks.filter((pk) => pk.name !== banned) : picks;
+    const chosen = (pool.length > 0 ? pool : picks)[
+      Math.floor(Math.random() * (pool.length > 0 ? pool.length : picks.length))
+    ];
+    lastPicks.current = [chosen.name, a ?? null];
+    setCurrent(chosen);
     setRun((n) => n + 1);
     setCalmed(false);
     setVerdict(0);
@@ -134,6 +147,14 @@ export function Printer({ picks }: { picks: Pick[] }) {
           <circle cx="13.8" cy="30.5" r="1.7" fill="#f2b9b3" />
           <circle cx="34.2" cy="30.5" r="1.7" fill="#f2b9b3" />
         </svg>
+        {/* Phil thinks the machine's status instead of the front panel
+            printing it. A thought bubble rather than speech: he has never
+            said anything out loud and should not start now. */}
+        {(printing || current) && (
+          <span className="prt-think" aria-hidden="true">
+            {printing ? "printing…" : "order printed"}
+          </span>
+        )}
         <span className="prt-sparkle -left-3 -top-3" aria-hidden="true">✦</span>
         <span className="prt-sparkle -right-2 top-8 text-[9px]" aria-hidden="true">✦</span>
         <span className="prt-sparkle left-8 -top-5 text-[8px]" aria-hidden="true">✧</span>
@@ -162,9 +183,7 @@ export function Printer({ picks }: { picks: Pick[] }) {
           <div className="text-center font-mono text-[10px] uppercase tracking-[0.24em] text-tkt-deep/60">
             treats printer
           </div>
-          <div className="mt-1 text-center font-mono text-[8.5px] uppercase tracking-[0.2em] text-tkt-deep/45">
-            {printing ? "printing…" : current ? "order printed" : "ready"}
-          </div>
+
           <div className="prt-mouth mt-3">
             <div className="relative">
               <div className="prt-slot" />

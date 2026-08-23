@@ -638,6 +638,53 @@ html {
     }
   }
 
+  /* Phil's thought bubble. A thinking cloud, not a speech balloon: the tail
+     is two shrinking circles rather than a pointer, which is the drawn
+     convention for a thought and keeps him silent. Sits above him on the
+     machine's top face, and only appears when there is something to think
+     about. */
+  .prt-think {
+    position: absolute;
+    top: -26px;
+    left: 50%;
+    z-index: 6;
+    transform: translateX(-50%);
+    padding: 4px 10px;
+    border: 1.5px solid #e6b53a;
+    border-radius: 12px;
+    background: #ffe093;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 9px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    color: #4a1230;
+    animation: prt-pop 0.18s ease-out;
+    transform-origin: bottom center;
+    pointer-events: none;
+  }
+  .prt-think::before,
+  .prt-think::after {
+    content: "";
+    position: absolute;
+    border: 1.5px solid #e6b53a;
+    border-radius: 50%;
+    background: #ffe093;
+  }
+  .prt-think::before {
+    bottom: -7px;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    margin-left: -9px;
+  }
+  .prt-think::after {
+    bottom: -13px;
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    margin-left: -14px;
+  }
+
   .prt-bubble {
     position: absolute;
     top: -30px;

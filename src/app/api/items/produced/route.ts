@@ -52,13 +52,40 @@ export async function POST(req: NextRequest) {
   // Candidates carry a display name, not an item id, and the same treat can be
   // extracted from more than one source. Match on the normalized name so
   // marking "Pork Sung Mini Cake" retires every copy of it.
+  const at = produced ? new Date() : null;
   const updated = await prisma.item.updateMany({
     where: { normalizedName: norm(name) },
-    data: { producedAt: produced ? new Date() : null },
+    data: { producedAt: at },
   });
-
-  if (updated.count === 0) {
-    return NextResponse.json({ error: `no item matching '${name}'`, matched: 0 }, { status: 404 });
+  if (updated.count > 0) {
+    return NextResponse.json({ name, produced, matched: updated.count });
   }
-  return NextResponse.json({ name, produced, matched: updated.count });
+
+  // Exact match failed, which is common: the ranker writes its own display name
+  // for a candidate, so the ticket can say "Krispy Kreme Pokemon Doughnuts"
+  // while the stored item is "Pokemon Doughnuts Collection". Crossings were
+  // silently 404ing and the strike stayed on screen, so cooldowns never fired.
+  // Fall back to the closest recent item by word overlap.
+  const since = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
+  const recent = await prisma.item.findMany({
+    where: { lastSeenAt: { gte: since } },
+    select: { id: true, name: true, normalizedName: true },
+  });
+  const wanted = new Set(norm(name).split(" ").filter((w) => w.length > 2));
+  let best: { id: string; name: string; score: number } | null = null;
+  for (const it of recent) {
+    const got = new Set(it.normalizedName.split(" ").filter((w) => w.length > 2));
+    if (wanted.size === 0 || got.size === 0) continue;
+    let shared = 0;
+    for (const w of wanted) if (got.has(w)) shared++;
+    // Jaccard, so a long name cannot win on length alone.
+    const score = shared / (wanted.size + got.size - shared);
+    if (score > (best?.score ?? 0)) best = { id: it.id, name: it.name, score };
+  }
+  if (best && best.score >= 0.34) {
+    await prisma.item.update({ where: { id: best.id }, data: { producedAt: at } });
+    return NextResponse.json({ name, produced, matched: 1, matchedName: best.name, fuzzy: true });
+  }
+
+  return NextResponse.json({ error: `no item matching '${name}'`, matched: 0 }, { status: 404 });
 }
