@@ -37,7 +37,7 @@ export default async function AdminPage() {
     );
   }
 
-  const [sources, discovered, latest, recentItems, voteRows] = await Promise.all([
+  const [sources, discovered, latest, monthDigests, recentItems, voteRows] = await Promise.all([
     prisma.source.findMany({
       where: { discovered: false },
       select: { slug: true, name: true, ref: true, kind: true, area: true, enabled: true, cooldownExempt: true },
@@ -49,6 +49,14 @@ export default async function AdminPage() {
       take: 30,
     }),
     prisma.digest.findFirst({ orderBy: { runDate: "desc" } }),
+    // Every digest since the 1st, so the panel can total the month's API
+    // spend. There is no Anthropic balance endpoint to read, so what we can
+    // honestly show is what each run charged itself.
+    prisma.digest.findMany({
+      where: { runDate: { gte: new Date(new Date().getFullYear(), new Date().getMonth(), 1) } },
+      select: { runDate: true, stats: true },
+      orderBy: { runDate: "desc" },
+    }),
     // Everything the engine has proposed lately, so Julie can retire the
     // ones that were bad or unavailable. Produced items are already
     // retired and do not need a tick.
@@ -65,6 +73,11 @@ export default async function AdminPage() {
   ]);
 
   const stats = (latest?.stats ?? null) as { sourcesRun?: number; newCount?: number; costUsd?: number } | null;
+  const monthRuns = monthDigests
+    .map((d) => (d.stats as { costUsd?: number } | null)?.costUsd)
+    .filter((c): c is number => typeof c === "number");
+  const monthSpend = monthRuns.reduce((a, b) => a + b, 0);
+  const monthLabel = new Date().toLocaleString("en-US", { month: "long" });
   const candidates = ((latest?.candidates ?? []) as { name?: string; weirdness?: number }[]).filter((c) => c?.name);
   const lastRunDate = latest?.runDate.toISOString().slice(0, 10) ?? null;
   const visitorVotes = Number(voteRows[0]?.n ?? 0);
@@ -115,6 +128,27 @@ export default async function AdminPage() {
             <div className="mt-1 flex justify-between border-t border-dotted border-tkt-line/60 pt-1 font-bold text-berry">
               <span>Total (api)</span>
               <span>${stats.costUsd.toFixed(2)}</span>
+            </div>
+          )}
+          {/* Anthropic has no endpoint for the credit balance, so this is the
+              closest honest thing: what the runs themselves charged. A run
+              dying on an empty balance used to be invisible from here. */}
+          {monthRuns.length > 0 && (
+            <div className="mt-2 border-t border-dotted border-tkt-line/60 pt-2">
+              <div className="flex justify-between text-tkt-faint">
+                <span>
+                  {monthLabel} so far · {monthRuns.length} run{monthRuns.length === 1 ? "" : "s"}
+                </span>
+                <span>${monthSpend.toFixed(2)}</span>
+              </div>
+              <div className="flex justify-between text-tkt-faint">
+                <span>Average per run</span>
+                <span>${(monthSpend / monthRuns.length).toFixed(2)}</span>
+              </div>
+              <p className="mt-1.5 normal-case tracking-normal text-[9.5px] text-tkt-faint">
+                billed to the Anthropic account · the balance itself is not readable from here, so
+                if a run dies early check that it has credit
+              </p>
             </div>
           )}
           {candidates.length > 0 && (

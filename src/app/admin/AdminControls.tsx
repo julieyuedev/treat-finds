@@ -6,6 +6,7 @@ type RunStatus = {
   known: boolean;
   running: boolean;
   runs: { id: number; status: string; elapsedSec: number; url: string }[];
+  last?: { id: number; conclusion: string | null; url: string } | null;
 };
 
 function mmss(sec: number): string {
@@ -83,6 +84,28 @@ export function AdminControls() {
     <div className="rounded-2xl border-2 border-tkt-line bg-tkt-paper p-4">
       {/* The whole point of this strip: the page used to look identical
           whether the radar was mid-run or idle. */}
+      {/* A failed run used to be completely invisible from here: the page
+          looked the same whether the last run produced a ticket or died on an
+          empty API balance. */}
+      {!running && live?.last?.conclusion && live.last.conclusion !== "success" && (
+        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border-2 border-dashed border-berry/50 bg-berry/5 px-3 py-2">
+          <span className="font-mono text-[11px] uppercase tracking-wider text-berry">
+            last run {live.last.conclusion}
+          </span>
+          <a
+            href={live.last.url}
+            target="_blank"
+            rel="noreferrer"
+            className="font-mono text-[11px] text-tkt-faint underline decoration-dotted hover:text-tkt-deep"
+          >
+            see why ↗
+          </a>
+          <span className="font-mono text-[9.5px] normal-case tracking-normal text-tkt-faint">
+            a run that dies in the first couple of minutes is usually API credit
+          </span>
+        </div>
+      )}
+
       {running && (
         <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border-2 border-dashed border-berry/50 bg-berry/5 px-3 py-2">
           <span className="prt-live-dot" aria-hidden="true" />
