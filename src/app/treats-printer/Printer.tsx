@@ -20,17 +20,40 @@ export type Pick = {
  * steps while the body chatters. Each print remounts the paper path so the
  * animation replays.
  */
+// The approving half of the stamp. Every one of these is short enough to hold
+// one line at stamp size and is something a person would actually say out loud.
+// The disapproving half stays fixed at "not worth it": a stable negative makes
+// the rotating positives read as different flavours of yes, and one deadpan
+// line landing against a sweet set is funnier than varying both.
+const GOOD_STAMPS = [
+  "yum",
+  "cute",
+  "tasty",
+  "sweet",
+  "lovely",
+  "so good",
+  "so cute",
+  "good one",
+  "a keeper",
+  "delicious",
+  "a delight",
+] as const;
+
 export function Printer({ picks }: { picks: Pick[] }) {
   const [current, setCurrent] = useState<Pick | null>(null);
   const [printing, setPrinting] = useState(false);
   const [run, setRun] = useState(0);
-  // 0 none, 1 worth it, 2 not worth it. Tapping the receipt cycles them.
+  // 0 none, 1 approving, 2 not worth it. Tapping the receipt cycles them.
   // The verdict is on the treat rather than on the machine's decision: a
   // stamp on a receipt reads as a status, and "good call" left it unclear
   // whose call was being praised.
   const [verdict, setVerdict] = useState(0);
   // The last two treats drawn, newest first, so a third repeat can be barred.
   const lastPicks = useRef<[string | null, string | null]>([null, null]);
+  // Which approving word this printed treat gets. Drawn once when it prints
+  // rather than on each tap, so the stamp cannot change halfway through a take.
+  const [goodWord, setGoodWord] = useState<string>(GOOD_STAMPS[0]);
+  const lastGood = useRef<string | null>(null);
   const [note, setNote] = useState(false);
   const [calmed, setCalmed] = useState(false);
 
@@ -59,6 +82,12 @@ export function Printer({ picks }: { picks: Pick[] }) {
       Math.floor(Math.random() * (pool.length > 0 ? pool.length : picks.length))
     ];
     lastPicks.current = [chosen.name, a ?? null];
+    // Never the same approving word twice running; on eleven words a repeat is
+    // rare but it is exactly the kind of thing that reads as broken on camera.
+    const words = GOOD_STAMPS.filter((w) => w !== lastGood.current);
+    const word = words[Math.floor(Math.random() * words.length)];
+    lastGood.current = word;
+    setGoodWord(word);
     setCurrent(chosen);
     setRun((n) => n + 1);
     setCalmed(false);
@@ -200,7 +229,7 @@ export function Printer({ picks }: { picks: Pick[] }) {
               onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setVerdict((v) => (v + 1) % 3); }}
               role="button"
               tabIndex={0}
-              title={["Worth it", "Not worth it", "Clear the stamp"][verdict]}
+              title={[goodWord, "Not worth it", "Clear the stamp"][verdict]}
             >
               <div className="border-b border-dashed border-tkt-line pb-1.5 text-center text-[8.5px] uppercase tracking-[0.2em] text-tkt-faint">
                 order up!
@@ -222,7 +251,7 @@ export function Printer({ picks }: { picks: Pick[] }) {
               <div className="pb-1" />
               {verdict > 0 && (
                 <span className={`prt-stamp ${verdict === 2 ? "prt-stamp--bad" : ""}`}>
-                  {verdict === 1 ? "worth it" : "not worth it"}
+                  {verdict === 1 ? goodWord : "not worth it"}
                 </span>
               )}
             </div>
