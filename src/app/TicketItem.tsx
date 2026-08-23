@@ -296,7 +296,9 @@ export function TicketItem({
                     {(facts as { k: string; v: string }[]).map((f, i) => (
                       <div key={i} className="flex gap-2">
                         <dt
-                          className={`w-14 shrink-0 pt-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-tkt-faint ${
+                          // self-start, or the flex row stretches the label to the full
+                          // height of a wrapped value and the custard swipe grows with it.
+                          className={`w-14 shrink-0 self-start pt-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-tkt-faint ${
                             f.k === "spotted" ? "tkt-hilite w-fit min-w-[3.5rem] text-[#8a6a10]" : ""
                           }`}
                         >

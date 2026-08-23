@@ -285,7 +285,6 @@ html {
   body.film [data-chrome] {
     display: none;
   }
-  /* The run count on the stub, outlined to match the tags. */
   /* Backstage "a run is going" dot: a slow berry pulse, the one thing on
      the page that moves while the radar is out. */
   .prt-live-dot {
@@ -320,6 +319,7 @@ html {
     }
   }
 
+  /* The run count on the stub, outlined to match the tags. */
   .tkt-count {
     display: inline-block;
     padding: 1px 7px;
