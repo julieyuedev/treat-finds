@@ -9,9 +9,12 @@ demands it; it ~3x's the per-run cost.)
 from __future__ import annotations
 
 import json
+import threading
 import re
 
 from anthropic import Anthropic
+
+_usage_lock = threading.Lock()
 
 HAIKU = "claude-haiku-4-5-20251001"
 # The judge. Extraction stays on Haiku (68 cheap calls a run); ranking is a
@@ -34,9 +37,12 @@ def _track(model: str, usage) -> None:
         + 1.25 * (getattr(usage, "cache_creation_input_tokens", 0) or 0)
         + 0.10 * (getattr(usage, "cache_read_input_tokens", 0) or 0)
     )
-    _usage[f"{key}_in"] += billable_in
-    _usage[f"{key}_out"] += getattr(usage, "output_tokens", 0)
-    _usage["calls"] += 1
+    # Extraction runs on a thread pool, and += on a dict value is a read then
+    # a write. Without the lock a run silently under-reports its own cost.
+    with _usage_lock:
+        _usage[f"{key}_in"] += billable_in
+        _usage[f"{key}_out"] += getattr(usage, "output_tokens", 0)
+        _usage["calls"] += 1
 
 
 def run_cost() -> dict:

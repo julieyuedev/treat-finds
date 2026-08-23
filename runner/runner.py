@@ -151,6 +151,45 @@ def prefetch(sources: list[dict]) -> dict[str, str]:
     return raws
 
 
+# Each extraction is one Haiku call producing ~2.6k output tokens, which
+# measured 15-20s apiece. Serially, 60 of them were 23 of the 24 minutes a cold
+# run took; the fetch phase, once parallel, was 6 seconds. Eight at a time
+# keeps well inside the API's concurrency comfort while collapsing that.
+EXTRACT_WORKERS = 8
+
+
+def pre_extract(client: Anthropic, sources: list[dict], raws: dict[str, str]) -> dict[str, list[dict]]:
+    """Run the Haiku reads concurrently, keyed by slug for the serial loop.
+
+    Only the model call is parallel. Grounding, upserts and the aggregate list
+    still happen one source at a time in the loop below, so ordering and every
+    write stay exactly as they were.
+    """
+    if not sources:
+        return {}
+    started = time.time()
+    out: dict[str, list[dict]] = {}
+
+    def one(source: dict) -> tuple[str, list[dict], Exception | None]:
+        try:
+            return source["slug"], analyst.extract_items(client, source, raws.get(source["slug"], "")), None
+        except Exception as e:  # noqa: BLE001
+            return source["slug"], [], e
+
+    failures = 0
+    with ThreadPoolExecutor(max_workers=EXTRACT_WORKERS) as pool:
+        for slug, items, err in pool.map(one, sources):
+            out[slug] = items
+            if err is not None:
+                failures += 1
+                print(f"  {slug}: EXTRACT FAILED - {err}", file=sys.stderr)
+    print(
+        f"extracted {len(sources)} source(s) in {time.time() - started:.0f}s"
+        f"{f', {failures} failed' if failures else ''}"
+    )
+    return out
+
+
 def upsert_items(source_id: str, items: list[dict], content_hash: str | None = None) -> list[dict]:
     """POST extracted items; app returns each with isNew + timesSeen. In dry-run,
     we skip the write and treat newness as unknown."""
@@ -263,6 +302,20 @@ def main() -> int:
         reused_sources = 0
         raws = prefetch(sources)
 
+        # Work out which sources actually need a Haiku read before doing any of
+        # them, so they can go through the pool together. Same condition the
+        # loop applies below; it just has to be known in advance now.
+        def needs_read(src: dict) -> bool:
+            raw = raws.get(src["slug"], "")
+            if not raw.strip():
+                return False
+            if FORCE_EXTRACT:
+                return True
+            stored = cached.get(src["id"]) or []
+            return not (stored and content_hash(raw) == (src.get("contentHash") or ""))
+
+        extracted = pre_extract(client, [s for s in sources if needs_read(s)], raws)
+
         for src in sources:
             try:
                 raw = raws.get(src["slug"], "")
@@ -301,7 +354,7 @@ def main() -> int:
                     reused_sources += 1
                     print(f"  {src['slug']}: unchanged, reused {len(stored)} stored item(s)")
                     continue
-                items = analyst.extract_items(client, src, raw)
+                items = extracted.get(src["slug"], [])
                 if not items:
                     # Half the pool has never yielded an item. Print what the
                     # extractor was actually given so a silent zero can be told
