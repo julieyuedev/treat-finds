@@ -34,3 +34,7 @@ runner/**/__pycache__/
 voice_corpus.json
 following_list.json
 verified_sources.json
+
+# pytest
+.pytest_cache/
+runner/.pytest_cache/

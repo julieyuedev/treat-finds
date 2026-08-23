@@ -120,6 +120,79 @@ def fetch_raw(source: dict) -> str:
 FETCH_WORKERS = 10
 
 
+# A ticket that is all grocery is a shelf, not a radar. The prompt asks for a
+# spread and the ranker ignores it, so the cap is enforced here.
+AISLE_CAP = 4
+
+# How many candidates a ticket carries once a second pass has been merged in.
+TICKET_LIMIT = 12
+
+
+def drop_benched(candidates: list[dict], recent_venues: list[str]) -> tuple[list[dict], list[str]]:
+    """Deterministic venue cooldown: drop candidates from venues just filmed.
+
+    The prompt states the rule and the ranker still returned an 85C item on
+    2026-08-11 while 85C was benched, so the prompt cannot be the enforcement
+    layer - same reasoning as the grounding guard. Returns (kept, cut_labels).
+    """
+    if not recent_venues:
+        return list(candidates), []
+    benched = set(recent_venues)
+    kept: list[dict] = []
+    cut: list[str] = []
+    for c in candidates:
+        if benched.intersection(c.get("sources") or []):
+            cut.append(f"{c.get('name')} ({', '.join(c.get('sources') or [])})")
+        else:
+            kept.append(c)
+    return kept, cut
+
+
+def apply_lane_cap(candidates: list[dict], cap: int = AISLE_CAP) -> tuple[list[dict], list[str]]:
+    """Hold the aisle lane to `cap` items, highest-ranked first.
+
+    Deliberately not backfilled from other lanes, because a thin ticket is
+    honest information about the source mix. The house pick is exempt: it is
+    never a grocery item by definition, but losing it to a lane cap would
+    defeat the point of reserving it. Returns (kept, cut_names).
+    """
+    aisle_seen = 0
+    kept: list[dict] = []
+    cut: list[str] = []
+    for c in candidates:
+        if c.get("house_pick"):
+            kept.append(c)
+            continue
+        if c.get("lane") == "aisle":
+            aisle_seen += 1
+            if aisle_seen > cap:
+                cut.append(c.get("name", "?"))
+                continue
+        kept.append(c)
+    return kept, cut
+
+
+def merge_second_pass(existing: list[dict], new: list[dict], limit: int = TICKET_LIMIT) -> list[dict]:
+    """Fold a second ranking pass into the ticket without reintroducing dupes.
+
+    The ranker enforces one item per venue within a single answer, but the
+    second pass is a separate answer, so appending it brought duplicates back:
+    a ticket shipped with Beard Papa's twice this way. The house pick is pulled
+    back in if the merge sorted it past the cutoff.
+    """
+    merged = analyst._one_per_venue(existing + new)
+    # The second pass is its own ranking call and will happily crown its own
+    # house pick, and _one_per_venue does not look at the flag. The 2026-08-23
+    # digest shipped with two reserved slots this way.
+    analyst._only_one_house_pick(merged)
+    head = merged[:limit]
+    if not any(c.get("house_pick") for c in head):
+        keeper = next((c for c in merged if c.get("house_pick")), None)
+        if keeper:
+            head = head[: limit - 1] + [keeper]
+    return head
+
+
 def _fetch_one(source: dict) -> tuple[str, str, Exception | None]:
     """Fetch one source. Never raises: the caller decides what a failure means."""
     try:
@@ -454,21 +527,13 @@ def main() -> int:
         # still returned an 85°C item on 2026-08-11 while 85°C was benched, so
         # the prompt cannot be the enforcement layer — same reasoning as the
         # grounding guard. Drop the candidates here instead of asking nicely.
-        def drop_benched(cands: list[dict]) -> list[dict]:
-            if not recent_venues:
-                return cands
-            benched = set(recent_venues)
-            kept, cut = [], []
-            for c in cands:
-                if benched.intersection(c.get("sources") or []):
-                    cut.append(f"{c.get('name')} ({', '.join(c.get('sources') or [])})")
-                else:
-                    kept.append(c)
+        def bench(cands: list[dict]) -> list[dict]:
+            kept, cut = drop_benched(cands, recent_venues)
             if cut:
                 print(f"  cooldown guard: dropped {len(cut)} candidate(s) -> {cut}")
             return kept
 
-        digest["candidates"] = drop_benched(digest.get("candidates", []))
+        digest["candidates"] = bench(digest.get("candidates", []))
 
         # Julie's rule: if the first pass comes back thin, keep searching rather
         # than settle. One extra ranking call (~$0.10-0.15) over the same item
@@ -489,7 +554,7 @@ def main() -> int:
                     allow_empty=True,
                 )
                 seen = {p.lower() for p in proposed}
-                new = drop_benched(
+                new = bench(
                     [c for c in extra.get("candidates", []) if c.get("name", "").lower() not in seen]
                 )
                 if new:
@@ -497,41 +562,14 @@ def main() -> int:
                     # venue within a single answer, but the second pass is a
                     # separate answer, so appending it reintroduced duplicates:
                     # a ticket shipped with Beard Papa's twice this way.
-                    merged = analyst._one_per_venue(digest["candidates"] + new)
-                    # Keep the house pick even if it sorted past the cutoff.
-                    head = merged[:12]
-                    if not any(c.get("house_pick") for c in head):
-                        keeper = next((c for c in merged if c.get("house_pick")), None)
-                        if keeper:
-                            head = head[:11] + [keeper]
-                    digest["candidates"] = head
+                    digest["candidates"] = merge_second_pass(digest["candidates"], new)
                     print(f"  second pass added {len(new)} candidate(s)")
                 else:
                     print("  second pass found nothing that clears the bar")
             except Exception as e:  # noqa: BLE001
                 print(f"  second pass failed — {e}", file=sys.stderr)
 
-        # A ticket that is all grocery is a shelf, not a radar. The prompt asks
-        # for a spread and the ranker ignores it, so the cap is enforced here:
-        # the highest-ranked aisle picks survive and the rest are dropped.
-        # Deliberately not backfilled from other lanes, because a thin ticket is
-        # honest information about the source mix.
-        AISLE_CAP = 4
-        aisle_seen = 0
-        capped, cut_for_lane = [], []
-        for c in digest["candidates"]:
-            # The house pick is the one find chosen on interest alone. It is
-            # never a grocery item by definition, but guard it anyway: losing it
-            # to a lane cap would defeat the point of reserving it.
-            if c.get("house_pick"):
-                capped.append(c)
-                continue
-            if c.get("lane") == "aisle":
-                aisle_seen += 1
-                if aisle_seen > AISLE_CAP:
-                    cut_for_lane.append(c.get("name", "?"))
-                    continue
-            capped.append(c)
+        capped, cut_for_lane = apply_lane_cap(digest["candidates"])
         if cut_for_lane:
             print(f"  lane cap: dropped {len(cut_for_lane)} aisle item(s) -> {cut_for_lane}")
         digest["candidates"] = capped

@@ -1,0 +1,47 @@
+name: tests
+
+# The runner decides what ships on a ticket and costs real money per run, so
+# its deterministic rules get checked on every push rather than the next time
+# a bad ticket happens to be noticed.
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  runner:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: runner/requirements-dev.txt
+
+      - name: Install dependencies
+        run: pip install -r runner/requirements-dev.txt
+
+      - name: Run tests
+        working-directory: runner
+        run: python -m pytest
+
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        # Generate the Prisma client first; tsc cannot resolve @prisma/client
+        # from a clean checkout without it.
+        run: npx prisma generate && npx tsc --noEmit
