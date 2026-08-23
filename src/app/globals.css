@@ -286,6 +286,40 @@ html {
     display: none;
   }
   /* The run count on the stub, outlined to match the tags. */
+  /* Backstage "a run is going" dot: a slow berry pulse, the one thing on
+     the page that moves while the radar is out. */
+  .prt-live-dot {
+    position: relative;
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background: #e34a6f;
+  }
+  .prt-live-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: #e34a6f;
+    animation: prt-live-pulse 1.6s ease-out infinite;
+  }
+  @keyframes prt-live-pulse {
+    from {
+      transform: scale(1);
+      opacity: 0.55;
+    }
+    to {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .prt-live-dot::after {
+      animation: none;
+    }
+  }
+
   .tkt-count {
     display: inline-block;
     padding: 1px 7px;

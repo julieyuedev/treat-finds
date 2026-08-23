@@ -22,6 +22,17 @@ on:
         required: false
         default: "0"
 
+# One radar run at a time. Two dispatches at once (a double-clicked Run
+# button, or a manual run landing on top of the Sun/Wed cron) both finish and
+# both upsert the same run-date row, so the later one silently overwrites the
+# earlier one's ticket while paying full price for it. Queue instead of
+# cancelling: a cancelled run dies mid-loop with source content hashes
+# half-written, which would make the next run think those sources were already
+# read.
+concurrency:
+  group: runner
+  cancel-in-progress: false
+
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -46,6 +57,10 @@ jobs:
         working-directory: runner
         run: python runner.py
         env:
+          # Without this Python block-buffers stdout, so all 60-odd per-source
+          # lines flush at once when the job ends and every log timestamp is
+          # the same. Timings are unreadable exactly when you need them.
+          PYTHONUNBUFFERED: "1"
           APP_URL: ${{ secrets.APP_URL }}
           RUNNER_SECRET: ${{ secrets.RUNNER_SECRET }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
