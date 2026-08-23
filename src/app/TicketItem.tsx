@@ -247,8 +247,10 @@ export function TicketItem({
         {line}
       </span>
 
-      <div className="mt-1 flex items-center justify-between">
-        <span className="min-w-0 truncate font-mono text-[9px] uppercase tracking-[0.16em] text-tkt-faint">{source}</span>
+      {/* The source used to sit here. On a ticket of eight it was eight more
+          lines of small caps competing with the treat names, so it moved to
+          the note card where there is room to name it and link it. */}
+      <div className="mt-1 flex items-center justify-end">
         <button
           onClick={() => setOpen(true)}
           aria-expanded={open}
@@ -324,15 +326,22 @@ export function TicketItem({
             >
               ✓{eats > 0 ? ` ${eats}` : ""} would eat
             </button>
-            {permalink && (
+            {/* Named rather than the generic "source", so the card says where
+                the find came from and the underline and arrow make it obvious
+                the name itself is the link. */}
+            {permalink ? (
               <a
                 href={permalink}
                 target="_blank"
                 rel="noreferrer"
-                className="font-mono text-[10px] text-tkt-faint underline decoration-dotted hover:text-tkt-deep"
+                className="min-w-0 truncate font-mono text-[10px] uppercase tracking-[0.12em] text-tkt-faint underline decoration-dotted underline-offset-2 hover:text-tkt-deep"
               >
-                source ↗
+                {source} ↗
               </a>
+            ) : (
+              <span className="min-w-0 truncate font-mono text-[10px] uppercase tracking-[0.12em] text-tkt-faint">
+                {source}
+              </span>
             )}
           </div>
           <div className="mt-1.5 flex items-center gap-1">

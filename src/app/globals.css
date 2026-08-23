@@ -658,9 +658,24 @@ html {
     letter-spacing: 0.04em;
     white-space: nowrap;
     color: #4a1230;
-    animation: prt-pop 0.18s ease-out;
+    animation: prt-think-pop 0.18s ease-out;
     transform-origin: bottom center;
     pointer-events: none;
+  }
+  /* Its own keyframes because prt-pop animates transform alone, which
+     overrides the centring translate for the length of the animation: the
+     bubble rendered half its width right of centre, then snapped left when
+     the animation ended. Any keyframe touching transform has to carry the
+     translate with it. */
+  @keyframes prt-think-pop {
+    from {
+      transform: translateX(-50%) scale(0.6);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(-50%) scale(1);
+      opacity: 1;
+    }
   }
   .prt-think::before,
   .prt-think::after {
