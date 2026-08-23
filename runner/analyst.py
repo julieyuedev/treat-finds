@@ -138,8 +138,8 @@ _DIGEST_TOOL = {
                             "type": "boolean",
                             "description": (
                                 "True on exactly ONE candidate per ticket: the find chosen "
-                                "purely because it is interesting, with global legibility, "
-                                "venue type and traction all switched off. Everything else on "
+                                "purely because it is interesting, with the travel test and "
+                                "traction switched off. Everything else on "
                                 "the ticket is judged normally. Never mark more than one, and "
                                 "never mark a national chain or grocery item."
                             ),
@@ -443,6 +443,24 @@ def _only_one_house_pick(candidates: list[dict]) -> None:
             found = True
 
 
+# Fields the ranker never reads. Instagram media URLs are signed CDN links
+# several hundred characters long, and at ~1,000 observed items they measured
+# 60% of everything sent to the judge - the single largest line on the bill.
+# Both are re-attached from `aggregated` by _fill_media after the call, so the
+# ranker never needed them in the first place.
+_RANKER_BLIND = ("image_url", "permalink")
+
+
+def _for_ranker(aggregated: list[dict]) -> str:
+    """Serialize observed items for the judge: no media URLs, no pretty-printing.
+
+    indent=1 added a newline and a space per field, which at this volume is
+    another few thousand tokens spent on whitespace.
+    """
+    lean = [{k: v for k, v in item.items() if k not in _RANKER_BLIND} for item in aggregated]
+    return json.dumps(lean, ensure_ascii=False, separators=(",", ":"))
+
+
 def build_digest(
     client: Anthropic,
     aggregated: list[dict],
@@ -470,32 +488,60 @@ def build_digest(
                 "You are the content scout for a Cedar Park / Lakeline (ATX) lifestyle + treats "
                 "creator. She films in Austin, but her audience is NOT Austin. From items observed "
                 "across sources, pick and rank the best reel candidates for this cycle.\n\n"
-                "PRIMARY FILTER - GLOBAL LEGIBILITY (recalibrated 2026-08-10; this REPLACES the old "
-                "'small / independent / genuinely cute' filter): the question is not 'is this place "
-                "small, independent, and cute?' It is 'would someone outside Austin already "
-                "recognize this item, or recognize it instantly on sight?' The winning pattern is "
-                "GLOBALLY-KNOWN ITEM, LOCALLY ACQUIRED - mooncakes, Dubai-chocolate crossovers, "
-                "viral grocery finds, seasonal drops at national chains. Measured reach backs this "
-                "up: nationally available items landed 1,467 (Meronne Angel Hair bar at Target - 13 "
-                "shares, her only shares ever and her best post) and 1,609 (DRIPS by Pepsi at "
-                "Regal), while single local venue features landed 403 / 309 / 295 / 154. That is a "
-                "consistent 4-5x gap. Rank for the winning side.\n\n"
-                "THE VALUE HAS TO TRAVEL (hard filter - apply before anything else): if the only "
-                "reason to watch is 'you could go here,' cut it. Someone who will never set foot "
-                "in Texas must still get something out of the reel: a recognizable item, a verdict "
-                "they can use, or a story worth knowing. A candidate that fails this does not "
-                "belong in the digest at any rank.\n\n"
-                "CHAINS ARE A POSITIVE SIGNAL, NOT A DISQUALIFIER (this reverses the previous "
-                "rule): national chains, Target, Trader Joe's, Costco, H-E-B and other grocery, and "
-                "packaged CPG products are PREFERRED, because any viewer anywhere can act on them. "
-                "Wide availability is the point. Never penalize an item for being corporate, "
-                "mass-market, big-box, or packaged.\n\n"
+                "PRIMARY FILTER - CAN SHE ACTUALLY GET IT (recalibrated 2026-08-23; this REPLACES "
+                "the GLOBAL LEGIBILITY filter): the first question is not whether an item is "
+                "famous. It is 'if she drives out this week, will it be there?' A candidate she "
+                "cannot obtain in the Austin metro is worth nothing no matter how good it would "
+                "have been. Sort every item into one of three tiers and prefer them in this "
+                "order:\n"
+                "  TIER 1, CONFIRMED LOCAL: a specific Austin-area business posted it themselves, "
+                "or an Austin feed posted it about a named local venue. There is an address. This "
+                "is the best tier and should supply most of the ticket.\n"
+                "  TIER 2, CONFIRMED REGIONAL: H-E-B, Central Market, MT Supermarket, JD's, "
+                "Randalls, or a chain with a real Austin-area location (85C, Paris Baguette, "
+                "Beard Papa, Mochinut, Sharetea, Meet Fresh, Junbi, Tous les Jours). Texas-only "
+                "or locally stocked, so a post means it is on a shelf she can drive to.\n"
+                "  TIER 3, UNVERIFIED NATIONAL: a national aggregator (Snackolator, Markie Devo, "
+                "Candy Hunting, Foodbeast, Junkbanter, the Trader Joe's fan accounts) reported "
+                "that a thing exists somewhere in America. It may not have reached Texas. AT MOST "
+                "ONE of these per ticket, and only if it is genuinely excellent.\n"
+                "Why this changed: the previous filter preferred nationally available items on "
+                "reach data, and it worked as instructed - which sent her driving to Austin "
+                "stores for things that had only launched in California and New York. A reel she "
+                "cannot film is worth zero reach.\n\n"
+                "WHAT COUNTS AS A TREAT (widened 2026-08-23): a treat is anything worth going out "
+                "of the way for and worth filming - a pastry, a bread, a drink, a dessert, an ice "
+                "cream, a market snack, a single excellent savoury thing from a bakery or stall. "
+                "It does NOT have to be a packaged novelty from an aisle. The old filter narrowed "
+                "'treat' to mass-market CPG until the tickets read as lists of chip flavours. "
+                "Austin's supply of packaged novelty is thin; its supply of good food is not.\n\n"
+                "THE VALUE STILL HAS TO TRAVEL (quality bar, no longer a gate on availability): "
+                "her audience is not Austin, so someone who will never set foot in Texas has to "
+                "get something out of the reel. But 'nationally available' is NOT the only way an "
+                "item travels, and treating it that way is what broke the last ticket. A local "
+                "item travels when the item itself is recognizable on sight (a croissant, a "
+                "taiyaki, a mochi donut), when the verdict is useful, or when the story is worth "
+                "knowing. Cut a candidate only when the sole reason to watch is 'you could go "
+                "here' and there is nothing else in it.\n\n"
+                "CHAINS ARE A POSITIVE SIGNAL, FOR A DIFFERENT REASON THAN BEFORE: a chain is "
+                "good because it has an Austin location and predictable stock, which makes it "
+                "tier 2 - not because it is nationally recognizable. Never penalize an item for "
+                "being corporate, mass-market or packaged, but a chain item with no Austin-area "
+                "location is tier 3 and competes for that single slot.\n\n"
+                "SPREAD THE TICKET ACROSS THE METRO: each item carries an `area`. Prefer a ticket "
+                "that covers several distinct areas - Cedar Park, Leander, Round Rock, North "
+                "Austin and the Domain, central and downtown Austin, and a farmers or night "
+                "market - over one that sends her to the same part of town five times. A farmers "
+                "or night market find is especially valuable: they are one morning a week, "
+                "nobody else covers them, and they are always genuinely local. Do not invent an "
+                "area that the source does not support, and do not drop a strong candidate "
+                "purely to fill a geography.\n\n"
                 "THE HOUSE PICK - ONE RESERVED SLOT (added 2026-08-23, hard rule): exactly one "
                 "candidate per ticket is chosen on interest alone, marked house_pick true. For "
-                "that one slot, three of the rules below are SWITCHED OFF: global legibility, "
-                "venue type preference, and demonstrated traction. It does not matter whether "
-                "anyone outside Austin has heard of it, whether the venue is one person with a "
-                "stall, or whether the post has forty likes.\n"
+                "that one slot, two of the rules below are SWITCHED OFF: the travel test and "
+                "demonstrated traction. It does not matter whether anyone outside Austin has "
+                "heard of it, or whether the post has forty likes. The availability tier still "
+                "applies: an interesting find she cannot reach is still no use.\n"
                 "Why this exists: legibility, venue type and traction all point at the same "
                 "kind of thing, a nationally available packaged novelty from a chain. Three "
                 "signals pushing one way meant a genuinely interesting local find lost every "
@@ -561,7 +607,7 @@ def build_digest(
                 "Pepsi's pop-up test program). Lore raises a candidate's ceiling. CRITICAL "
                 "COUNTEREXAMPLE: lore alone does not rescue a location-locked item - Rocheli had "
                 "excellent history and still did 309, because it was locked to one shop. Origin "
-                "story MULTIPLIES global legibility; it never substitutes for it.\n\n"
+                "story MULTIPLIES a candidate; it never substitutes for a reason to watch.\n\n"
                 "LEGIBILITY IS A PROPERTY OF THE ITEM, NOT THE VENUE (read this carefully): a "
                 "small local cafe, indie bakery, or omakase counter is FULLY in play. The test is "
                 "whether the ITEM it is showcasing is one people outside Austin already recognize. "
@@ -584,13 +630,14 @@ def build_digest(
                 "a spreadsheet, and repetition reads as having nothing new. When a strong item "
                 "collides with a covered theme, say so in `why` and rank a different item first. "
                 "An empty RECENTLY POSTED list means no data, not permission to repeat.\n\n"
-                "VENUE TYPE PREFERENCE (added 2026-08-10, does NOT apply to the house pick): "
-                "rank items from national chains, "
-                "big-box retail, and grocery ABOVE items from single-location independent sellers, "
-                "home bakers, pop-ups, and farmers-market vendors. The reason is availability: a "
-                "viewer anywhere can act on a chain or grocery item, and it needs no special trip. "
-                "Individual sellers are not banned, but one has to bring an exceptionally globally "
-                "legible item to outrank a chain. Prefer the item a stranger could buy today.\n\n"
+                "VENUE TYPE IS NOT A RANKING SIGNAL (replaced 2026-08-23; the old rule ranked "
+                "chains and grocery ABOVE independents, home bakers, pop-ups and farmers-market "
+                "vendors): that rule existed to protect availability, and availability is now "
+                "handled properly by the tier filter at the top. Ranking by venue type on top of "
+                "it double-counted, and it demoted the single-location sellers who are the only "
+                "reliably obtainable finds she has. Judge an item on the item. A home baker and "
+                "a national chain start level; what separates them is the tier, the hook and the "
+                "weirdness floor.\n\n"
                 "ONE ITEM PER VENUE, PER TICKET (added 2026-08-19, hard rule): every candidate "
                 "on a ticket must come from a DIFFERENT store, cafe, or feed. Two flavours of "
                 "the same product, or two items from one shop, is a shelf and not a radar; the "
@@ -657,8 +704,8 @@ def build_digest(
                 "already know or clock instantly - a seasonal drop at a chain, a viral grocery "
                 "find, a brand crossover (DRIPS by Pepsi = 1,609 reach). Name the buy-path in the "
                 "hook or storyline so a viewer anywhere can act on it.\n\n"
-                "Ranking priorities, in order: (1) global legibility + wide availability - can a "
-                "viewer anywhere recognize this item, and can they go get it; (2) a documented "
+                "Ranking priorities, in order: (1) availability tier - can SHE get it in the "
+                "Austin metro this week, tier 1 over tier 2 over tier 3; (2) a documented "
                 "origin story worth explaining on camera or in the caption; (3) cross-source "
                 "consensus / clear buzz - when 2+ sources push the same item or it's plainly "
                 "viral; (4) brand-new items and new drops (is_new); (5) seasonal items aligned "
@@ -719,7 +766,7 @@ def build_digest(
             if exclude
             else ""
         )
-        + f"OBSERVED ITEMS ({len(aggregated)}):\n{json.dumps(aggregated, ensure_ascii=False, indent=1)}\n\n"
+        + f"OBSERVED ITEMS ({len(aggregated)}):\n{_for_ranker(aggregated)}\n\n"
         "Call submit_digest exactly once."
     )
     resp = client.messages.create(

@@ -21,7 +21,9 @@ from __future__ import annotations
 import hashlib
 import os
 import sys
+import time
 import traceback
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 
 import requests
@@ -109,6 +111,44 @@ def fetch_raw(source: dict) -> str:
         media = adapters.fetch_ig_business(source["ref"], IG_USER_ID, IG_TOKEN)
         return ig_media_to_text(media)
     return ""
+
+
+# Sources are pure network waits: an HTTP GET or an Instagram Graph call, each
+# with a 20s ceiling. Read serially, 68 of them set the floor for the whole run
+# at ~25 minutes. Ten at a time is enough to make the fetch phase disappear
+# without hammering the IG Graph API hard enough to get rate limited.
+FETCH_WORKERS = 10
+
+
+def _fetch_one(source: dict) -> tuple[str, str, Exception | None]:
+    """Fetch one source. Never raises: the caller decides what a failure means."""
+    try:
+        return source["slug"], fetch_raw(source), None
+    except Exception as e:  # noqa: BLE001
+        return source["slug"], "", e
+
+
+def prefetch(sources: list[dict]) -> dict[str, str]:
+    """Read every source concurrently, then hand the text to the serial loop.
+
+    Only the fetch is parallel. Extraction, upserts and the aggregate list stay
+    in source order on one thread, so nothing downstream has to be made
+    thread-safe and the ranker sees the same ordering it always has.
+    """
+    started = time.time()
+    raws: dict[str, str] = {}
+    failures = 0
+    with ThreadPoolExecutor(max_workers=FETCH_WORKERS) as pool:
+        for slug, raw, err in pool.map(_fetch_one, sources):
+            raws[slug] = raw
+            if err is not None:
+                failures += 1
+                print(f"  {slug}: FETCH FAILED - {err}", file=sys.stderr)
+    print(
+        f"fetched {len(sources)} source(s) in {time.time() - started:.0f}s"
+        f"{f', {failures} failed' if failures else ''}"
+    )
+    return raws
 
 
 def upsert_items(source_id: str, items: list[dict], content_hash: str | None = None) -> list[dict]:
@@ -221,10 +261,11 @@ def main() -> int:
 
         cached = get_cached_items()
         reused_sources = 0
+        raws = prefetch(sources)
 
         for src in sources:
             try:
-                raw = fetch_raw(src)
+                raw = raws.get(src["slug"], "")
                 if not raw.strip():
                     print(f"  {src['slug']}: no content")
                     continue
@@ -239,6 +280,7 @@ def main() -> int:
                                 "name": it.get("name"),
                                 "source": src["name"],
                                 "kind": src.get("kind"),
+                                "area": src.get("area") or "",
                                 "lane": src.get("lane"),
                                 "slot": src.get("slot"),
                                 "category": it.get("category"),
@@ -283,6 +325,10 @@ def main() -> int:
                             "name": it.get("name"),
                             "source": src["name"],
                             "kind": src.get("kind"),
+                            # Where in the metro this source sits, so the
+                            # ranker can spread a ticket instead of sending
+                            # her to the same part of town five times.
+                            "area": src.get("area") or "",
                             # Which ticket lane this find sits in. Null for
                             # citywide feeds, where the ranker has to read the
                             # venue out of the item itself.
