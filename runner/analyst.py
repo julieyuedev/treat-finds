@@ -99,6 +99,16 @@ _EXTRACT_TOOL = {
                         "image_url": {"type": "string"},
                         "permalink": {"type": "string"},
                         "emphasis": {"type": "integer", "description": "0-3: how prominently featured/repeated (3 = hero/banner/pinned)."},
+                        "source_likes": {
+                            "type": "integer",
+                            "description": (
+                                "Likes on the post this item came from. Each POST line in the "
+                                "content starts with likes=N; copy that number across verbatim. "
+                                "0 if the line does not carry one. This is the only hard evidence "
+                                "downstream ranking has about what is actually landing, so do not "
+                                "estimate or round it."
+                            ),
+                        },
                         "is_seasonal": {"type": "boolean"},
                         "seasonal_tag": {"type": "string", "description": "e.g. sakura, pumpkin, peppermint - empty if not seasonal."},
                     },
@@ -265,6 +275,11 @@ def extract_items(client: Anthropic, source: dict, raw_text: str) -> list[dict]:
                 "cheesecake, croissant variants, canelés, tiramisu, matcha items, and viral "
                 "packaged snacks are exactly what downstream ranking needs; never drop one because "
                 "the venue seems small or off-category.\n\n"
+                "NO ALCOHOL (added 2026-08-23). Skip anything alcoholic: beer, wine, seltzer, "
+                "spirits, and ready-to-drink canned cocktails. A Pop-Tarts-flavoured BuzzBallz "
+                "cocktail reached a ticket and it is not a treat. Alcohol also carries platform "
+                "consequences Julie does not want on a food account. Non-alcoholic versions of "
+                "the same thing are fine.\n\n"
                 "EDIBLE ONLY (added 2026-08-11). Extract only things a person EATS OR DRINKS. "
                 "Retail accounts sell merchandise alongside food and the two read alike in a "
                 "caption: a Walmart 'Ruby Red Mystery Dumpling' turned out to be a plush toy, and "
@@ -441,6 +456,28 @@ def build_digest(
                 "packaged CPG products are PREFERRED, because any viewer anywhere can act on them. "
                 "Wide availability is the point. Never penalize an item for being corporate, "
                 "mass-market, big-box, or packaged.\n\n"
+                "DEMONSTRATED TRACTION (added 2026-08-23, ranking signal): every observed item "
+                "now carries source_likes, the real like count on the post it came from, and "
+                "times_seen plus consensus across feeds. Weight these. Weirdness is a guess "
+                "about what might travel; a post already doing tens of thousands of likes is "
+                "evidence that it is. Prefer the item with both. Between two similarly strange "
+                "finds, the one with the higher like count and the wider spread across feeds "
+                "wins, and say so in `why`. Do not let traction alone promote something "
+                "ordinary: the weirdness floor still applies, and a boring item with a big "
+                "number is a boring item.\n\n"
+                "WHAT IT SHOULD LOOK LIKE (added 2026-08-23, ranking signal): Julie films these, "
+                "and her whole visual world is pastel, cute and small. Among items that clear "
+                "the weirdness floor, prefer the ones that photograph like her feed: pastel or "
+                "pink, decorated, character-shaped, fruit or floral or berry or matcha or ube or "
+                "taro, patisserie and bakery counters, mochi, macarons, sandos, mini cakes, "
+                "boba and milk tea, anything with a face on it. Actively demote savoury snack- "
+                "aisle novelty: chip flavours, cracker mashups, canned pasta, meat-flavoured "
+                "cookies. Those are strange, and they photograph as a packet on a counter.\n"
+                "This does NOT override weirdness, it breaks ties within it. Her best "
+                "performing find so far was a set of character-shaped doughnuts, which is both "
+                "strange and cute at once; that overlap is the target. When a ticket has to "
+                "choose between an odd savoury packet and an odd pretty thing, take the pretty "
+                "one.\n\n"
                 "WEIRDNESS (added 2026-08-10, major ranking signal): among items that clear global "
                 "legibility, prefer the STRANGE one. Julie's instinct, confirmed by which "
                 "candidates she reacts to: an odd, unlikely, or 'wait, what?' item has far more "

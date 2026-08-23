@@ -245,6 +245,10 @@ def main() -> int:
                                 "is_new": False,
                                 "times_seen": it.get("times_seen"),
                                 "emphasis": it.get("emphasis", 0),
+                                "source_likes": 0,
+                            # Real engagement on the post this came from, so the
+                            # ranker has evidence rather than only its own instinct.
+                            "source_likes": it.get("source_likes", 0),
                                 "is_seasonal": it.get("is_seasonal", False),
                                 "seasonal_tag": it.get("seasonal_tag", ""),
                                 "image_url": it.get("image_url", ""),
@@ -387,12 +391,37 @@ def main() -> int:
                     [c for c in extra.get("candidates", []) if c.get("name", "").lower() not in seen]
                 )
                 if new:
-                    digest["candidates"] = (digest["candidates"] + new)[:12]
+                    # Dedupe the MERGED list. The ranker enforces one item per
+                    # venue within a single answer, but the second pass is a
+                    # separate answer, so appending it reintroduced duplicates:
+                    # a ticket shipped with Beard Papa's twice this way.
+                    digest["candidates"] = analyst._one_per_venue(
+                        digest["candidates"] + new
+                    )[:12]
                     print(f"  second pass added {len(new)} candidate(s)")
                 else:
                     print("  second pass found nothing that clears the bar")
             except Exception as e:  # noqa: BLE001
                 print(f"  second pass failed — {e}", file=sys.stderr)
+
+        # A ticket that is all grocery is a shelf, not a radar. The prompt asks
+        # for a spread and the ranker ignores it, so the cap is enforced here:
+        # the highest-ranked aisle picks survive and the rest are dropped.
+        # Deliberately not backfilled from other lanes, because a thin ticket is
+        # honest information about the source mix.
+        AISLE_CAP = 4
+        aisle_seen = 0
+        capped, cut_for_lane = [], []
+        for c in digest["candidates"]:
+            if c.get("lane") == "aisle":
+                aisle_seen += 1
+                if aisle_seen > AISLE_CAP:
+                    cut_for_lane.append(c.get("name", "?"))
+                    continue
+            capped.append(c)
+        if cut_for_lane:
+            print(f"  lane cap: dropped {len(cut_for_lane)} aisle item(s) -> {cut_for_lane}")
+        digest["candidates"] = capped
 
         if not digest["candidates"]:
             print("  no candidates cleared the bar this run", file=sys.stderr)
