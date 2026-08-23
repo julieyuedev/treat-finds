@@ -7,10 +7,14 @@ export type TicketTag = "limited" | "season" | "consensus";
 
 // Soft pastel tints so the pills sit inside the ticket's palette instead of
 // shouting over it; text is a darker cut of each pill's own hue for contrast.
+// Outlines rather than fills. Custard fill was on the title, the tags, the
+// stub number and the fact-block labels at once, and fills are what make a
+// page read as loud. An outline is a stamped mark, which suits a ticket, and
+// it leaves custard with a single job.
 const TAG_STYLE: Record<TicketTag, string> = {
-  limited: "bg-custard/35 text-[#8a6a10]",
-  season: "bg-mint/20 text-[#1d7d63]",
-  consensus: "bg-[#a53860]/15 text-[#a53860]",
+  limited: "border border-berry/70 text-[#c0335a]",
+  season: "border border-mint/70 text-[#1d7d63]",
+  consensus: "border border-[#a53860]/60 text-[#a53860]",
 };
 
 type Mark = "none" | "circled" | "crossed";

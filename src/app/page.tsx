@@ -110,7 +110,7 @@ export default async function Home() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-7 sm:px-6">
       <header className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h1 className="tkt-outline tkt-hilite tkt-hilite--part w-fit font-slab text-[26px] tracking-[0.06em] sm:text-3xl">TREATS RADAR</h1>
+        <h1 className="tkt-outline w-fit font-slab text-[26px] tracking-[0.06em] sm:text-3xl">TREATS RADAR</h1>
         <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-widest text-tkt-deep/60">
           <span>
             {digest ? `${candidates.length} finds · ${runDate}` : "No digest yet — run the radar to populate."}
@@ -160,7 +160,7 @@ export default async function Home() {
                   <span className="tkt-sparkle left-4 top-1" aria-hidden="true">✦</span>
                   <span className="tkt-sparkle right-6 top-4 text-[8px]" aria-hidden="true">✦</span>
                   <span className="tkt-sparkle left-10 top-7 text-[7px]" aria-hidden="true">✧</span>
-                  <div className="text-center"><span className="tkt-outline tkt-hilite tkt-hilite--part font-slab text-[22px] tracking-[0.08em]">TREATS RADAR</span></div>
+                  <div className="text-center"><span className="tkt-outline font-slab text-[22px] tracking-[0.08em]">TREATS RADAR</span></div>
                   <div className="mt-1 text-[10px] tracking-[0.14em] text-tkt-deep/80">Order for: Jellie</div>
                   <div className="mt-0.5 text-[9.5px] uppercase tracking-[0.18em] text-tkt-faint">
                     Austin, Texas · {prettyDate} · order #{orderNo}

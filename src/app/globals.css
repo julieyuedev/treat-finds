@@ -242,13 +242,14 @@ html {
     padding: 14px 0;
     border-left: 2px dashed #d67d8e;
   }
-  /* Barcode-style glow: no ring outline, the custard bar itself deepens
-     and softly halos. */
-  .tkt-stub .tkt-hilite::before {
-    transition: filter 0.15s, background 0.15s;
+  /* Hover affordance for the stub, which flips the ticket. The custard bar
+     used to deepen; now the outline warms and haloes instead. */
+  .tkt-stub .tkt-count {
+    transition: border-color 0.15s, background 0.15s, filter 0.15s;
   }
-  .tkt-stub:hover .tkt-hilite::before {
-    background: rgba(255, 195, 45, 0.55);
+  .tkt-stub:hover .tkt-count {
+    border-color: #e34a6f;
+    background: rgba(227, 74, 111, 0.08);
     filter: drop-shadow(0 0 3px rgba(227, 74, 111, 0.22));
   }
   .tkt-sign {
@@ -303,6 +304,15 @@ html {
     background: rgba(255, 255, 255, 0.82);
     box-shadow: 0 1px 4px rgba(165, 56, 96, 0.14);
   }
+  /* The run count on the stub, outlined to match the tags. */
+  .tkt-count {
+    display: inline-block;
+    padding: 1px 7px;
+    border: 1.5px solid rgba(227, 74, 111, 0.75);
+    border-radius: 5px;
+    color: #c0335a;
+  }
+
   .tkt-stamp {
     position: absolute;
     top: -12px;

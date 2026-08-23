@@ -24,7 +24,9 @@ export function TicketFlip({ children, back, count }: { children: ReactNode; bac
       }}
     >
       <span className="tkt-vertical text-[9px] uppercase text-tkt-deep">fresh finds ✦</span>
-      <span className="tkt-hilite tkt-outline font-slab text-xl">{count}</span>
+      {/* Outlined, not highlighted: custard was doing three different jobs
+          on one screen, so the count borrows the tags' berry outline. */}
+      <span className="tkt-count font-slab text-xl">{count}</span>
       <span className="tkt-barcode-v block" title="Flip the ticket over" aria-hidden="true">
         <svg viewBox="0 0 20 84" width="20" height="84">
           {[0, 5, 11, 17, 25, 30, 36, 44, 49, 57, 62, 68, 76, 81].map((y, i) => (
