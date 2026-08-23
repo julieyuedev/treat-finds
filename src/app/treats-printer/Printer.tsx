@@ -204,8 +204,9 @@ export function Printer({ picks }: { picks: Pick[] }) {
               <div className="mx-auto mt-2 grid h-10 w-10 place-items-center rounded-full bg-custard/60">
                 <TreatIcon kind={current.icon} className="h-7 w-7" />
               </div>
+              {/* No source line: the slip is meant to read as a thing a
+                  machine printed, and the printer does not cite. */}
               <p className="mt-1.5 text-center font-slab text-[14px] leading-tight text-tkt-deep">{current.name}</p>
-              <p className="mt-1.5 text-center text-[9px] uppercase tracking-[0.16em] text-tkt-faint">{current.source}</p>
               <div
                 className="mx-auto mb-0 mt-2.5 h-6 w-28 opacity-80"
                 style={{

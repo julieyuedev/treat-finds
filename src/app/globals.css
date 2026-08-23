@@ -636,13 +636,13 @@ html {
      about. */
   .prt-think {
     position: absolute;
-    top: -26px;
+    top: -32px;
     /* Anchored past Phil's right edge rather than centred on the machine.
        He sits at 36% and is 48px wide on a 320px shell, so he ends around
        51%; centring the bubble on the machine dropped it and its tail
        straight onto his face. Left-anchored so both strings grow rightward,
        away from him, instead of spreading over him. */
-    left: 52%;
+    left: 51%;
     z-index: 6;
     padding: 4px 10px;
     border: 1.5px solid #e6b53a;
@@ -675,10 +675,10 @@ html {
     height: 6px;
   }
   .prt-think::after {
-    bottom: -13px;
-    left: -2px;
-    width: 4px;
-    height: 4px;
+    bottom: -14px;
+    left: -3px;
+    width: 5px;
+    height: 5px;
   }
 
   .prt-bubble {
