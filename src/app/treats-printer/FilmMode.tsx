@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 /**
  * Film mode. Double-tapping the header strips the page down to the machine
- * on its cloth: no title, no back link, no work-in-progress stamp. The
+ * on its cloth: no title, no back link. The
  * choice sticks in localStorage so a shoot survives reloads, and a small
  * invisible hotspot in the top-left corner brings the chrome back.
  *
