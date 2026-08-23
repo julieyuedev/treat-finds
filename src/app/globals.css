@@ -635,7 +635,9 @@ html {
      about. */
   .prt-think {
     position: absolute;
-    top: -32px;
+    /* High enough that the whole set, trailing dots included, floats on
+       the cloth instead of resting on the machine's top plate. */
+    top: -42px;
     /* Anchored past Phil's right edge rather than centred on the machine.
        He sits at 36% and is 48px wide on a 320px shell, so he ends around
        51%; centring the bubble on the machine dropped it and its tail
