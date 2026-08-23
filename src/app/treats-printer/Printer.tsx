@@ -84,12 +84,12 @@ export function Printer({ picks }: { picks: Pick[] }) {
             nothing advertises it. Decorative to assistive tech; the easter
             egg is visual-only by design. */}
         <svg className="prt-flan" viewBox="0 0 48 44" aria-hidden="true" onClick={() => setCalmed(true)}>
+          {/* The caramel puddle goes unstroked: an outline made it read as a
+              second solid object under Phil rather than sauce he is sitting
+              in. Every other part of him keeps its line. */}
           <path
             d="M7 36 q-4 -4 3 -6 q0 -3 7 -3 h14 q8 0 9 3 q7 2 4 6 q2 4 -7 5 q-6 1 -13 1 q-8 0 -13 -1 q-7 -1 -4 -5 z"
             fill="#f2a93b"
-            stroke="#4a1230"
-            strokeWidth="1.5"
-            strokeLinejoin="round"
           />
           <path
             d="M11 33 q0 -22 13 -22 q13 0 13 22 q-4 3.5 -13 3.5 q-9 0 -13 -3.5 z"
