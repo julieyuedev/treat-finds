@@ -3,10 +3,10 @@
 import { useEffect, useState } from "react";
 
 /**
- * The "fresh finds" rubber stamp, dismissible. Clicking anywhere on it (or
- * the X badge) hides it; the choice is remembered per run date, so a new
- * digest brings a fresh stamp back. Hover glow on desktop signals it's
- * clickable; the X covers touch, where there is no hover.
+ * The "fresh finds" rubber stamp, dismissible. Clicking anywhere on it hides
+ * it; the choice is remembered per run date, so a new digest brings a fresh
+ * stamp back. No X badge: the whole sticker is the hit target, and the badge
+ * was clutter on a thing that is meant to look taped on.
  */
 export function DismissableStamp({ label, storageKey }: { label: string; storageKey: string }) {
   const [hidden, setHidden] = useState(false);
@@ -25,7 +25,6 @@ export function DismissableStamp({ label, storageKey }: { label: string; storage
   return (
     <button type="button" className="tkt-stamp" onClick={dismiss} title="Hide stamp" aria-label={`${label}, hide stamp`}>
       {label}
-      <span className="tkt-stamp-x" aria-hidden="true" />
     </button>
   );
 }
