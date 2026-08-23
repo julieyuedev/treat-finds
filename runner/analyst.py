@@ -134,6 +134,16 @@ _DIGEST_TOOL = {
                     "properties": {
                         "name": {"type": "string"},
                         "slot": {"type": "string", "enum": ["skill", "mindset", "lifestyle", "passions"]},
+                        "house_pick": {
+                            "type": "boolean",
+                            "description": (
+                                "True on exactly ONE candidate per ticket: the find chosen "
+                                "purely because it is interesting, with global legibility, "
+                                "venue type and traction all switched off. Everything else on "
+                                "the ticket is judged normally. Never mark more than one, and "
+                                "never mark a national chain or grocery item."
+                            ),
+                        },
                         "lane": {
                             "type": "string",
                             "enum": ["aisle", "nearby", "domain", "downtown", "wildcard"],
@@ -456,6 +466,26 @@ def build_digest(
                 "packaged CPG products are PREFERRED, because any viewer anywhere can act on them. "
                 "Wide availability is the point. Never penalize an item for being corporate, "
                 "mass-market, big-box, or packaged.\n\n"
+                "THE HOUSE PICK - ONE RESERVED SLOT (added 2026-08-23, hard rule): exactly one "
+                "candidate per ticket is chosen on interest alone, marked house_pick true. For "
+                "that one slot, three of the rules below are SWITCHED OFF: global legibility, "
+                "venue type preference, and demonstrated traction. It does not matter whether "
+                "anyone outside Austin has heard of it, whether the venue is one person with a "
+                "stall, or whether the post has forty likes.\n"
+                "Why this exists: legibility, venue type and traction all point at the same "
+                "kind of thing, a nationally available packaged novelty from a chain. Three "
+                "signals pushing one way meant a genuinely interesting local find lost every "
+                "time, and the tickets became lists of chip flavours. This slot is not a "
+                "consolation prize; it is the find only this machine would ever have made, "
+                "which is the whole reason the machine exists.\n"
+                "What earns it: a thing made by someone specific, a technique worth watching, "
+                "an odd combination nobody is copying, a stall that appears one morning a week, "
+                "something you had to read three posts to understand. What does NOT earn it: a "
+                "national chain item, a grocery product, or a well-executed ordinary thing from "
+                "a small shop. Small and competent is not interesting; small and strange is.\n"
+                "The weirdness floor still applies to it, and so does everything about voice, "
+                "edibility and alcohol. Mark exactly one, or none if the pool genuinely has "
+                "nothing that qualifies. Say in `why` what made it worth the slot.\n\n"
                 "DEMONSTRATED TRACTION (added 2026-08-23, ranking signal): every observed item "
                 "now carries source_likes, the real like count on the post it came from, and "
                 "times_seen plus consensus across feeds. Weight these. Weirdness is a guess "
@@ -530,7 +560,8 @@ def build_digest(
                 "a spreadsheet, and repetition reads as having nothing new. When a strong item "
                 "collides with a covered theme, say so in `why` and rank a different item first. "
                 "An empty RECENTLY POSTED list means no data, not permission to repeat.\n\n"
-                "VENUE TYPE PREFERENCE (added 2026-08-10): rank items from national chains, "
+                "VENUE TYPE PREFERENCE (added 2026-08-10, does NOT apply to the house pick): "
+                "rank items from national chains, "
                 "big-box retail, and grocery ABOVE items from single-location independent sellers, "
                 "home bakers, pop-ups, and farmers-market vendors. The reason is availability: a "
                 "viewer anywhere can act on a chain or grocery item, and it needs no special trip. "

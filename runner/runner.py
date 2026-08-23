@@ -398,9 +398,14 @@ def main() -> int:
                     # venue within a single answer, but the second pass is a
                     # separate answer, so appending it reintroduced duplicates:
                     # a ticket shipped with Beard Papa's twice this way.
-                    digest["candidates"] = analyst._one_per_venue(
-                        digest["candidates"] + new
-                    )[:12]
+                    merged = analyst._one_per_venue(digest["candidates"] + new)
+                    # Keep the house pick even if it sorted past the cutoff.
+                    head = merged[:12]
+                    if not any(c.get("house_pick") for c in head):
+                        keeper = next((c for c in merged if c.get("house_pick")), None)
+                        if keeper:
+                            head = head[:11] + [keeper]
+                    digest["candidates"] = head
                     print(f"  second pass added {len(new)} candidate(s)")
                 else:
                     print("  second pass found nothing that clears the bar")
@@ -416,6 +421,12 @@ def main() -> int:
         aisle_seen = 0
         capped, cut_for_lane = [], []
         for c in digest["candidates"]:
+            # The house pick is the one find chosen on interest alone. It is
+            # never a grocery item by definition, but guard it anyway: losing it
+            # to a lane cap would defeat the point of reserving it.
+            if c.get("house_pick"):
+                capped.append(c)
+                continue
             if c.get("lane") == "aisle":
                 aisle_seen += 1
                 if aisle_seen > AISLE_CAP:

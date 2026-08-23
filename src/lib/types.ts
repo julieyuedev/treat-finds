@@ -26,6 +26,9 @@ export type Candidate = {
   // How far Julie has to travel for this find. Drives the ticket's grouping,
   // with wildcard leading because it is the only lane a stranger can read.
   lane?: "aisle" | "nearby" | "domain" | "downtown" | "wildcard";
+  // The one find chosen on interest alone, with legibility, venue type and
+  // traction switched off. At most one per ticket.
+  house_pick?: boolean;
 };
 
 export type ConsensusCluster = {
