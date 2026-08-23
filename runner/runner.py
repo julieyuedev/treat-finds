@@ -245,10 +245,10 @@ def main() -> int:
                                 "is_new": False,
                                 "times_seen": it.get("times_seen"),
                                 "emphasis": it.get("emphasis", 0),
-                                "source_likes": 0,
-                            # Real engagement on the post this came from, so the
-                            # ranker has evidence rather than only its own instinct.
-                            "source_likes": it.get("source_likes", 0),
+                                # Traction is stored per item, so a reused source
+                                # keeps the like count it was first seen with
+                                # rather than reporting zero and being demoted.
+                                "source_likes": it.get("source_likes", 0),
                                 "is_seasonal": it.get("is_seasonal", False),
                                 "seasonal_tag": it.get("seasonal_tag", ""),
                                 "image_url": it.get("image_url", ""),
@@ -292,6 +292,9 @@ def main() -> int:
                             "is_new": r.get("isNew"),
                             "times_seen": r.get("timesSeen"),
                             "emphasis": it.get("emphasis", 0),
+                            # Real engagement on the post this came from, so the
+                            # ranker has evidence rather than only its instinct.
+                            "source_likes": it.get("source_likes", 0),
                             "is_seasonal": it.get("is_seasonal", False),
                             "seasonal_tag": it.get("seasonal_tag", ""),
                             "image_url": it.get("image_url", ""),

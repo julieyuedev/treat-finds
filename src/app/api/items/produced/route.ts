@@ -83,8 +83,16 @@ export async function POST(req: NextRequest) {
     if (score > (best?.score ?? 0)) best = { id: it.id, name: it.name, score };
   }
   if (best && best.score >= 0.34) {
-    await prisma.item.update({ where: { id: best.id }, data: { producedAt: at } });
-    return NextResponse.json({ name, produced, matched: 1, matchedName: best.name, fuzzy: true });
+    // Retire every copy, matching the exact path. The same treat is often
+    // extracted from several feeds, and marking one row would leave the others
+    // live to be proposed again next run.
+    const spread = await prisma.item.updateMany({
+      where: { normalizedName: norm(best.name) },
+      data: { producedAt: at },
+    });
+    return NextResponse.json({
+      name, produced, matched: spread.count, matchedName: best.name, fuzzy: true,
+    });
   }
 
   return NextResponse.json({ error: `no item matching '${name}'`, matched: 0 }, { status: 404 });

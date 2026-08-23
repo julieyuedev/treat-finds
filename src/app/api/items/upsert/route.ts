@@ -12,6 +12,7 @@ type InItem = {
   image_url?: string;
   permalink?: string;
   emphasis?: number;
+  source_likes?: number;
   is_seasonal?: boolean;
   seasonal_tag?: string;
 };
@@ -70,6 +71,7 @@ export async function POST(req: NextRequest) {
           imageUrl: it.image_url ?? null,
           permalink: it.permalink ?? null,
           emphasis: it.emphasis ?? 0,
+          sourceLikes: it.source_likes ?? 0,
           isSeasonal: it.is_seasonal ?? false,
           seasonalTag: it.seasonal_tag || null,
           firstSeenAt: now,
@@ -90,6 +92,7 @@ export async function POST(req: NextRequest) {
           imageUrl: it.image_url ?? undefined,
           permalink: it.permalink ?? undefined,
           emphasis: it.emphasis ?? undefined,
+          sourceLikes: it.source_likes ?? undefined,
           isSeasonal: it.is_seasonal ?? undefined,
           seasonalTag: it.seasonal_tag || undefined,
         },
