@@ -58,7 +58,7 @@ export default async function SpinPage() {
       {/* Double-tap this header to strip the page for filming. */}
       <FilmMode>
         <header className="mb-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h1 className="tkt-outline w-fit font-slab text-[21px] leading-[1.11] tracking-[0.05em] sm:text-3xl"><span className="tkt-hilite tkt-hilite--part">WHAT SHOULD I GET</span>?</h1>
+          <h1 className="tkt-outline w-fit font-slab text-[21px] leading-[1.11] tracking-[0.05em] sm:text-3xl">WHAT SHOULD I GET?</h1>
           <Link href="/" className="font-mono text-[11px] uppercase tracking-widest text-tkt-deep/60 underline decoration-dotted hover:text-tkt-deep">
             back to the ticket
           </Link>
