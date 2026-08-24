@@ -95,10 +95,11 @@ export default async function Home() {
     .catch(() => [] as { initials: string }[]);
   const signatures = sigRows.map((r) => r.initials);
 
-  // The stub number counts order tickets, not treats. Julie reset it to 1 on
-  // 2026-08-15's digest (nothing filmed before then), so only tickets from
-  // that date forward count.
-  const orderCount = await prisma.digest.count({ where: { runDate: { gte: new Date("2026-08-15") } } });
+  // The stub number counts order tickets, not treats: it is the run number on
+  // the reel series. Counting digests keeps it moving on its own, one per run,
+  // and the cutoff is set so the count lines up with what has actually been
+  // published. Nudge the date back a digest if the series gets ahead of it.
+  const orderCount = await prisma.digest.count({ where: { runDate: { gte: new Date("2026-08-12") } } });
 
   const runDate = digest?.runDate.toISOString().slice(0, 10) ?? "";
   const orderNo = runDate.replaceAll("-", "");
