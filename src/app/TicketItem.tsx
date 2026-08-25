@@ -77,6 +77,10 @@ export function TicketItem({
   const [eats, setEats] = useState(eatCount);
   const [ate, setAte] = useState(false);
   const [open, setOpen] = useState(false);
+  // null until a cross-off has been attempted. False means the pen mark is
+  // real but the database never heard about it, which on refresh looks like
+  // the mark reverting on its own.
+  const [saved, setSaved] = useState<boolean | null>(null);
 
   // This browser's own marks and vote, restored after hydration. The DB's
   // produced flag (Julie's ground truth) wins over a stale local mark.
@@ -142,31 +146,42 @@ export function TicketItem({
           bottom: Math.max(...lineRects.map((r) => r.top + r.height)),
         };
 
-  // Fire-and-forget by design: visitors get a 401 on produced and their vote
-  // recorded on rate, and neither should interrupt the pen-mark fun. But it
-  // used to swallow every outcome identically, so a 404 from a name the server
-  // could not match looked exactly like a successful write. Two cross-off bugs
-  // hid behind that for a day. A 401 is expected and stays quiet; anything
-  // else says so.
+  // Fire-and-forget by design: a visitor's cross-off is meant to be local pen
+  // play, so a failure must not interrupt it. But silence is not the same as
+  // graceful. This used to swallow every outcome identically, and then muted
+  // 401 specifically as "expected" - which is precisely the case where the
+  // mark does nothing and the page still acts like it worked. Refreshing then
+  // resurrected the old state with no explanation.
+  //
+  // The mark stays either way. It just stops pretending it was saved.
   function post(url: string, body: object) {
-    fetch(url, {
+    return fetch(url, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(body),
     })
       .then((res) => {
-        if (!res.ok && res.status !== 401) {
-          console.warn(`[ticket] ${url} returned ${res.status} for "${name}" - the mark is local only`);
+        if (!res.ok) {
+          console.warn(`[ticket] ${url} returned ${res.status} for "${name}" - this device only`);
         }
+        return res.ok;
       })
-      .catch((e) => console.warn(`[ticket] ${url} failed for "${name}"`, e));
+      .catch((e) => {
+        console.warn(`[ticket] ${url} failed for "${name}"`, e);
+        return false;
+      });
   }
 
   function applyMark(next: Mark) {
     setMark(next);
     window.localStorage.setItem(`tkt-mark-${name}`, next);
-    if (next === "crossed") post("/api/items/produced", { name, produced: true });
-    if (next === "none" && markRef.current === "crossed") post("/api/items/produced", { name, produced: false });
+    // A cross-off is the only mark with a server side to it, so it is the only
+    // one that can quietly fail to save.
+    const crossing = next === "crossed";
+    const clearing = next === "none" && markRef.current === "crossed";
+    if (crossing || clearing) {
+      post("/api/items/produced", { name, produced: crossing }).then((ok) => setSaved(ok));
+    }
     markRef.current = next;
   }
 
@@ -279,7 +294,17 @@ export function TicketItem({
       {/* The source used to sit here. On a ticket of eight it was eight more
           lines of small caps competing with the treat names, so it moved to
           the note card where there is room to name it and link it. */}
-      <div className="mt-1 flex items-center justify-end">
+      <div className="mt-1 flex items-center justify-between gap-2">
+        {/* Only ever appears after a cross-off that did not save. Without it
+            the mark looks applied, the page looks fine, and the old state
+            comes back on refresh with nothing to explain why. */}
+        {saved === false ? (
+          <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-berry/70">
+            this device only
+          </span>
+        ) : (
+          <span />
+        )}
         <button
           onClick={() => setOpen(true)}
           aria-expanded={open}
