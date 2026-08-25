@@ -20,6 +20,10 @@ const TAG_STYLE: Record<TicketTag, string> = {
 
 type Mark = "none" | "circled" | "crossed";
 
+// How close two taps have to be to count as one gesture. Used both for
+// detecting a double tap and for ignoring its trailing half.
+const DOUBLE_TAP_MS = 280;
+
 /**
  * One line item on the counter ticket, interactive for everyone.
  *
@@ -61,6 +65,9 @@ export function TicketItem({
   // Mirror of mark for the tap-timing logic (state is stale inside timers).
   const markRef = useRef<Mark>(produced ? "crossed" : "none");
   const tapTimer = useRef<number | null>(null);
+  // When a cross-out was last cleared, so the second tap of an undo gesture
+  // does not get read as the start of a new one.
+  const clearedAt = useRef(0);
   // Real geometry of the rendered title, measured with the Range API so pen
   // marks fit the text exactly: one strike per wrapped line, one circle
   // around the whole block. Remeasured on resize.
@@ -135,14 +142,24 @@ export function TicketItem({
           bottom: Math.max(...lineRects.map((r) => r.top + r.height)),
         };
 
-  // Fire-and-forget: visitors get a 401 on produced (by design) and their
-  // vote recorded on rate; neither should interrupt the pen-mark fun.
+  // Fire-and-forget by design: visitors get a 401 on produced and their vote
+  // recorded on rate, and neither should interrupt the pen-mark fun. But it
+  // used to swallow every outcome identically, so a 404 from a name the server
+  // could not match looked exactly like a successful write. Two cross-off bugs
+  // hid behind that for a day. A 401 is expected and stays quiet; anything
+  // else says so.
   function post(url: string, body: object) {
     fetch(url, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(body),
-    }).catch(() => {});
+    })
+      .then((res) => {
+        if (!res.ok && res.status !== 401) {
+          console.warn(`[ticket] ${url} returned ${res.status} for "${name}" - the mark is local only`);
+        }
+      })
+      .catch((e) => console.warn(`[ticket] ${url} failed for "${name}"`, e));
   }
 
   function applyMark(next: Mark) {
@@ -164,8 +181,15 @@ export function TicketItem({
         tapTimer.current = null;
       }
       applyMark("none");
+      // Crossing takes two taps, so undoing it gets double-tapped out of habit.
+      // Without this guard the second tap started the circle timer and 280ms
+      // later drew a circle, which reads as "still marked" and persisted. The
+      // item looked like it refused to uncross.
+      clearedAt.current = Date.now();
       return;
     }
+    // Second half of a double tap aimed at undoing a cross-out. Swallow it.
+    if (Date.now() - clearedAt.current < DOUBLE_TAP_MS) return;
     if (tapTimer.current) {
       window.clearTimeout(tapTimer.current);
       tapTimer.current = null;
@@ -175,7 +199,7 @@ export function TicketItem({
     tapTimer.current = window.setTimeout(() => {
       tapTimer.current = null;
       applyMark(current === "circled" ? "none" : "circled");
-    }, 280);
+    }, DOUBLE_TAP_MS);
   }
 
   function rate(next: number | null) {

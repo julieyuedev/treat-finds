@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { resolveProduced } from "@/lib/treatName";
 import type { Candidate, ConsensusCluster, DigestStats } from "@/lib/types";
 import { TicketItem, type TicketTag } from "./TicketItem";
 import { DismissableStamp } from "./DismissableStamp";
@@ -59,14 +60,14 @@ export default async function Home() {
   // Which candidates Julie has already filmed, and how she rated past
   // suggestions. Matched on normalized name — candidates carry display names.
   const norm = (s: string) => s.toLowerCase().split(/\s+/).filter(Boolean).join(" ");
-  const producedNames = new Set(
-    (
-      await prisma.item.findMany({
-        where: { NOT: { producedAt: null } },
-        select: { normalizedName: true },
-      })
-    ).map((i) => i.normalizedName),
-  );
+  // Same shared matcher the printer and the write path use. This drives each
+  // row's initial crossed state, so a mismatch here shows a treat as unmarked
+  // that the database considers filmed.
+  const producedRows = await prisma.item.findMany({
+    where: { NOT: { producedAt: null } },
+    select: { name: true, normalizedName: true },
+  });
+  const producedNames = resolveProduced(candidates.map((c) => c.name), producedRows);
   const ratings = new Map(
     (
       await prisma.item.findMany({
@@ -181,7 +182,9 @@ export default async function Home() {
                       why={c.why}
                       quote={c.quote}
                       permalink={c.permalink || undefined}
-                      produced={producedNames.has(norm(c.name))}
+                      // Display name, not normalized: resolveProduced already
+                      // did the normalizing and the fuzzy resolution.
+                      produced={producedNames.has(c.name)}
                       lameness={ratings.get(norm(c.name)) ?? null}
                       eatCount={eatCounts.get(norm(c.name)) ?? 0}
                     />

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { resolveProduced } from "@/lib/treatName";
 import type { Candidate } from "@/lib/types";
 import { FilmMode } from "./FilmMode";
 import { Printer, type Pick } from "./Printer";
@@ -30,19 +31,17 @@ export default async function SpinPage() {
   // the viewer can find and watch get crossed off the same list.
   const digest = await prisma.digest.findFirst({ orderBy: { runDate: "desc" } });
 
-  const norm = (s: string) => s.toLowerCase().split(/\s+/).filter(Boolean).join(" ");
-  const produced = new Set(
-    (
-      await prisma.item.findMany({
-        where: { NOT: { producedAt: null } },
-        select: { normalizedName: true },
-      })
-    ).map((i) => i.normalizedName),
-  );
+  // Resolved through the shared matcher rather than a plain normalized-name
+  // lookup: a cross-off recorded against a fuzzily-matched row would otherwise
+  // never be seen here, and the treat could never leave the printer's pool.
+  const producedRows = await prisma.item.findMany({
+    where: { NOT: { producedAt: null } },
+    select: { name: true, normalizedName: true },
+  });
 
-  const candidates = ((digest?.candidates as unknown as Candidate[]) ?? [])
-    .filter(Boolean)
-    .filter((c) => !produced.has(norm(c.name)));
+  const all = ((digest?.candidates as unknown as Candidate[]) ?? []).filter(Boolean);
+  const produced = resolveProduced(all.map((c) => c.name), producedRows);
+  const candidates = all.filter((c) => !produced.has(c.name));
 
   // Already-filmed items are excluded: the point is deciding what's next.
   const picks: Pick[] = candidates

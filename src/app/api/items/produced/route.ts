@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { bestMatch, norm } from "@/lib/treatName";
 
 export const runtime = "nodejs";
 
@@ -26,8 +27,6 @@ function authorized(req: NextRequest): boolean {
   if (a.length !== b.length) return false;
   return timingSafeEqual(a, b);
 }
-
-const norm = (s: string) => s.toLowerCase().split(/\s+/).filter(Boolean).join(" ");
 
 export async function POST(req: NextRequest) {
   // Google session (set by signing in at /admin) or the bearer secret. These
@@ -71,18 +70,8 @@ export async function POST(req: NextRequest) {
     where: { lastSeenAt: { gte: since } },
     select: { id: true, name: true, normalizedName: true },
   });
-  const wanted = new Set(norm(name).split(" ").filter((w) => w.length > 2));
-  let best: { id: string; name: string; score: number } | null = null;
-  for (const it of recent) {
-    const got = new Set(it.normalizedName.split(" ").filter((w) => w.length > 2));
-    if (wanted.size === 0 || got.size === 0) continue;
-    let shared = 0;
-    for (const w of wanted) if (got.has(w)) shared++;
-    // Jaccard, so a long name cannot win on length alone.
-    const score = shared / (wanted.size + got.size - shared);
-    if (score > (best?.score ?? 0)) best = { id: it.id, name: it.name, score };
-  }
-  if (best && best.score >= 0.34) {
+  const best = bestMatch(name, recent);
+  if (best) {
     // Retire every copy, matching the exact path. The same treat is often
     // extracted from several feeds, and marking one row would leave the others
     // live to be proposed again next run.
