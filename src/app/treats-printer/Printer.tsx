@@ -37,9 +37,12 @@ const GOOD_STAMPS = [
   "a keeper",
   "delicious",
   "a delight",
+  // Longest in the pool at 14 characters. It reads as a verdict rather than a
+  // reaction, which suits an episode where the treat took real time to arrive.
+  "worth the wait",
 ] as const;
 
-export function Printer({ picks, stampOverride }: { picks: Pick[]; stampOverride?: string }) {
+export function Printer({ picks }: { picks: Pick[] }) {
   const [current, setCurrent] = useState<Pick | null>(null);
   const [printing, setPrinting] = useState(false);
   const [run, setRun] = useState(0);
@@ -57,9 +60,7 @@ export function Printer({ picks, stampOverride }: { picks: Pick[]; stampOverride
   // approving state steps to the next one, so a specific word is reachable
   // without re-rolling the treat.
   const [wordIdx, setWordIdx] = useState(0);
-  // An override wins outright: if a shoot asked for one phrase, stepping the
-  // list underneath it would only make the stamp change mid-take.
-  const goodWord = stampOverride || GOOD_STAMPS[wordIdx % GOOD_STAMPS.length];
+  const goodWord = GOOD_STAMPS[wordIdx % GOOD_STAMPS.length];
   const [note, setNote] = useState(false);
   const [calmed, setCalmed] = useState(false);
 
