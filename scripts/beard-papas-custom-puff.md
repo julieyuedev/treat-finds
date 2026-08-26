@@ -1,74 +1,75 @@
 # Beard Papa's — the custom cream puff
 
 **Where:** Beard Papa's
-**Runtime:** ~38s
-**Status:** already happened, shoot the remaining pieces before you eat it
+**Runtime:** ~50s
+**Footage:** already shot. She gave permission for her face on video.
 
 ## What actually happened
 
-The printer picked the Spicy Cheezy Puff. Beard Papa's discontinued it. You were the only person in the store, so the person working made you a custom one.
-
-That is the reel. Everything else is setup.
+The printer picked the Spicy Cheezy Puff. Beard Papa's discontinued it. You were the only person in the store, so the woman working offered to make you a custom one, said it would take seven minutes, and did.
 
 ## The idea
 
-**This stopped being a treat reel the moment someone made you something.**
+**The making is the reel. The puff is not.**
 
-The usual structure puts a product reveal at 12 seconds, and a product reveal is a payoff that ends the video. A gift lands at 30 and does not, because the question is not "what is it" but "why did she do that." That is the whole reason this one can run longer than the others.
+The earlier cut treated the finished puff as the payoff, which was wrong the moment the process footage existed. A finished object is a reveal, and a reveal ends a video. Someone building something for you is a *process*, and process holds, because every second visibly moves toward a thing that has not happened yet.
 
-## Shoot these first
+Seven minutes is the spine. It is a specific number, it quantifies the favour without you having to editorialize about it, and it starts a clock in the middle of the reel that only stops when she hands it over. Say it once and let it hang.
 
-Only these have a clock on them:
-
-- The puff, held up, daylight
-- The box or bag with Beard Papa's branding visible
-- One slow turn so the custom part actually reads
-- The case and the counter, if you are still inside, even shaky
-
-Everything else can be done at home.
+This is also the first episode where the lifestyle turn is fully done: there is a person in it, doing something kind, on purpose.
 
 ## Shot list
 
 | Time | Shot | Audio |
 |---|---|---|
 | 0:00 | Ticket, the printed slip | printer sound, then music in |
-| 0:04 | The store. Door, walking in, the case | **VO 1** |
-| 0:07 | The case. Scanning it. It is not there | **VO 2** |
-| 0:11 | Counter, the interaction, or just the order going in | music |
-| 0:15 | Hold on the counter or the box | **VO 3 — the line the reel is for** |
-| 0:19 | **The reveal.** Slow. Longer than feels comfortable | music, let it sit |
-| 0:26 | Turn it. The detail she added | music |
-| 0:31 | Bite. Cream visible | music |
-| 0:35 | Verdict | **VO 4** |
-| 0:37 | Stamp | — |
+| 0:03 | The store. Door, walking in | **VO 1** |
+| 0:06 | The case. Scanning it. It is not there | **VO 2** |
+| 0:10 | Wide of the empty store, or the counter | **VO 3** |
+| 0:13 | Her, starting. First moment of the build | **VO 4** |
+| 0:17 | Text card: `she said it would take 7 minutes` | music only |
+| 0:20 | **The cream going in.** Closest shot in the reel | music, let it run |
+| 0:28 | Her hands, the filling, the assembly | music |
+| 0:34 | Her face. The moment she finishes it | music |
+| 0:38 | The handoff | music |
+| 0:42 | The puff, held. Slow turn | music |
+| 0:45 | Bite. Cream visible | music |
+| 0:48 | Verdict | **VO 5** |
+| 0:51 | Stamp | — |
 
 ## Voiceover
 
-**VO 1 (~3s)**
+**VO 1 (~2s)**
 > "the printer picked a cheeto cream puff"
 
 **VO 2 (~2s)**
 > "they discontinued it"
 
-**VO 3 — the whole video (~5s)**
-> "i was the only one in there. so she just made me one."
-
-**Say it flat.** Do not sell it, do not add an adjective, do not put a smile in your voice. The fact does all the work and any warmth you add takes some away. This is the line people will screenshot and it only lands if you underplay it.
+**VO 3 (~3s)**
+> "i was the only one in there"
 
 **VO 4 (~3s)**
-Unscripted. Say whether it is good. Short.
+> "so she offered to make me one"
 
-## If you did not film her
+**Say VO 4 completely flat.** No warmth, no smile in the voice. The footage of her actually doing it supplies all the feeling, and any you add on top competes with it. This is the line the reel turns on and it only works underplayed.
 
-The reel still works. Put VO 3 over the puff instead of over the counter and cut the interaction shot entirely. "i was the only one in there so she just made me one" carries fine with no face on screen, and it sidesteps the permission question completely.
+**VO 5 (~3s)**
+Unscripted. Say whether it is good, in one sentence, and then stop.
+
+## The seven minutes
+
+Put it on screen rather than in the voiceover. A text card lands harder for a number, it does not compete with the music under the process shots, and it lets the build run without narration.
+
+If you would rather say it, put it at 0:17 and then go silent through the whole build. **Do not narrate the process.** It is the one stretch of this reel that needs nothing from you.
 
 ## Notes
 
-- **Ask her before posting** if you filmed her or her hands, and tag the shop either way. A one-off someone made you is a favour, and crediting it is both the decent thing and the reason they will want you back.
-- **The reveal needs the longest hold in the reel.** Six seconds. It is the only shot that has to be understood rather than felt.
+- **The cream shot is the best footage you have this week.** Give it the longest single hold in the reel and do not cut inside it.
+- **Do not speed-ramp the build.** The whole point is that it took real time and she spent it on you. Compressing it into a snappy montage throws away the thing that makes the reel work.
+- **Tag the shop.** Her face is in it with permission, so credit is both the decent move and the reason they will want you back. Ask if she wants to be tagged herself rather than assuming.
 - **The ticket says Spicy Cheezy Puff**, which no longer exists. If you film the printer segment, let the mismatch be the story rather than fixing it first.
-- **Stamp:** `a keeper`. It reads as *I am keeping this*, which is what the reel is actually about. `so cute` just repeats what the footage already shows.
+- **Stamp:** `a keeper`. It reads as *I am keeping this*, which is what the reel is actually about.
 
 ## Caption seed
 
-The printer sent me for something that has not existed in months. I was the only person in the store. She made me one anyway.
+The printer sent me for something that has not existed in months. I was the only person in the store. She said it would take seven minutes and made me one anyway.

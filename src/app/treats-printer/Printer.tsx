@@ -52,8 +52,12 @@ export function Printer({ picks }: { picks: Pick[] }) {
   const lastPicks = useRef<[string | null, string | null]>([null, null]);
   // Which approving word this printed treat gets. Drawn once when it prints
   // rather than on each tap, so the stamp cannot change halfway through a take.
-  const [goodWord, setGoodWord] = useState<string>(GOOD_STAMPS[0]);
-  const lastGood = useRef<string | null>(null);
+  // Which approving word is on the stamp, held as an index so tapping can
+  // walk the list. A fresh print draws at random; cycling back around to the
+  // approving state steps to the next one, so a specific word is reachable
+  // without re-rolling the treat.
+  const [wordIdx, setWordIdx] = useState(0);
+  const goodWord = GOOD_STAMPS[wordIdx % GOOD_STAMPS.length];
   const [note, setNote] = useState(false);
   const [calmed, setCalmed] = useState(false);
 
@@ -84,16 +88,31 @@ export function Printer({ picks }: { picks: Pick[] }) {
     lastPicks.current = [chosen.name, a ?? null];
     // Never the same approving word twice running; on eleven words a repeat is
     // rare but it is exactly the kind of thing that reads as broken on camera.
-    const words = GOOD_STAMPS.filter((w) => w !== lastGood.current);
-    const word = words[Math.floor(Math.random() * words.length)];
-    lastGood.current = word;
-    setGoodWord(word);
+    setWordIdx((prev) => {
+      const options = GOOD_STAMPS.map((_, i) => i).filter((i) => i !== prev % GOOD_STAMPS.length);
+      return options[Math.floor(Math.random() * options.length)];
+    });
     setCurrent(chosen);
     setRun((n) => n + 1);
     setCalmed(false);
     setVerdict(0);
     setPrinting(true);
     window.setTimeout(() => setPrinting(false), 880);
+  }
+
+  // none -> approving -> not worth it -> none. Landing on approving steps to
+  // the next word, so tapping around the cycle walks the whole list rather
+  // than showing whatever the print happened to draw. The word holds steady
+  // while the stamp is sitting on screen; it only moves on a deliberate tap.
+  function cycleVerdict() {
+    // Both updates are issued from the handler rather than nesting one inside
+    // the other's updater. A state setter called from inside an updater is a
+    // side effect in a function React expects to be pure, and it double-fired
+    // under StrictMode: the word advanced two places per tap and half the list
+    // was unreachable.
+    const next = (verdict + 1) % 3;
+    setVerdict(next);
+    if (next === 1) setWordIdx((i) => (i + 1) % GOOD_STAMPS.length);
   }
 
   if (picks.length === 0) {
@@ -225,8 +244,8 @@ export function Printer({ picks }: { picks: Pick[] }) {
             <div className="prt-curl">
             <div
               className="prt-receipt font-mono"
-              onClick={() => setVerdict((v) => (v + 1) % 3)}
-              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setVerdict((v) => (v + 1) % 3); }}
+              onClick={cycleVerdict}
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") cycleVerdict(); }}
               role="button"
               tabIndex={0}
               title={[goodWord, "Not worth it", "Clear the stamp"][verdict]}
