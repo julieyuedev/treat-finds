@@ -25,7 +25,16 @@ function artFor(name: string, hook: string): TreatKind {
   return "swirl";
 }
 
-export default async function SpinPage() {
+// Longest phrase the stamp holds on one line at its smallest rendered size.
+// "not worth it" is 12 and was the previous widest; this leaves headroom
+// without letting a pasted sentence blow the receipt open.
+const MAX_STAMP = 24;
+
+export default async function SpinPage({
+  searchParams,
+}: {
+  searchParams?: { stamp?: string };
+}) {
   // Series logic (2026-08-15): the printer picks ONLY from the current
   // order ticket, minus what's been served. Every episode's pick is a line
   // the viewer can find and watch get crossed off the same list.
@@ -44,6 +53,13 @@ export default async function SpinPage() {
   const candidates = all.filter((c) => !produced.has(c.name));
 
   // Already-filmed items are excluded: the point is deciding what's next.
+  // Filming override: /treats-printer?stamp=worth+the+wait puts one phrase on
+  // the stamp for a shoot. Some episodes earn a verdict the generic pool
+  // cannot say, and hardcoding an episode's words into the app would leave
+  // them there forever. Nothing here reaches a visitor who does not pass the
+  // param, and the rotation is untouched without it.
+  const stampOverride = (searchParams?.stamp ?? "").trim().slice(0, MAX_STAMP).toLowerCase() || undefined;
+
   const picks: Pick[] = candidates
     .map((c) => ({
       name: c.name,
@@ -67,7 +83,7 @@ export default async function SpinPage() {
           screens it sits under the header as usual. */}
       <div className="flex flex-1 items-center pb-10 sm:pb-0">
         <div className="tkt-stage tkt-stage--table w-full">
-          <Printer picks={picks} />
+          <Printer picks={picks} stampOverride={stampOverride} />
         </div>
       </div>
     </main>

@@ -39,7 +39,7 @@ const GOOD_STAMPS = [
   "a delight",
 ] as const;
 
-export function Printer({ picks }: { picks: Pick[] }) {
+export function Printer({ picks, stampOverride }: { picks: Pick[]; stampOverride?: string }) {
   const [current, setCurrent] = useState<Pick | null>(null);
   const [printing, setPrinting] = useState(false);
   const [run, setRun] = useState(0);
@@ -57,7 +57,9 @@ export function Printer({ picks }: { picks: Pick[] }) {
   // approving state steps to the next one, so a specific word is reachable
   // without re-rolling the treat.
   const [wordIdx, setWordIdx] = useState(0);
-  const goodWord = GOOD_STAMPS[wordIdx % GOOD_STAMPS.length];
+  // An override wins outright: if a shoot asked for one phrase, stepping the
+  // list underneath it would only make the stamp change mid-take.
+  const goodWord = stampOverride || GOOD_STAMPS[wordIdx % GOOD_STAMPS.length];
   const [note, setNote] = useState(false);
   const [calmed, setCalmed] = useState(false);
 
