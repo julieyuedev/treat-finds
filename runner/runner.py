@@ -72,19 +72,33 @@ def get_sources() -> list[dict]:
     return res.json().get("sources", [])
 
 
-def get_produced() -> list[dict]:
-    """Items Julie actually filmed in the last 30 days, with their venue.
+def get_produced() -> tuple[list[dict], list[str] | None]:
+    """Recently filmed items, and the venues the app says are on cooldown.
 
-    Feeds the venue cooldown (non-grocery venues she just visited) and gives the
-    theme-fatigue rule an exact signal alongside her Instagram captions.
+    Returns (produced, benched). `produced` feeds theme fatigue; `benched` is
+    the cooldown list. The app computes the cooldown rather than the runner
+    re-deriving it: the window used to live in the API while the exemption rule
+    lived here, so changing either one silently disagreed with the other.
+
+    `benched` is None only when the app answered without one, which means an
+    older deploy; the caller then derives it locally from `produced`.
+
+    A failed request is a different case and must not be confused with it. With
+    no data at all the local derivation yields an empty list, which silently
+    means no cooldown and sends her back to a venue she filmed last week. The
+    lookup raises instead, so the run stops rather than shipping a ticket built
+    on a rule that did not apply.
     """
     try:
         res = requests.get(f"{APP_URL}/api/sources", headers=_HDRS, timeout=30)
         res.raise_for_status()
-        return res.json().get("produced", [])
+        body = res.json()
+        rows = body.get("benched")
+        benched = None if rows is None else [b["venue"] for b in rows if b.get("venue")]
+        return body.get("produced", []), benched
     except Exception as e:  # noqa: BLE001
-        print(f"  produced-items lookup failed — {e}", file=sys.stderr)
-        return []
+        print(f"  produced-items lookup FAILED, refusing to run without a cooldown — {e}", file=sys.stderr)
+        raise
 
 
 def ig_media_to_text(media: list[dict]) -> str:
@@ -495,15 +509,19 @@ def main() -> int:
         else:
             print("  theme fatigue: no content token set — skipping", file=sys.stderr)
 
-        # Items Julie checked off as filmed. Venues flagged cooldownExempt stay
-        # eligible: grocery and big-box because stock rotates, plus large chains
-        # like 85°C that carry a wide menu and are close enough to revisit.
-        produced = get_produced()
-        recent_venues = sorted(
-            {p["venue"] for p in produced if not p.get("cooldownExempt") and p.get("venue")}
-        )
+        # Venues she filmed at recently, benched so the ticket sends her somewhere
+        # new. Sources flagged cooldownExempt stay eligible: grocery and big-box
+        # because stock rotates, plus large chains like 85C that carry a wide menu
+        # and are close enough to revisit. The app decides; see get_produced.
+        produced, benched = get_produced()
+        if benched is None:
+            recent_venues = sorted(
+                {p["venue"] for p in produced if not p.get("cooldownExempt") and p.get("venue")}
+            )
+        else:
+            recent_venues = sorted(set(benched))
         if produced:
-            print(f"  produced: {len(produced)} item(s) filmed in 30d; {len(recent_venues)} venue(s) on cooldown")
+            print(f"  produced: {len(produced)} item(s) filmed recently; {len(recent_venues)} venue(s) on cooldown")
             recent_posts = [f"MADE: {p['name']} ({p['venue']})" for p in produced] + recent_posts
 
         rated = []

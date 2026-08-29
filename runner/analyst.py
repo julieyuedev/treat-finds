@@ -483,7 +483,7 @@ def build_digest(
     `aggregated` items carry: name, source, kind, slot, category, is_new,
     times_seen, emphasis, is_seasonal, seasonal_tag, image_url, permalink.
 
-    `recent_venues` are source names Julie has filmed at in the last 30 days;
+    `recent_venues` are source names on cooldown, as computed by the app;
     the store-rotation rule drops candidates from those venues (grocery and
     big-box retail excepted). Pass an empty list to disable the cooldown.
     """
@@ -650,8 +650,8 @@ def build_digest(
                 "reader wants options that send her to different places. Pick the single "
                 "strongest item per venue and spend the other slots elsewhere. This is enforced "
                 "after you answer, so a duplicate venue costs a slot rather than gaining one.\n\n"
-                "STORE ROTATION (added 2026-08-10, hard rule): do NOT feature the same venue twice "
-                "within 30 days. Venues featured recently are listed in RECENTLY FEATURED below; "
+                "STORE ROTATION (added 2026-08-10, hard rule): do NOT feature a venue that is "
+                "already on cooldown. Venues featured recently are listed in RECENTLY FEATURED below; "
                 "drop any candidate from those venues and pick a different one, even when the item "
                 "itself is strong. A feed that returns to the same bakery every other week reads as "
                 "a small operation with nothing new to show. Venues NOT listed in RECENTLY FEATURED "
@@ -758,7 +758,7 @@ def build_digest(
     )
     user = (
         f"LEADING SEASONAL KEYWORDS (lead the curve): {', '.join(seasonal_keywords) or 'none'}\n\n"
-        f"RECENTLY FEATURED (30-day cooldown, grocery/big-box exempt): "
+        f"RECENTLY FEATURED (on cooldown, grocery/big-box exempt): "
         f"{', '.join(recent) if recent else 'none on record'}\n\n"
         f"RECENTLY POSTED - themes to avoid repeating (last 30 days):\n{posted_block}\n\n"
         f"{rated_block}\n\n"

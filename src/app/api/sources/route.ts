@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkRunnerAuth, unauthorized } from "@/lib/runnerAuth";
+import { benchedVenues, producedSince } from "@/lib/cooldown";
 
 export const runtime = "nodejs";
 
@@ -13,10 +14,12 @@ export async function GET(req: NextRequest) {
     select: { id: true, slug: true, name: true, type: true, ref: true, url: true, slot: true, kind: true, area: true, lane: true, contentHash: true },
     orderBy: { slug: "asc" },
   });
-  // Items Julie actually filmed in the last 30 days, with the venue they came
-  // from. This is what populates the venue-cooldown and theme-fatigue rules;
-  // before producedAt existed both ran on empty lists and did nothing.
-  const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+  // Items Julie actually filmed inside the cooldown window, with the venue they
+  // came from. This is what populates the venue-cooldown and theme-fatigue
+  // rules; before producedAt existed both ran on empty lists and did nothing.
+  // The wider of the two windows. benchedVenues narrows this to the cooldown
+  // itself, so theme fatigue keeps its full history either way.
+  const since = producedSince();
   const producedItems = await prisma.item.findMany({
     where: { producedAt: { gte: since } },
     select: {
@@ -53,5 +56,16 @@ export async function GET(req: NextRequest) {
     // Setting table missing — treat as not paused.
   }
 
-  return NextResponse.json({ sources, produced, rated: ratedItems, schedulePaused });
+  // Venues the runner must not propose this cycle. Computed here rather than
+  // in the runner so the window and the exemption rule have one definition, and
+  // so Backstage can show the same list the ticket is actually built from.
+  const benched = benchedVenues(
+    producedItems.map((i) => ({
+      venue: i.source.name,
+      producedAt: i.producedAt,
+      cooldownExempt: i.source.cooldownExempt,
+    })),
+  );
+
+  return NextResponse.json({ sources, produced, benched, rated: ratedItems, schedulePaused });
 }

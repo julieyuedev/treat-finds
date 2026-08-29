@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { COOLDOWN_DAYS } from "@/lib/cooldown";
+
 export type SourceRow = {
   slug: string;
   name: string;
@@ -12,6 +14,21 @@ export type SourceRow = {
   cooldownExempt: boolean;
 };
 
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+
+/** "sep 22", which is all the precision a month-long bench needs.
+ *
+ * Formatted from UTC parts rather than toLocaleDateString. This component is
+ * server-rendered as well as hydrated, so a local-timezone format made Vercel
+ * (UTC) and a browser at UTC-5 disagree about the day for anything filmed
+ * between midnight and 5am UTC, which is most evening filming, and React
+ * flagged it as a hydration mismatch.
+ */
+function shortDate(d: string | Date): string {
+  const date = new Date(d);
+  return `${MONTHS[date.getUTCMonth()]} ${date.getUTCDate()}`;
+}
+
 const KIND_LABEL: Record<string, string> = {
   grocery: "Grocery & big-box",
   aggregator: "Viral-finds accounts",
@@ -21,8 +38,22 @@ const KIND_LABEL: Record<string, string> = {
 
 // Auth rides on the Google session cookie - this page only renders when
 // signed in, so there's no secret to manage client-side anymore.
-export function SourceToggles({ sources }: { sources: SourceRow[] }) {
+/** Source name -> ISO date it comes off cooldown. Serialized, so dates arrive
+ *  as strings across the server component boundary. */
+export type BenchedMap = Record<string, string | Date>;
+
+export function SourceToggles({
+  sources,
+  benched = {},
+}: {
+  sources: SourceRow[];
+  benched?: BenchedMap;
+}) {
   const [rows, setRows] = useState(sources);
+  // Local copy so exempting a source clears its badge immediately. The prop is
+  // a server snapshot; without this the badge sat there after a successful
+  // toggle and there was no way to tell the exemption had taken.
+  const [benchedRows, setBenchedRows] = useState(benched);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   // Collapsed per kind - 43 sources in one column buried the toggles.
@@ -33,6 +64,16 @@ export function SourceToggles({ sources }: { sources: SourceRow[] }) {
     setError(null);
     // Optimistic: flip immediately, roll back if the server disagrees.
     setRows((r) => r.map((s) => (s.slug === slug ? { ...s, [field]: next } : s)));
+    // Exempting a source takes it off the bench right away, so drop the badge
+    // with the same optimism. Captured for the rollback below.
+    const name = rows.find((s) => s.slug === slug)?.name;
+    const wasBenched = name ? benchedRows[name] : undefined;
+    if (field === "cooldownExempt" && next && name) {
+      setBenchedRows((b) => {
+        const { [name]: _dropped, ...rest } = b;
+        return rest;
+      });
+    }
     try {
       const res = await fetch("/api/sources/toggle", {
         method: "POST",
@@ -41,11 +82,13 @@ export function SourceToggles({ sources }: { sources: SourceRow[] }) {
       });
       if (!res.ok) {
         setRows((r) => r.map((s) => (s.slug === slug ? { ...s, [field]: !next } : s)));
+        if (name && wasBenched) setBenchedRows((b) => ({ ...b, [name]: wasBenched }));
         const msg = await res.json().catch(() => ({}));
         setError(res.status === 401 ? "Session expired. Sign in again." : msg.error || `Failed (${res.status})`);
       }
     } catch {
       setRows((r) => r.map((s) => (s.slug === slug ? { ...s, [field]: !next } : s)));
+      if (name && wasBenched) setBenchedRows((b) => ({ ...b, [name]: wasBenched }));
       setError("Network error.");
     } finally {
       setBusy(null);
@@ -92,6 +135,12 @@ export function SourceToggles({ sources }: { sources: SourceRow[] }) {
                   <p className="truncate font-mono text-[10px] text-tkt-faint">
                     @{s.ref}
                     {s.area ? ` · ${s.area}` : ""}
+                    {/* Status, not a setting: this venue was filmed recently and
+                        the ranker is currently skipping it. The toggle to the
+                        right is the policy; this is what the policy is doing. */}
+                    {benchedRows[s.name] && (
+                      <span className="text-berry"> · benched until {shortDate(benchedRows[s.name])}</span>
+                    )}
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-1.5">
@@ -101,14 +150,19 @@ export function SourceToggles({ sources }: { sources: SourceRow[] }) {
                     aria-pressed={s.cooldownExempt}
                     title={
                       s.cooldownExempt
-                        ? "Exempt from the 30-day cooldown - can be featured again right away"
-                        : "Benched for 30 days after you film here"
+                        ? "Cooldown off: can be featured again right away"
+                        : `Cooldown on: benched for ${COOLDOWN_DAYS} days after you film here`
                     }
-                    className={`rounded-full px-2 py-1 font-mono text-[9px] uppercase tracking-wide transition disabled:opacity-40 ${
-                      s.cooldownExempt ? "bg-custard/40 text-tkt-deep" : "bg-white text-tkt-faint"
+                    // Both states carry a border. Without one the off state read
+                    // as a disabled label sitting next to the real toggle, so the
+                    // control was invisible and nothing was ever exempted.
+                    className={`shrink-0 rounded-full border px-2 py-1 font-mono text-[9px] uppercase tracking-wide transition disabled:opacity-40 ${
+                      s.cooldownExempt
+                        ? "border-custard bg-custard/40 text-tkt-deep"
+                        : "border-tkt-line bg-white text-tkt-faint hover:border-tkt-deep/40 hover:text-tkt-deep"
                     }`}
                   >
-                    {s.cooldownExempt ? "no cooldown" : "cooldown"}
+                    cooldown {s.cooldownExempt ? "off" : "on"}
                   </button>
                   <button
                     onClick={() => toggle(s.slug, "enabled", !s.enabled)}

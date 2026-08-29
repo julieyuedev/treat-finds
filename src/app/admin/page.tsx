@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { SourceToggles } from "../sources/SourceToggles";
 import { AdminControls } from "./AdminControls";
 import { DismissList, type DismissRow } from "./DismissList";
+import { benchedVenues, cooldownSince } from "@/lib/cooldown";
 
 export const dynamic = "force-dynamic";
 
@@ -37,7 +38,7 @@ export default async function AdminPage() {
     );
   }
 
-  const [sources, discovered, latest, monthDigests, recentItems, voteRows] = await Promise.all([
+  const [sources, discovered, latest, monthDigests, recentItems, producedRecently, voteRows] = await Promise.all([
     prisma.source.findMany({
       where: { discovered: false },
       select: { slug: true, name: true, ref: true, kind: true, area: true, enabled: true, cooldownExempt: true },
@@ -66,11 +67,32 @@ export default async function AdminPage() {
       orderBy: [{ dismissedAt: "asc" }, { lastSeenAt: "desc" }],
       take: 60,
     }),
+    // Everything filmed inside the cooldown window, for the benched badges.
+    prisma.item.findMany({
+      where: { producedAt: { gte: cooldownSince() } },
+      select: {
+        producedAt: true,
+        source: { select: { name: true, cooldownExempt: true } },
+      },
+    }),
     // Raw: VisitorVote lives outside the Prisma schema, like Setting.
     prisma
       .$queryRawUnsafe<{ n: bigint }[]>(`SELECT count(*) AS n FROM "VisitorVote"`)
       .catch(() => [{ n: BigInt(0) }]),
   ]);
+
+  // The same list the runner is handed, so what Backstage shows and what the
+  // ticket is built from cannot disagree. Keyed by source name, because that is
+  // what a produced item records as its venue.
+  const benched = new Map(
+    benchedVenues(
+      producedRecently.map((i) => ({
+        venue: i.source.name,
+        producedAt: i.producedAt,
+        cooldownExempt: i.source.cooldownExempt,
+      })),
+    ).map((b) => [b.venue, b.until]),
+  );
 
   const stats = (latest?.stats ?? null) as { sourcesRun?: number; newCount?: number; costUsd?: number } | null;
   const monthRuns = monthDigests
@@ -172,7 +194,7 @@ export default async function AdminPage() {
         <h2 className="mb-2 font-mono text-[11px] uppercase tracking-[0.18em] text-tkt-deep">
           monitored sources ({sources.filter((s) => s.enabled).length}/{sources.length})
         </h2>
-        <SourceToggles sources={sources} />
+        <SourceToggles sources={sources} benched={Object.fromEntries(benched)} />
       </section>
 
       <section className="mt-8">
