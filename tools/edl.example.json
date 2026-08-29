@@ -1,0 +1,41 @@
+{
+  "title": "run-NN-example",
+  "size": [1080, 1920],
+  "fps": 30,
+  "stamp": "a delight",
+  "caption": "mini-hook that adds an angle.\n\nbody, facts only.\n\none question.",
+  "shots": [
+    {
+      "id": "ticket",
+      "src": "DJI_0001.MP4",
+      "in": 1.4,
+      "out": 4.4,
+      "label": "Ticket, printer printing",
+      "text": "they stopped making the one i came for"
+    },
+    {
+      "id": "travel",
+      "src": "DJI_0004.MP4",
+      "in": "0:12.0",
+      "out": "0:18.0",
+      "label": "Drive, Cedar Park",
+      "vo": "i changed it to find what's actually near me."
+    },
+    {
+      "id": "hold",
+      "src": "DJI_0009.MP4",
+      "in": 3.0,
+      "out": 23.0,
+      "label": "The stir",
+      "hold": true
+    },
+    {
+      "id": "verdict",
+      "src": "DJI_0014.MP4",
+      "in": 2.0,
+      "out": 6.0,
+      "label": "Verdict",
+      "vo": "the hazelnut does not bury the matcha."
+    }
+  ]
+}
