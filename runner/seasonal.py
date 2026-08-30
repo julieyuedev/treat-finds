@@ -27,6 +27,28 @@ _CALENDAR: dict[int, list[str]] = {
 }
 
 
+# Inside this many days of the month ending, next month's themes are already
+# the ones about to trend, so both lists apply.
+_LOOKAHEAD_DAYS = 8
+
+
+def _days_left_in_month(d: date) -> int:
+    nxt = date(d.year + (d.month == 12), (d.month % 12) + 1, 1)
+    return (nxt - d).days
+
+
 def current_keywords(today: date | None = None) -> list[str]:
+    """This month's themes, plus next month's once the turn is close.
+
+    The calendar leads demand rather than chasing it, but keying purely on the
+    current month undoes that at every boundary: on 30 August it returned late
+    summer and nothing else, while the interesting drops were already pumpkin.
+    """
     today = today or date.today()
-    return _CALENDAR.get(today.month, [])
+    words = list(_CALENDAR.get(today.month, []))
+    if _days_left_in_month(today) <= _LOOKAHEAD_DAYS:
+        nxt = (today.month % 12) + 1
+        for w in _CALENDAR.get(nxt, []):
+            if w not in words:
+                words.append(w)
+    return words

@@ -20,10 +20,11 @@ def test_keywords_lead_the_curve_rather_than_chasing_it():
     assert "pumpkin" in seasonal.current_keywords(date(2026, 9, 1))
 
 
-def test_the_day_of_month_does_not_matter():
-    first = seasonal.current_keywords(date(2026, 8, 1))
-    last = seasonal.current_keywords(date(2026, 8, 31))
-    assert first == last
+def test_the_day_of_month_does_not_matter_until_the_boundary():
+    """It used to not matter at all. Since the lookahead it does, but only in
+    the last week: any two days in the body of a month still agree."""
+    assert seasonal.current_keywords(date(2026, 8, 1)) == seasonal.current_keywords(date(2026, 8, 20))
+    assert seasonal.current_keywords(date(2026, 8, 1)) != seasonal.current_keywords(date(2026, 8, 31))
 
 
 def test_current_keywords_defaults_to_today():
@@ -48,3 +49,33 @@ def test_a_single_character_change_is_enough():
 def test_empty_content_hashes_without_raising():
     assert isinstance(runner.content_hash(""), str)
     assert runner.content_hash("") != runner.content_hash("x")
+
+
+# ------------------------------------------------ month-boundary lookahead
+def test_mid_month_returns_only_that_month():
+    assert seasonal.current_keywords(date(2026, 8, 15)) == seasonal._CALENDAR[8]
+
+
+def test_late_in_the_month_adds_the_next_one():
+    """Keying purely on the current month undoes "lead the curve" at every
+    boundary: on 30 August it offered late summer while the interesting drops
+    were already pumpkin."""
+    words = seasonal.current_keywords(date(2026, 8, 30))
+    assert "late summer" in words
+    assert "pumpkin" in words
+
+
+def test_december_wraps_to_january():
+    words = seasonal.current_keywords(date(2026, 12, 29))
+    assert "peppermint" in words
+    assert "lunar new year" in words
+
+
+def test_no_duplicates_when_months_share_a_keyword():
+    """November and December both carry cranberry."""
+    words = seasonal.current_keywords(date(2026, 11, 28))
+    assert len(words) == len(set(words))
+
+
+def test_the_first_of_the_month_does_not_look_ahead():
+    assert seasonal.current_keywords(date(2026, 9, 1)) == seasonal._CALENDAR[9]
