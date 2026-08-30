@@ -1,0 +1,38 @@
+name: verify-sources
+
+# Resolves the candidate handles in the approval queue against Instagram.
+#
+# Lives here rather than as a local script because IG_TOKEN is a repo secret and
+# should stay one. Read-only: it reports what is real and what is alive, and
+# enabling a source is still a decision made in Backstage.
+#
+# Manual only. There is nothing to gain from running it on a schedule, since the
+# queue only changes when candidates are added.
+on:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: runner/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r runner/requirements.txt
+
+      - name: Verify candidate handles
+        working-directory: runner
+        run: python verify_sources.py
+        env:
+          PYTHONUNBUFFERED: "1"
+          APP_URL: ${{ secrets.APP_URL }}
+          RUNNER_SECRET: ${{ secrets.RUNNER_SECRET }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}

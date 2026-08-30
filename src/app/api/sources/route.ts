@@ -37,6 +37,15 @@ export async function GET(req: NextRequest) {
     producedAt: i.producedAt,
   }));
 
+  // The approval queue: seeded but not yet trusted. Sent on every call rather
+  // than behind a flag because it is a couple of dozen short rows, and a
+  // separate endpoint would be a second thing to keep authorized.
+  const candidates = await prisma.source.findMany({
+    where: { enabled: false, discovered: true },
+    select: { slug: true, name: true, ref: true, type: true, kind: true, area: true },
+    orderBy: { slug: "asc" },
+  });
+
   // Julie's lameness verdicts, newest first. Fed to the ranker as calibration
   // so the weirdness bar is learned rather than inferred from a written rubric.
   const ratedItems = await prisma.item.findMany({
@@ -67,5 +76,5 @@ export async function GET(req: NextRequest) {
     })),
   );
 
-  return NextResponse.json({ sources, produced, benched, rated: ratedItems, schedulePaused });
+  return NextResponse.json({ sources, candidates, produced, benched, rated: ratedItems, schedulePaused });
 }
