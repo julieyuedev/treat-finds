@@ -799,11 +799,15 @@ html {
     z-index: 5;
     background: linear-gradient(rgba(179, 74, 102, 0.38), rgba(179, 74, 102, 0));
   }
+  /* Duration comes from the component so the paper and the reel spinning on
+     it stop at the same instant. Hardcoding it here once meant the paper
+     finished and the slip kept flicking. The fallback is only for a render
+     where the variable has not landed yet. */
   .prt-out--feeding {
-    animation: prt-window 0.84s steps(11, end) both;
+    animation: prt-window var(--prt-print-ms, 0.84s) steps(11, end) both;
   }
   .prt-out--feeding .prt-receipt {
-    animation: prt-slide 0.84s steps(11, end) both;
+    animation: prt-slide var(--prt-print-ms, 0.84s) steps(11, end) both;
   }
 
   /* The eaten stamp: same dashed-box language as the ticket's ORDER UP

@@ -1,5 +1,6 @@
 "use client";
 
+import type React from "react";
 import { useEffect, useRef, useState } from "react";
 
 import { TreatIcon, type TreatKind } from "./TreatIcon";
@@ -42,17 +43,25 @@ const GOOD_STAMPS = [
   "worth the wait",
 ] as const;
 
-// How long the paper feeds. Was 880ms, which was long enough to read as
-// printing but too short for the reel below to register as anything but a
-// flicker. 1.5s gives the cycle room to visibly slow down on camera.
-const PRINT_MS = 1500;
+// How long the paper feeds, and the single definition of it.
+//
+// This number used to live twice: here, and again as the animation duration on
+// .prt-out--feeding in globals.css. Raising it to 1500 here and leaving the CSS
+// at 840ms meant the paper finished feeding and then the slip kept flicking for
+// another two thirds of a second with nothing else moving. The component now
+// pushes it into CSS as --prt-print-ms so the two cannot disagree.
+//
+// 840ms is the paper's own pace, which was right all along; the reel just
+// needed more frames rather than more time.
+const PRINT_MS = 840;
 
 // How many treats flash past before it lands, and how hard the reel brakes.
-// Ten over 1.5s opens at about 14 frames a second and ends near 3, which is a
-// four-fold slowdown. Thirteen steps was tried first and opened at 27 a second,
-// which is past the point where a name is readable at all: the reel has to look
-// like treats going by, not like a strobe.
-const REEL_STEPS = 10;
+//
+// Sixteen over 840ms opens near 39 frames a second and brakes to 10. Reading an
+// individual name is not the point and never was; seeing the thing change is.
+// An earlier pass optimised for legibility, got 14 frames a second, and read as
+// sluggish.
+const REEL_STEPS = 16;
 const REEL_BRAKE = 3;
 
 /**
@@ -195,7 +204,10 @@ export function Printer({ picks }: { picks: Pick[] }) {
 
   return (
     <div className="flex flex-col items-center gap-5 py-2">
-      <div className={`prt ${printing ? "prt--printing" : ""}`}>
+      <div
+        className={`prt ${printing ? "prt--printing" : ""}`}
+        style={{ "--prt-print-ms": `${PRINT_MS}ms` } as React.CSSProperties}
+      >
         <span className="prt-foot left-8" aria-hidden="true" />
         <span className="prt-foot right-8" aria-hidden="true" />
         {/* Secretly pattable: clicking calms her back to round eyes, but
