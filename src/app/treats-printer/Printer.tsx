@@ -42,6 +42,33 @@ const GOOD_STAMPS = [
   "worth the wait",
 ] as const;
 
+// How long the paper feeds. Was 880ms, which was long enough to read as
+// printing but too short for the reel below to register as anything but a
+// flicker. 1.5s gives the cycle room to visibly slow down on camera.
+const PRINT_MS = 1500;
+
+// How many treats flash past before it lands, and how hard the reel brakes.
+// Ten over 1.5s opens at about 14 frames a second and ends near 3, which is a
+// four-fold slowdown. Thirteen steps was tried first and opened at 27 a second,
+// which is past the point where a name is readable at all: the reel has to look
+// like treats going by, not like a strobe.
+const REEL_STEPS = 10;
+const REEL_BRAKE = 3;
+
+/**
+ * Gaps between reel frames, decelerating, summing to `totalMs`.
+ *
+ * Quadratic ease-out on the gap length rather than on position: each pause is
+ * longer than the last, so the reel visibly slows before it stops. Weights are
+ * normalised to the target duration, so changing PRINT_MS or REEL_STEPS cannot
+ * drift the reel out of sync with the paper.
+ */
+function reelSchedule(totalMs: number, steps: number): number[] {
+  const raw = Array.from({ length: steps }, (_, i) => 1 + REEL_BRAKE * (i / (steps - 1)) ** 2);
+  const sum = raw.reduce((a, b) => a + b, 0);
+  return raw.map((w) => (w / sum) * totalMs);
+}
+
 export function Printer({ picks }: { picks: Pick[] }) {
   const [current, setCurrent] = useState<Pick | null>(null);
   const [printing, setPrinting] = useState(false);
@@ -61,6 +88,10 @@ export function Printer({ picks }: { picks: Pick[] }) {
   // without re-rolling the treat.
   const [wordIdx, setWordIdx] = useState(0);
   const goodWord = GOOD_STAMPS[wordIdx % GOOD_STAMPS.length];
+  // What the slip shows while the paper is feeding. The machine has already
+  // decided by then; this is theatre, and the treat under it never changes.
+  const [reelPick, setReelPick] = useState<Pick | null>(null);
+  const reelTimer = useRef<number | null>(null);
   const [note, setNote] = useState(false);
   const [calmed, setCalmed] = useState(false);
 
@@ -100,8 +131,39 @@ export function Printer({ picks }: { picks: Pick[] }) {
     setCalmed(false);
     setVerdict(0);
     setPrinting(true);
-    window.setTimeout(() => setPrinting(false), 880);
+    window.setTimeout(() => setPrinting(false), PRINT_MS);
+
+    // Flicking through the whole ticket while the paper feeds. A real printer
+    // does not reconsider mid-page; the point is the suspense, not the realism.
+    // Anyone who has asked for less motion gets the answer with no theatre,
+    // since a rapid flicker is the part of this that could bother someone.
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setReelPick(chosen);
+      return;
+    }
+    const schedule = reelSchedule(PRINT_MS, REEL_STEPS);
+    const randomPick = () => picks[Math.floor(Math.random() * picks.length)];
+    let step = 0;
+    const advance = () => {
+      step += 1;
+      if (step >= schedule.length) {
+        // Land on the real one before `printing` flips, so the paper stopping
+        // and the reel stopping are the same moment rather than two.
+        setReelPick(chosen);
+        return;
+      }
+      setReelPick(randomPick());
+      reelTimer.current = window.setTimeout(advance, schedule[step]);
+    };
+    setReelPick(randomPick());
+    reelTimer.current = window.setTimeout(advance, schedule[0]);
   }
+
+  // A print left running when the page closes would set state on a gone
+  // component.
+  useEffect(() => () => {
+    if (reelTimer.current) window.clearTimeout(reelTimer.current);
+  }, []);
 
   // none -> approving -> not worth it -> none. Landing on approving steps to
   // the next word, so tapping around the cycle walks the whole list rather
@@ -117,6 +179,11 @@ export function Printer({ picks }: { picks: Pick[] }) {
     setVerdict(next);
     if (next === 1) setWordIdx((i) => (i + 1) % GOOD_STAMPS.length);
   }
+
+  // While the paper feeds the slip shows the reel; once it stops it shows the
+  // treat the machine actually chose. The last reel frame is already `current`,
+  // so the handover is invisible.
+  const shown = printing ? reelPick ?? current : current;
 
   if (picks.length === 0) {
     return (
@@ -242,7 +309,7 @@ export function Printer({ picks }: { picks: Pick[] }) {
           <div className="prt-mouth mt-3">
             <div className="relative">
               <div className="prt-slot" />
-              {current && (
+              {current && shown && (
           <div key={run} className={`prt-out ${printing || current ? "prt-out--feeding" : ""}`} aria-live="polite">
             <div className="prt-curl">
             <div
@@ -257,11 +324,11 @@ export function Printer({ picks }: { picks: Pick[] }) {
                 order up!
               </div>
               <div className="mx-auto mt-2 grid h-10 w-10 place-items-center rounded-full bg-custard/60">
-                <TreatIcon kind={current.icon} className="h-7 w-7" />
+                <TreatIcon kind={shown.icon} className="h-7 w-7" />
               </div>
               {/* No source line: the slip is meant to read as a thing a
                   machine printed, and the printer does not cite. */}
-              <p className="mt-1.5 text-center font-slab text-[14px] leading-tight text-tkt-deep">{current.name}</p>
+              <p className="mt-1.5 text-center font-slab text-[14px] leading-tight text-tkt-deep">{shown.name}</p>
               <div
                 className="mx-auto mb-0 mt-2.5 h-6 w-28 opacity-80"
                 style={{
