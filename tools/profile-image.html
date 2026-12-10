@@ -1,0 +1,210 @@
+<meta charset="utf-8">
+<title>Treats profile mark</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Arbutus+Slab&family=Caveat:wght@500;600&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --ui-bg:#1c1a1d; --ui-panel:#262327; --ui-ink:#f3ece6; --ui-edge:#443f46; }
+  body{margin:0;background:var(--ui-bg);color:var(--ui-ink);font:13px/1.5 "Courier Prime",monospace;padding:24px}
+  .wrap{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+  .panel{background:var(--ui-panel);border:1px solid var(--ui-edge);border-radius:6px;padding:16px;min-width:260px}
+  label{display:block;margin:10px 0 4px;opacity:.75}
+  input,select{width:100%;background:#141215;color:var(--ui-ink);border:1px solid var(--ui-edge);border-radius:3px;padding:6px;font:inherit}
+  #stage{width:340px;height:340px;border:1px solid var(--ui-edge);border-radius:4px}
+  .sizes{display:flex;gap:14px;align-items:flex-end;margin-top:14px}
+  .sizes div{text-align:center;opacity:.8}
+  .sizes canvas{display:block;border-radius:50%}
+  button{margin-top:14px;width:100%;background:#f5c542;color:#4a1230;border:0;border-radius:3px;padding:9px;font:700 13px "Courier Prime",monospace;cursor:pointer}
+  .note{opacity:.55;margin-top:12px;font-size:11px;line-height:1.5}
+</style>
+
+<div class="wrap">
+  <div class="panel">
+    <label>variant</label>
+    <select id="variant">
+      <option value="flan">A. flan on cream (gingham ring)</option>
+      <option value="wordmark">B. wordmark</option>
+      <option value="custard">C. flan on custard</option>
+    </select>
+    <label>wordmark line 1</label><input id="line1" value="treats">
+    <label>wordmark line 2</label><input id="line2" value="with jellie">
+    <label>ring thickness (px @1080)</label><input id="ring" type="number" value="46">
+    <label>mark scale (%)</label><input id="scale" type="number" value="100">
+    <button id="dl">download png</button>
+    <div class="note">1080x1080. Renders inside a circle safe area, so it survives Instagram and YouTube avatar cropping. Palette and fonts are the same Paper Kit set the title cards use.</div>
+  </div>
+
+  <div>
+    <canvas id="stage" width="1080" height="1080"></canvas>
+    <div class="sizes">
+      <div><canvas id="p150" width="1080" height="1080" style="width:150px;height:150px"></canvas><span>150px</span></div>
+      <div><canvas id="p56" width="1080" height="1080" style="width:56px;height:56px"></canvas><span>56px</span></div>
+      <div><canvas id="p32" width="1080" height="1080" style="width:32px;height:32px"></canvas><span>32px</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+var W = 1080, H = 1080, CX = W / 2, CY = H / 2;
+var C = {
+  plumInk: '#4a1230',
+  mauveLines: '#d67d8e',
+  maroonEmphasis: '#a53860',
+  papers: '#fff7ef',
+  papersBright: '#fffdfa',
+  custard: '#f5c542'
+};
+
+function ginghamRing(ctx, outerR, thickness){
+  var unit = 26;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(CX, CY, outerR, 0, Math.PI * 2);
+  ctx.arc(CX, CY, outerR - thickness, 0, Math.PI * 2, true);
+  ctx.clip('evenodd');
+  ctx.fillStyle = C.papersBright;
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = C.mauveLines;
+  ctx.globalAlpha = 0.55;
+  for (var y = 0; y < H; y += unit * 2) ctx.fillRect(0, y, W, unit);
+  for (var x = 0; x < W; x += unit * 2) ctx.fillRect(x, 0, unit, H);
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+// Phil. Two tone so the caramel reads at avatar size: plum body, maroon
+// glaze cap with drips running down the front. No plate, an ellipse under
+// the body just reads as a hat brim at 32px.
+function flan(ctx, cx, cy, w, bodyColor, glazeColor){
+  var h = w * 0.80;
+  var topW = w * 0.62;
+  var bodyTop = cy - h * 0.30;
+  var bodyBot = cy + h * 0.38;
+  var capRy = h * 0.085;
+
+  // body: trapezoid, gently convex sides, rounded base corners
+  ctx.fillStyle = bodyColor;
+  ctx.beginPath();
+  ctx.moveTo(cx - topW / 2, bodyTop);
+  ctx.bezierCurveTo(
+    cx - topW * 0.56, bodyTop + h * 0.30,
+    cx - w * 0.49, bodyBot - h * 0.24,
+    cx - w * 0.50, bodyBot - h * 0.09
+  );
+  ctx.quadraticCurveTo(cx - w * 0.50, bodyBot, cx - w * 0.39, bodyBot);
+  ctx.lineTo(cx + w * 0.39, bodyBot);
+  ctx.quadraticCurveTo(cx + w * 0.50, bodyBot, cx + w * 0.50, bodyBot - h * 0.09);
+  ctx.bezierCurveTo(
+    cx + w * 0.49, bodyBot - h * 0.24,
+    cx + topW * 0.56, bodyTop + h * 0.30,
+    cx + topW / 2, bodyTop
+  );
+  ctx.closePath();
+  ctx.fill();
+
+  // glaze: cap plus drips, clipped to the body so nothing spills outside it
+  ctx.save();
+  ctx.clip();
+  ctx.fillStyle = glazeColor;
+  ctx.beginPath();
+  ctx.ellipse(cx, bodyTop + capRy * 0.2, topW / 2, capRy, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillRect(cx - topW / 2, bodyTop, topW, capRy * 1.1);
+
+  var drips = [
+    {x: -0.30, wid: 0.115, depth: 0.30},
+    {x: -0.02, wid: 0.140, depth: 0.46},
+    {x: 0.27, wid: 0.105, depth: 0.24}
+  ];
+  var baseY = bodyTop + capRy * 1.1;
+  drips.forEach(function (d) {
+    var dx = cx + topW * d.x;
+    var dw = topW * d.wid;
+    var dy = baseY + h * d.depth;
+    ctx.beginPath();
+    ctx.moveTo(dx - dw, baseY - h * 0.02);
+    ctx.lineTo(dx - dw, dy - dw);
+    ctx.quadraticCurveTo(dx - dw, dy + dw * 0.5, dx, dy + dw * 0.5);
+    ctx.quadraticCurveTo(dx + dw, dy + dw * 0.5, dx + dw, dy - dw);
+    ctx.lineTo(dx + dw, baseY - h * 0.02);
+    ctx.closePath();
+    ctx.fill();
+  });
+  ctx.restore();
+}
+
+function draw(ctx, o){
+  ctx.clearRect(0, 0, W, H);
+  var outerR = W / 2;
+  var ring = o.ring;
+  var s = o.scale / 100;
+
+  var ground = o.variant === 'custard' ? C.custard : C.papers;
+  var ink = o.variant === 'custard' ? C.plumInk : C.plumInk;
+
+  // ground disc
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(CX, CY, outerR, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.fillStyle = ground;
+  ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+
+  if (o.variant !== 'custard') ginghamRing(ctx, outerR, ring);
+
+  if (o.variant === 'wordmark') {
+    ctx.textAlign = 'center';
+    ctx.fillStyle = ink;
+    ctx.font = 400 + ' ' + Math.round(196 * s) + 'px "Arbutus Slab", Georgia, serif';
+    ctx.fillText(o.line1, CX, CY + 26 * s);
+    ctx.fillStyle = C.maroonEmphasis;
+    ctx.font = 500 + ' ' + Math.round(120 * s) + 'px Caveat, cursive';
+    ctx.fillText(o.line2, CX, CY + 158 * s);
+    return;
+  }
+
+  flan(ctx, CX, CY - 10 * s, 460 * s, ink, C.maroonEmphasis);
+}
+
+function readOpts(){
+  return {
+    variant: document.getElementById('variant').value,
+    line1: document.getElementById('line1').value,
+    line2: document.getElementById('line2').value,
+    ring: Number(document.getElementById('ring').value) || 0,
+    scale: Number(document.getElementById('scale').value) || 100
+  };
+}
+
+function renderAll(){
+  var o = readOpts();
+  ['stage', 'p150', 'p56', 'p32'].forEach(function(id){
+    draw(document.getElementById(id).getContext('2d'), o);
+  });
+}
+
+['variant', 'line1', 'line2', 'ring', 'scale'].forEach(function(id){
+  var n = document.getElementById(id);
+  n.addEventListener('input', renderAll);
+  n.addEventListener('change', renderAll);
+});
+
+document.getElementById('dl').addEventListener('click', function(){
+  var a = document.createElement('a');
+  a.download = 'treats-profile-' + readOpts().variant + '.png';
+  a.href = document.getElementById('stage').toDataURL('image/png');
+  a.click();
+});
+
+// Canvas text does not trigger a webfont fetch, so ask for each face
+// explicitly before the first paint or the wordmark falls back to a
+// generic serif (title-card.html solves the same problem its own way).
+var FACES = ['400 200px "Arbutus Slab"', '500 120px Caveat', '700 60px "Courier Prime"'];
+if (document.fonts) {
+  Promise.all(FACES.map(function (f) { return document.fonts.load(f); }))
+    .then(function () { return document.fonts.ready; })
+    .then(renderAll);
+}
+renderAll();
+</script>

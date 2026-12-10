@@ -6,7 +6,7 @@
 <title>Treats Radar title card generator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arbutus+Slab&family=Courier+Prime:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arbutus+Slab&family=Caveat:wght@500;600&family=Courier+Prime:wght@400;700&family=Patrick+Hand&display=swap">
 <style>
   :root{
     /* Lifted from treat-radar/tailwind.config.ts and globals.css.
@@ -93,6 +93,27 @@
       conic-gradient(#2c2528 0 25%,#221c1e 0 50%,#2c2528 0 75%,#221c1e 0) 0 0/12px 12px;}
   .face span{font-family:"Courier Prime",monospace;font-size:11px;color:var(--ui-dim)}
   .face.active span{color:var(--custard)}
+  /* pen samples sit on the real paper colour, because a handwriting face
+     that looks fine on the dark panel can vanish on cream */
+  .pens{display:flex;flex-wrap:wrap;gap:10px}
+  .pen{display:flex;flex-direction:column;gap:5px;padding:11px 13px;cursor:pointer;
+    border:1px solid var(--ui-edge);border-radius:4px;background:#fff7ef;
+    max-width:250px;transition:border-color .12s}
+  .pen:hover{border-color:var(--custard)}
+  .pen:focus-visible{outline:2px solid var(--custard);outline-offset:2px}
+  .pen b{font-weight:400;color:#a53860;font-size:21px;line-height:1.25;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pen i{font-style:normal;font-family:"Courier Prime",monospace;font-size:10px;color:#b07d8d}
+  .pen.active{border-color:var(--custard);box-shadow:inset 0 0 0 1px var(--custard)}
+  .pen.missing{opacity:.45}
+  .pen.missing i::after{content:" / not installed"}
+  /* size chips are a fixed width and clip their sample, so the only thing
+     that varies between them is the letter size, which is the whole point */
+  .pen.size{width:236px;max-width:236px;justify-content:flex-end;min-height:74px}
+  .pen.size b{line-height:1.15}
+  .pen.size.loud i{color:#b3402c}
+  .pen.size.loud i::after{content:" / louder than the title"}
+  .pens.dim{opacity:.4;pointer-events:none}
   .thumbs{display:flex;gap:18px;align-items:flex-end}
   .thumb{display:flex;flex-direction:column;gap:7px;align-items:center}
   .thumb canvas{width:56px;height:auto;display:block;border-radius:2px;background:#000}
@@ -120,6 +141,9 @@
       <legend>Words</legend>
       <label>Title
         <textarea id="title">AI picks my dessert</textarea>
+      </label>
+      <label>Descriptor <span class="val" id="vSubWords"></span>
+        <textarea id="sub" placeholder="Leave empty for no descriptor"></textarea>
       </label>
       <div class="row">
         <label>Run
@@ -154,6 +178,19 @@
       <label>Title tracking <span class="val" id="vTrack"></span>
         <input type="range" id="track" min="-20" max="120" value="8">
       </label>
+      <label>Descriptor font
+        <select id="subFace"></select>
+      </label>
+      <label id="subCustomWrap">Font name
+        <input type="text" id="subCustom" placeholder="Any Google or installed font" autocomplete="off" spellcheck="false">
+      </label>
+      <label>Descriptor size <span class="val" id="vSub"></span>
+        <input type="range" id="subSize" min="20" max="90" value="46">
+      </label>
+      <label>Title shrink with descriptor <span class="val" id="vShrink"></span>
+        <input type="range" id="shrink" min="60" max="100" value="85">
+      </label>
+      <p class="note" id="subNote"></p>
     </fieldset>
 
     <fieldset>
@@ -244,6 +281,18 @@
       <div class="faces" id="faces"></div>
     </section>
 
+    <section id="penSection">
+      <h2>Solve the pen</h2>
+      <p class="sub" id="penHint"></p>
+      <div class="pens" id="pens"></div>
+    </section>
+
+    <section id="sizeSection">
+      <h2>Solve the size</h2>
+      <p class="sub" id="sizeHint"></p>
+      <div class="pens" id="sizes"></div>
+    </section>
+
     <section>
       <div class="cmdhead">
         <h2 style="margin:0">Burn it onto a clip</h2>
@@ -265,6 +314,7 @@
     line:   "#d67d8e",
     deep:   "#4a1230",
     faint:  "#c98b9b",
+    pen:    "#a53860",                 // maroon emphasis, the descriptor's ink
     custard:"#ffc93c",
     berryA: "rgba(227,74,111,0.30)",   // inner outline
     gingham:"rgba(245,169,162,0.45)",  // crossed stripes, darker where they overlap
@@ -314,6 +364,14 @@
     return c.measureText(probe).width !== base;
   }
 
+  // fontInstalled measures two canvases every call, so cache it rather than
+  // re-probing three faces on every keystroke
+  var _installed = {};
+  function installed(name){
+    if (_installed[name] == null) _installed[name] = fontInstalled(name);
+    return _installed[name];
+  }
+
   function checkFonts(){
     var w = el("warn");
     if (!fontInstalled("Rockwell")) {
@@ -358,6 +416,149 @@
     ctx.letterSpacing = (trackEm || 0) + "em";
   }
 
+  // Handwriting faces sit on wildly different x-heights, so the same px
+  // value lands at visibly different sizes. Rather than keep a hand-tuned
+  // table that only covers the faces I happened to pick, measure each
+  // face's actual lowercase ink and normalise it against one reference.
+  // That way any font typed into the custom box is corrected too.
+  var _scaleCache = {}, _refXH = null;
+  function xHeightOf(face){
+    var c = document.createElement("canvas").getContext("2d");
+    c.font = '400 100px "' + face + '", cursive';
+    var m = c.measureText("xnosuvw");        // no ascenders, no descenders
+    return m.actualBoundingBoxAscent || 0;
+  }
+  function subScale(face){
+    if (_refXH === null) _refXH = xHeightOf("Patrick Hand") || 50;
+    if (_scaleCache[face] == null){
+      var xh = xHeightOf(face);
+      // clamp so a face that fails to measure cannot blow the card apart
+      _scaleCache[face] = (xh > 4) ? Math.min(2.2, Math.max(0.5, _refXH / xh)) : 1;
+    }
+    return _scaleCache[face];
+  }
+
+  function setSubFont(ctx, face, px){
+    var stack = '"' + face + '", "Segoe Script", cursive';
+    ctx.font = "400 " + Math.round(px * subScale(face)) + "px " + stack;
+    ctx.letterSpacing = "0em";
+  }
+
+  // ---------- the pen picker ----------
+  var PEN_FACES = [
+    {name:"Caveat",              g:true,  note:"ballpoint"},
+    {name:"Patrick Hand",        g:true,  note:"neat print"},
+    {name:"Kalam",               g:true,  note:"brush pen"},
+    {name:"Indie Flower",        g:true,  note:"round marker"},
+    {name:"Shadows Into Light",  g:true,  note:"fine, delicate"},
+    {name:"Architects Daughter", g:true,  note:"drafting hand"},
+    {name:"Just Another Hand",   g:true,  note:"tall, condensed"},
+    {name:"Reenie Beanie",       g:true,  note:"thin marker"},
+    {name:"Nanum Pen Script",    g:true,  note:"felt tip"},
+    {name:"Handlee",             g:true,  note:"even, tidy"},
+    {name:"Neucha",              g:true,  note:"pencil"},
+    {name:"Sriracha",            g:true,  note:"casual brush"},
+    {name:"Rock Salt",           g:true,  note:"rough marker"},
+    {name:"Homemade Apple",      g:true,  note:"looping script"},
+    {name:"Cedarville Cursive",  g:true,  note:"light cursive"},
+    {name:"Segoe Script",        g:false, note:"Windows"},
+    {name:"Ink Free",            g:false, note:"Windows"},
+    {name:"Courier Prime",       g:false, note:"typed, matches footer"}
+  ];
+  var CUSTOM = "__custom__";
+  var penNodes = {};
+
+  // The picker set is 15 extra families. Loading them with the page would
+  // slow every start for a strip most runs never open, so they arrive in
+  // one request the first time the tool actually needs them.
+  var penFontsPromise = null;
+  function loadPenFonts(){
+    if (penFontsPromise) return penFontsPromise;
+    var fams = [];
+    PEN_FACES.forEach(function(f){ if (f.g) fams.push("family=" + f.name.replace(/ /g,"+")); });
+    var link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = "https://fonts.googleapis.com/css2?" + fams.join("&") + "&display=swap";
+    penFontsPromise = new Promise(function(res){
+      link.onload = res; link.onerror = res;
+      document.head.appendChild(link);
+      setTimeout(res, 6000);              // never hang the tool on a slow CDN
+    }).then(function(){
+      if (!document.fonts) return null;
+      return Promise.all(PEN_FACES.map(function(f){
+        return document.fonts.load('400 46px "' + f.name + '"')["catch"](function(){});
+      }));
+    }).then(function(){
+      _scaleCache = {}; _refXH = null;     // remeasure now the real faces exist
+    });
+    return penFontsPromise;
+  }
+
+  // Built here rather than up with the face strip, because it reads PEN_FACES
+  // and this file runs top to bottom inside one closure.
+  (function buildPens(){
+    var sel = el("subFace");
+    PEN_FACES.forEach(function(f){
+      var o = document.createElement("option");
+      o.value = f.name;
+      o.textContent = f.name + " (" + f.note + ")";
+      sel.appendChild(o);
+    });
+    var co = document.createElement("option");
+    co.value = CUSTOM; co.textContent = "Custom, type a name";
+    sel.appendChild(co);
+    sel.value = "Caveat";
+
+    var host = el("pens");
+    PEN_FACES.forEach(function(f){
+      var d = document.createElement("div");
+      d.className = "pen";
+      d.dataset.pen = f.name;
+      d.tabIndex = 0;
+      var b = document.createElement("b");
+      b.style.fontFamily = '"' + f.name + '", cursive';
+      var i = document.createElement("i");
+      i.textContent = f.name + " / " + f.note;
+      d.appendChild(b); d.appendChild(i);
+      function pick(){
+        el("subFace").value = f.name;
+        el("subCustom").value = "";
+        save(); render();
+      }
+      d.addEventListener("click", pick);
+      d.addEventListener("keydown", function(e){
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); }
+      });
+      host.appendChild(d);
+      penNodes[f.name] = { box: d, ink: b };
+    });
+  })();
+
+  // Sizes worth comparing. The slider still does anything in between, but
+  // dragging it blind is how you end up rebuilding the card four times.
+  var SIZE_STEPS = [26,32,38,46,54,64,76];
+  var CHIP_SCALE = 0.42;                   // chip is ~1/3 card width, so scale to match
+  var sizeNodes = {};
+  (function buildSizes(){
+    var host = el("sizes");
+    SIZE_STEPS.forEach(function(px){
+      var d = document.createElement("div");
+      d.className = "pen size";
+      d.dataset.size = px;
+      d.tabIndex = 0;
+      var b = document.createElement("b");
+      var i = document.createElement("i");
+      d.appendChild(b); d.appendChild(i);
+      function pick(){ el("subSize").value = px; save(); render(); }
+      d.addEventListener("click", pick);
+      d.addEventListener("keydown", function(e){
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); }
+      });
+      host.appendChild(d);
+      sizeNodes[px] = { box: d, ink: b, cap: i };
+    });
+  })();
+
   function wrap(ctx, text, maxW){
     var words = String(text).replace(/\s+/g," ").trim().split(" ");
     var lines = [], cur = "";
@@ -383,6 +584,12 @@
       bold: el("bold").checked,
       titleSize: +el("titleSize").value,
       track: +el("track").value / 1000,
+      sub: el("sub").value,
+      subFace: (el("subFace").value === CUSTOM)
+        ? (el("subCustom").value.trim() || "Caveat")
+        : el("subFace").value,
+      subSize: +el("subSize").value,
+      shrink: +el("shrink").value / 100,
       edge: el("edge").value,
       width: +el("width").value / 100,
       gingham: +el("gingham").value,
@@ -431,7 +638,11 @@
 
     // measure the text block first so the card can grow with the title
     var markPx  = Math.round(30 * S);
-    var titlePx = Math.round(o.titleSize * S);
+    // A descriptor underneath means the title no longer has to carry the
+    // whole hook, so it steps down and the two read as one thought rather
+    // than two headlines competing.
+    var hasSub  = o.sub.trim().length > 0;
+    var titlePx = Math.round(o.titleSize * S * (hasSub ? o.shrink : 1));
     var footPx  = Math.round(28 * S);
     var gap     = Math.round(22 * S);
     var innerW  = cardW - band*2 - padX*2;
@@ -439,6 +650,16 @@
     setFont(ctx, face, titlePx, bold, o.track);
     var lines = wrap(ctx, o.title, innerW);
     var lineH = Math.round(titlePx * 1.16);
+
+    // The descriptor is measured with its own face, because the pen faces
+    // are far narrower than the slab and wrap at completely different points.
+    var subPx = Math.round(o.subSize * S);
+    var subLineH = Math.round(subPx * 1.26);
+    var subLines = [];
+    if (hasSub){
+      setSubFont(ctx, o.subFace, subPx);
+      subLines = wrap(ctx, o.sub, innerW);
+    }
 
     // With textBaseline "top" the browser parks the em box top at y, which
     // leaves the font's internal leading as dead space above the caps. Measure
@@ -453,7 +674,9 @@
 
     var textH = (hasMark ? markPx + gap : 0)
               + (o.rule ? Math.round(2*S) + gap : 0)
-              + lines.length * lineH - optical + gap + footPx;
+              + lines.length * lineH - optical + gap
+              + (hasSub ? subLines.length * subLineH + gap : 0)
+              + footPx;
     var cardH = textH + padTop + padY + band*2;
 
     var cx = W/2, cy = Math.round(H * o.pos + cardH/2);
@@ -536,6 +759,17 @@
     }
     ty += lines.length * lineH - optical + gap;
 
+    // descriptor, in pen ink so it reads as written on the card afterwards
+    // rather than printed with it
+    if (hasSub){
+      setSubFont(ctx, o.subFace, subPx);
+      ctx.fillStyle = C.pen;
+      for (var si=0; si<subLines.length; si++){
+        ctx.fillText(subLines[si], tx, ty + si*subLineH);
+      }
+      ty += subLines.length * subLineH + gap;
+    }
+
     // footer: run left, date right
     ctx.font = '700 ' + footPx + 'px "Courier Prime","Courier New",monospace';
     ctx.letterSpacing = "0.15em";
@@ -602,6 +836,62 @@
 
     el("vTitle").textContent = o.titleSize + "px";
     el("vTrack").textContent = (o.track*1000) + "/1000em";
+    el("vSub").textContent = o.subSize + "px";
+    el("vShrink").textContent = Math.round(o.shrink*100) + "%";
+
+    // The descriptor controls only mean anything once there is one, so they
+    // grey out rather than sitting there live and doing nothing.
+    var hasSub = o.sub.trim().length > 0;
+    var subWords = o.sub.trim() ? o.sub.trim().split(/\s+/).length : 0;
+    el("vSubWords").textContent = hasSub ? subWords + (subWords === 1 ? " word" : " words") : "off";
+    var isCustom = el("subFace").value === CUSTOM;
+    el("subCustomWrap").style.display = isCustom ? "" : "none";
+    ["subFace","subCustom","subSize","shrink"].forEach(function(id){
+      el(id).disabled = !hasSub;
+      el(id).parentNode.classList.toggle("off", !hasSub);
+    });
+    var subNote = el("subNote");
+    subNote.classList.toggle("show", hasSub && subWords > 6);
+    if (hasSub && subWords > 6){
+      subNote.textContent = subWords + " words is long for a descriptor. It wraps to a second line and starts competing with the title. Six is the ceiling, four reads better.";
+    }
+
+    // pen strip: every sample shows your own words, in the card's ink, on the
+    // card's paper. A face is only worth judging in the sentence it will carry.
+    var sample = o.sub.trim() || "but it found something better";
+    el("penHint").textContent = hasSub
+      ? "Click one to use it. Every sample is your own descriptor, in the card's ink on the card's paper."
+      : "Add a descriptor above and these fill in with your own words.";
+    PEN_FACES.forEach(function(f){
+      var n = penNodes[f.name];
+      if (!n) return;
+      n.ink.textContent = sample;
+      n.box.classList.toggle("active", !isCustom && f.name === o.subFace);
+      n.box.classList.toggle("missing", !f.g && !installed(f.name));
+    });
+    el("pens").classList.toggle("dim", !hasSub);
+
+    // size strip: same words, same pen, one variable. The caption gives the
+    // ratio to the title, because that relationship is the actual decision,
+    // and it moves whenever the title size or the shrink does.
+    var titleNow = o.titleSize * (hasSub ? o.shrink : 1);
+    el("sizeHint").textContent = hasSub
+      ? "Click a size to use it. The slider still covers everything in between."
+      : "Add a descriptor above and these fill in with your own words.";
+    SIZE_STEPS.forEach(function(px){
+      var n = sizeNodes[px];
+      if (!n) return;
+      n.ink.style.fontFamily = '"' + o.subFace + '", cursive';
+      n.ink.style.fontSize = Math.max(7, Math.round(px * subScale(o.subFace) * CHIP_SCALE)) + "px";
+      n.ink.textContent = sample;
+      var pct = Math.round(px / titleNow * 100);
+      n.cap.textContent = px + "px / " + pct + "% of title";
+      // Past parity the descriptor stops being a note and starts being a
+      // second headline, which is the one thing the card cannot carry.
+      n.box.classList.toggle("loud", pct >= 100);
+      n.box.classList.toggle("active", px === o.subSize);
+    });
+    el("sizes").classList.toggle("dim", !hasSub);
     el("vWidth").textContent = Math.round(o.width*100) + "%";
     el("vGing").textContent = o.gingham + "px";
     el("vBorder").textContent = o.borderW + "u";
@@ -675,7 +965,8 @@
   }
 
   // ---------- wiring ----------
-  var inputs = ["title","run","date","mark","showMark","showDate","face","caps","bold","titleSize","track",
+  var inputs = ["title","sub","run","date","mark","showMark","showDate","face","caps","bold","titleSize","track",
+                "subFace","subCustom","subSize","shrink",
                 "edge","width","gingham","borderW","topSpace","paper","pos","rot","rule","chip","texture","shadow","safe"];
   // ---------- persistence ----------
   var STORE = "treats-radar-title-card-v1";
@@ -773,12 +1064,17 @@
   wait.then(function(){
     return document.fonts ? Promise.all([
       document.fonts.load('700 97px "Arbutus Slab"'),
-      document.fonts.load('700 28px "Courier Prime"')
+      document.fonts.load('700 28px "Courier Prime"'),
+      document.fonts.load('400 54px "Caveat"'),
+      document.fonts.load('400 46px "Patrick Hand"')
     ]).catch(function(){}) : null;
   }).then(function(){
     checkFonts();
     restore();
     render();
+    // The picker set arrives after the first paint, then the strip and the
+    // card redraw with the real letterforms instead of the cursive fallback.
+    loadPenFonts().then(render);
   });
 })();
 </script>
